@@ -17,6 +17,7 @@ import com.arkhamcompanion.data.utils.preprocessCardText
 import com.arkhamcompanion.domain.model.cards.ARKHAM_BUILD_BASE_IMAGE_URL
 import com.arkhamcompanion.domain.objects.normalizeForSearch
 import com.arkhamcompanion.domain.utils.REPRINT_CYCLE_CODES
+import com.arkhamcompanion.domain.utils.SpecialCardCodes.RANDOM_BASIC_WEAKNESS
 import com.arkhamcompanion.fragment.CoreCardText
 import com.arkhamcompanion.fragment.SingleCard
 import kotlinx.serialization.json.JsonArray
@@ -153,15 +154,30 @@ fun SingleCard.toEntity(
         quantity = quantity,
         typeCode = type_code.rawValue,
         //Exclude thumbnail for random basic weakness
-        thumbnailurl = if (official && id != "01000") ARKHAM_BUILD_BASE_IMAGE_URL + "thumbnails/${code}.webp" else null,
-        backthumbnailurl = if (official && double_sided == true && back_link_id == null) {
-            ARKHAM_BUILD_BASE_IMAGE_URL + "thumbnails/${code}b.webp"
-        } else null,
+        thumbnailurl = when {
+            official && id != RANDOM_BASIC_WEAKNESS -> ARKHAM_BUILD_BASE_IMAGE_URL + "thumbnails/${code}.webp"
+            pack.code == "zbh" -> {
+                "https://assets.arkham.build/fan_made_content/398c706a-0ee9-44eb-9912-77c7769f46d5/${code}_thumb.jpg"
+            }
+            else -> thumbnail_url
+        },
+        backthumbnailurl = when {
+            official && double_sided == true && back_link_id == null -> {
+                ARKHAM_BUILD_BASE_IMAGE_URL + "thumbnails/${code}b.webp"
+            }
+            pack.code == "zbh" -> {
+                "https://assets.arkham.build/fan_made_content/398c706a-0ee9-44eb-9912-77c7769f46d5/${code}_back_thumb.jpg"
+            }
+            else -> null
+        },
         imageurl = when {
             official -> {
                 ARKHAM_BUILD_BASE_IMAGE_URL + "optimized/${
                     if (taboo_set_id != 0 && taboo_placeholder != true) id else code
                 }.webp"
+            }
+            pack.code == "zbh" -> {
+                "https://assets.arkham.build/fan_made_content/398c706a-0ee9-44eb-9912-77c7769f46d5/${code}.jpg"
             }
             else -> imageurl
         },
@@ -174,6 +190,9 @@ fun SingleCard.toEntity(
             }
             official && back_link_id != null -> {
                 ARKHAM_BUILD_BASE_IMAGE_URL + "optimized/${back_link_id}.webp"
+            }
+            pack.code == "zbh" && double_sided == true -> {
+                "https://assets.arkham.build/fan_made_content/398c706a-0ee9-44eb-9912-77c7769f46d5/${code}_back.jpg"
             }
             else -> backimageurl
         },
