@@ -22,6 +22,7 @@ internal fun CardDetailsEntity.toDomain(
     backImageUrl: String? = null,
 ) = CardDetails(
     id = id,
+    uuid = uuid,
     code = code,
     alternateOfCode = alternateOfCode,
     backName = backName,

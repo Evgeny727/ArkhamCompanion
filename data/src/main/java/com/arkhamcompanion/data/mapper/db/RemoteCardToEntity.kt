@@ -48,6 +48,7 @@ fun SingleCard.toEntity(
 
     return CardEntity(
         id = id,
+        uuid = uuid,
         code = code,
         attachments = patchValues.attachments.resolve(),
         advancedFor = advanced_for,

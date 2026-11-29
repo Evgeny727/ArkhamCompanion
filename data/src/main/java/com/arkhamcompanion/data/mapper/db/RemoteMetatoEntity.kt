@@ -31,6 +31,7 @@ fun Cycle.toEntity(name: String): CycleEntity {
 fun Pack.toEntity(name: String): PackEntity {
     return PackEntity(
         code = code,
+        uuid = uuid,
         cycleCode = cycle_code,
         realName = real_name,
         name = name,
@@ -38,6 +39,7 @@ fun Pack.toEntity(name: String): PackEntity {
         official = official,
         reprint = reprint ?: false,
         chapter = chapter ?: (if (official) 2 else null),
+        iconUrl = icon_url
     )
 }
 
@@ -47,8 +49,10 @@ fun Pack.toEntity(name: String): PackEntity {
 fun EncounterSet.toEntity(translation: EncounterSet?): EncounterSetEntity {
     return EncounterSetEntity(
         code = code,
+        uuid = uuid,
         name = translation?.name ?: name,
         realName = name,
+        iconUrl = icon_url
     )
 }
 

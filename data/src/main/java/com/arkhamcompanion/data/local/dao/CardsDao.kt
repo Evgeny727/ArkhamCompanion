@@ -18,6 +18,7 @@ import com.arkhamcompanion.data.local.cards.CardSubtypeEntity
 import com.arkhamcompanion.data.local.cards.CardTabooInfoEntity
 import com.arkhamcompanion.data.local.cards.CardTypeEntity
 import com.arkhamcompanion.data.local.cards.FavoriteCardEntity
+import com.arkhamcompanion.data.local.cards.FullFanMadeCardEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -190,6 +191,40 @@ interface CardsDao {
             )
     """)
     fun getRewardCardsFlow(ignoreCollection: Boolean, collection: Set<String>): Flow<List<CardListItemEntity>>
+
+    @RewriteQueriesToDropUnusedColumns
+    @Query("""
+        SELECT c.*,
+            e.code AS encounter_set_entity_code,
+            e.uuid AS encounter_set_entity_uuid,
+            e.name AS encounter_set_entity_name,
+            e.real_name AS encounter_set_entity_real_name,
+            e.icon_url AS encounter_set_entity_icon_url,
+            
+            p.code AS pack_entity_code,
+            p.uuid AS pack_entity_uuid,
+            p.cycle_code AS pack_entity_cycle_code,
+            p.real_name AS pack_entity_real_name,
+            p.name AS pack_entity_name,
+            p.position AS pack_entity_position,
+            p.official AS pack_entity_official,
+            p.reprint AS pack_entity_reprint,
+            p.chapter AS pack_entity_chapter,
+            p.icon_url AS pack_entity_icon_url,
+
+            cy.code AS cycle_entity_code,
+            cy.real_name AS cycle_entity_real_name,
+            cy.name AS cycle_entity_name,
+            cy.position AS cycle_entity_position,
+            cy.official AS cycle_entity_official,
+            cy.chapter AS cycle_entity_chapter
+        FROM card c
+        LEFT JOIN encounter_set e ON c.encounter_code = e.code
+        JOIN pack p ON c.pack_code = p.code
+        JOIN cycle cy ON c.cycle_code = cy.code
+        WHERE c.code IN (:fanMadeCodes) OR c.uuid in (:fanMadeCodes)
+    """)
+    suspend fun getFanMadeCardsByCodes(fanMadeCodes: List<String>): List<FullFanMadeCardEntity>
 
     companion object {
         const val BASE_CARD_LIST_QUERY = """

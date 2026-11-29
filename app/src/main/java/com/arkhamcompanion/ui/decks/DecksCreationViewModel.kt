@@ -286,7 +286,14 @@ class DecksCreationViewModel @AssistedInject constructor(
         viewModelScope.launch {
             _deckCreationState.value = DeckCreationUiState.Loading
 
+            val fanMadeCodes = mutableSetOf<String>()
+
             val investigator = investigatorFlow.value ?: return@launch
+            investigator.card.details.cardDetails.run {
+                if (!official) {
+                    fanMadeCodes.add(uuid ?: code)
+                }
+            }
 
             val tabooId = when (tabooSetId.value) {
                 0 -> null
@@ -296,11 +303,17 @@ class DecksCreationViewModel @AssistedInject constructor(
 
             val parallelSelection = parallelSelection.value
 
-            val parallelFront = investigator.cardRelations.parallel?.details?.cardDetails?.code?.takeIf {
-                parallelSelection.first
-            }
-            val parallelBack = investigator.cardRelations.parallel?.details?.cardDetails?.code?.takeIf {
-                parallelSelection.second
+            val parallelFront = investigator.cardRelations.parallel?.details?.cardDetails?.run {
+                uuid ?: code
+            }?.takeIf { parallelSelection.first }
+            val parallelBack = investigator.cardRelations.parallel?.details?.cardDetails?.run {
+                uuid ?: code
+            }?.takeIf { parallelSelection.second }
+
+            investigator.cardRelations.parallel?.details?.cardDetails?.run {
+                if ((parallelFront != null || parallelBack != null) && !official) {
+                    fanMadeCodes.add(uuid ?: code)
+                }
             }
 
             val investigatorRelations = if (parallelSelection.second) {
@@ -310,7 +323,11 @@ class DecksCreationViewModel @AssistedInject constructor(
             }
 
             val extraDeck = investigatorRelations?.sideDeckRequiredCards.orEmpty().map {
-                it.details.cardDetails.code
+                val code = it.details.cardDetails.uuid ?: it.details.cardDetails.code
+
+                if (!it.details.cardDetails.official) fanMadeCodes.add(code)
+
+                code
             }
 
             val slots = if (useStarterDeck.value) {
@@ -322,9 +339,13 @@ class DecksCreationViewModel @AssistedInject constructor(
                             if (investigator.card.details.cardDetails.official &&
                                 !it.details.cardDetails.official) return@forEach
 
+                            val code = it.details.cardDetails.run { uuid ?: code }
+
+                            if(!it.details.cardDetails.official) fanMadeCodes.add(code)
+
                             if (
                                 investigator.card.details.cardDetails.code == MANDY &&
-                                it.details.cardDetails.code == OCCULT_EVIDENCE
+                                code == OCCULT_EVIDENCE
                             ) {
                                 val selectedSize = (selections["deck_size_selected"]
                                         as? Selection.DeckSizeSelection)?.value ?: 50
@@ -334,9 +355,9 @@ class DecksCreationViewModel @AssistedInject constructor(
                                     else -> 3
                                 }
 
-                                put(it.details.cardDetails.code, quantity)
+                                put(code, quantity)
                             } else {
-                                put(it.details.cardDetails.code, it.details.cardDetails.quantity)
+                                put(code, it.details.cardDetails.quantity)
                             }
                         }
                     }
@@ -346,7 +367,11 @@ class DecksCreationViewModel @AssistedInject constructor(
                             if (investigator.card.details.cardDetails.official &&
                                 !it.details.cardDetails.official) return@forEach
 
-                            put(it.details.cardDetails.code, it.details.cardDetails.quantity)
+                            val code = it.details.cardDetails.run { uuid ?: code }
+
+                            if (!it.details.cardDetails.official) fanMadeCodes.add(code)
+
+                            put(code, it.details.cardDetails.quantity)
                         }
                     }
 
@@ -355,7 +380,11 @@ class DecksCreationViewModel @AssistedInject constructor(
                             if (investigator.card.details.cardDetails.official &&
                                 !it.details.cardDetails.official) return@forEach
 
-                            put(it.details.cardDetails.code, it.details.cardDetails.quantity)
+                            val code = it.details.cardDetails.run { uuid ?: code }
+
+                            if (!it.details.cardDetails.official) fanMadeCodes.add(code)
+
+                            put(code, it.details.cardDetails.quantity)
                         }
                     }
 
@@ -364,7 +393,11 @@ class DecksCreationViewModel @AssistedInject constructor(
                             if (investigator.card.details.cardDetails.official &&
                                 !it.details.cardDetails.official) return@forEach
 
-                            put(it.details.cardDetails.code, it.details.cardDetails.quantity)
+                            val code = it.details.cardDetails.run { uuid ?: code }
+
+                            if (!it.details.cardDetails.official) fanMadeCodes.add(code)
+
+                            put(code, it.details.cardDetails.quantity)
                         }
                     }
 
@@ -376,7 +409,7 @@ class DecksCreationViewModel @AssistedInject constructor(
 
             decksRepository.createDeck(
                 upload = uploadToArkhamBuild.value,
-                investigatorCode = investigator.card.details.cardDetails.code,
+                investigatorCode = investigator.card.details.cardDetails.run { uuid ?: code },
                 parallelFront = parallelFront,
                 parallelBack = parallelBack,
                 cardPool = cardPoolState.value.joinToString(","),
@@ -385,7 +418,8 @@ class DecksCreationViewModel @AssistedInject constructor(
                 deckName = name,
                 slots = slots,
                 tabooSetId = tabooId,
-                faction = faction
+                faction = faction,
+                fanMadeCodes = fanMadeCodes.toList()
             ).fold(
                 onSuccess = {
                     _deckCreationState.value = DeckCreationUiState.Success(it)

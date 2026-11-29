@@ -22,6 +22,7 @@ import com.arkhamcompanion.data.utils.putAlternateBack
 import com.arkhamcompanion.data.utils.putAlternateFront
 import com.arkhamcompanion.data.utils.putCardPool
 import com.arkhamcompanion.data.utils.putExtraDeck
+import com.arkhamcompanion.data.utils.putLocalFanMadeContent
 import com.arkhamcompanion.data.utils.putSelections
 import com.arkhamcompanion.data.utils.putSlots
 import com.arkhamcompanion.domain.enums.Faction
@@ -58,6 +59,7 @@ class DecksRepositoryImpl @Inject constructor(
 
     private val deckBatchSize = 250
 
+    val cardsDao = db.cardsDao()
     val decksDao = db.decksDao()
 
     override suspend fun deleteAllLocalDecks() = runCatching {
@@ -175,8 +177,11 @@ class DecksRepositoryImpl @Inject constructor(
         deckName: String,
         slots: DeckSlots,
         tabooSetId: Int?,
-        faction: Faction
+        faction: Faction,
+        fanMadeCodes: List<String>
     ): Result<String> = runCatching {
+        val fanMadeCards = cardsDao.getFanMadeCardsByCodes(fanMadeCodes)
+
         val meta = buildJsonObject {
             parallelFront?.let {
                 putAlternateFront(it)
@@ -193,6 +198,8 @@ class DecksRepositoryImpl @Inject constructor(
             putSelections(selections)
 
             if (extraSlots.isNotEmpty()) putExtraDeck(extraSlots)
+
+            if (fanMadeCards.isNotEmpty()) putLocalFanMadeContent(fanMadeCards)
         }
 
         val slots = buildJsonObject {

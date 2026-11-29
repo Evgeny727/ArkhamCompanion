@@ -8,6 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 data class CardDetails(
     val id: String,
+    val uuid: String?,
     override val code: String,
 
     //translated fields

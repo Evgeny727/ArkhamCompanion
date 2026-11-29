@@ -10,6 +10,8 @@ fragment TabooSet on taboo_set {
 fragment EncounterSet on card_encounter_set {
   code
   name
+  icon_url
+  uuid
 }
 fragment Pack on pack {
   code
@@ -19,6 +21,8 @@ fragment Pack on pack {
   official
   reprint
   chapter
+  icon_url
+  uuid
 }
 fragment Cycle on cycle {
   code
@@ -63,6 +67,7 @@ fragment SingleCard on all_card {
   health_per_investigator
   hidden
   id
+  uuid
   illustrator
   imageurl
   investigator_id
@@ -119,6 +124,7 @@ fragment SingleCard on all_card {
   vengeance
   victory
   xp
+  thumbnail_url
 }
 fragment CoreCardText on all_card_text {
   back_flavor

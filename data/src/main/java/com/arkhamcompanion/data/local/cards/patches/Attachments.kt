@@ -12,8 +12,8 @@ internal fun loadCardAttachmentsPatches(): List<CardPatch> = listOf(
             attachments = PatchValue.Set(buildJsonObject {
                 put("limit", 1)
                 put("traits", buildJsonArray {
-                    add("tactic")
-                    add("supply")
+                    add("Tactic")
+                    add("Supply")
                 })
                 put("filters", buildJsonArray {
                     add(buildJsonObject {
@@ -31,7 +31,7 @@ internal fun loadCardAttachmentsPatches(): List<CardPatch> = listOf(
         values = EntityPatch(
             attachments = PatchValue.Set(buildJsonObject {
                 put("traits", buildJsonArray {
-                    add("insight")
+                    add("Insight")
                 })
                 put("filters", buildJsonArray {
                     add(buildJsonObject {
@@ -53,7 +53,7 @@ internal fun loadCardAttachmentsPatches(): List<CardPatch> = listOf(
         values = EntityPatch(
             attachments = PatchValue.Set(buildJsonObject {
                 put("traits", buildJsonArray {
-                    add("illicit")
+                    add("Illicit")
                 })
                 put("name", "Market deck")
                 put("icon", "store")
@@ -67,7 +67,7 @@ internal fun loadCardAttachmentsPatches(): List<CardPatch> = listOf(
             attachments = PatchValue.Set(buildJsonObject {
                 put("limit", 1)
                 put("traits", buildJsonArray {
-                    add("trick")
+                    add("Trick")
                 })
                 put("icon", "wand")
                 put("targetSize", 3)
@@ -79,7 +79,7 @@ internal fun loadCardAttachmentsPatches(): List<CardPatch> = listOf(
         values = EntityPatch(
             attachments = PatchValue.Set(buildJsonObject {
                 put("traits", buildJsonArray {
-                    add("spell")
+                    add("Spell")
                 })
                 put("filters", buildJsonArray {
                     add(buildJsonObject {

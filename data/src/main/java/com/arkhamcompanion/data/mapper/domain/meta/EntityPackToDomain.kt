@@ -7,10 +7,12 @@ internal fun FullPackEntity.toDomain(): Pack = Pack(
     code = code,
     cycleCode = cycleCode,
     name = name,
+    realName = realName,
     cycleName = cycleName,
     position = position,
     cyclePosition = cyclePosition,
     official = official,
     reprint = reprint,
     chapter = chapter,
+    iconUrl = null
 )

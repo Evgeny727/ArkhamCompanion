@@ -130,12 +130,14 @@ data class Translation(
         Index("subtype_code"),
         Index("type_code"),
         Index("code"),
+        Index("uuid"),
         Index("taboo_set_id"),
         Index(value = ["taboo_set_id", "code"], unique = true),
     ]
 )
 data class CardEntity(
     @PrimaryKey val id: String,
+    val uuid: String?,
     val code: String,
     val attachments: JsonElement?,
     @ColumnInfo("advanced_for")

@@ -2,6 +2,7 @@ package com.arkhamcompanion.domain.model.cards
 
 import com.arkhamcompanion.domain.model.settings.Collection
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
 data class CardDetailsWithRelations(
@@ -11,22 +12,22 @@ data class CardDetailsWithRelations(
 
 data class CardRelations(
 
-    val bound: ImmutableList<RelatedCard>,
-    val bonded: ImmutableList<RelatedCard>,
+    val bound: ImmutableList<RelatedCard> = persistentListOf(),
+    val bonded: ImmutableList<RelatedCard> = persistentListOf(),
 
-    val restrictedTo: ImmutableList<RelatedCard>,
+    val restrictedTo: ImmutableList<RelatedCard> = persistentListOf(),
 
-    val parallel: RelatedCard?,
-    val base: RelatedCard?,
+    val parallel: RelatedCard? = null,
+    val base: RelatedCard? = null,
 
-    val advanced: ImmutableList<RelatedCard>,
-    val replacement: ImmutableList<RelatedCard>,
-    val requiredCards: ImmutableList<RelatedCard>,
-    val sideDeckRequiredCards: ImmutableList<RelatedCard>,
-    val parallelCards: ImmutableList<RelatedCard>,
-    val otherVersions: ImmutableList<RelatedCard>,
-    val level: ImmutableList<RelatedCard>,
-    val otherSignatures: ImmutableList<RelatedCard>,
+    val advanced: ImmutableList<RelatedCard> = persistentListOf(),
+    val replacement: ImmutableList<RelatedCard> = persistentListOf(),
+    val requiredCards: ImmutableList<RelatedCard> = persistentListOf(),
+    val sideDeckRequiredCards: ImmutableList<RelatedCard> = persistentListOf(),
+    val parallelCards: ImmutableList<RelatedCard> = persistentListOf(),
+    val otherVersions: ImmutableList<RelatedCard> = persistentListOf(),
+    val level: ImmutableList<RelatedCard> = persistentListOf(),
+    val otherSignatures: ImmutableList<RelatedCard> = persistentListOf(),
 )
 
 data class RelatedCard(
@@ -36,9 +37,9 @@ data class RelatedCard(
 
 data class CardDetailsWithPackInfo(
     val cardDetails: CardDetails,
-    val duplicates: ImmutableList<CardPackInfo>,
-    val reprints: ImmutableList<CardPackInfo>,
-    val reprintDuplicates: ImmutableList<CardPackInfo>,
+    val duplicates: ImmutableList<CardPackInfo> = persistentListOf(),
+    val reprints: ImmutableList<CardPackInfo> = persistentListOf(),
+    val reprintDuplicates: ImmutableList<CardPackInfo> = persistentListOf(),
 ) {
     val allPacks: ImmutableList<CardPack> by lazy(LazyThreadSafetyMode.NONE) {
         buildList {

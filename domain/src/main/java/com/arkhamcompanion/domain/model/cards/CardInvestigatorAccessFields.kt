@@ -11,7 +11,7 @@ interface CardInvestigatorAccessFields {
     val duplicateOfCode: String?
     val name: String
     val realTraits: Set<String>
-    val customizationOptions: List<CustomizationOption>?
+    val customizationOptions: ImmutableList<CustomizationOption>?
     val deckOptions: ImmutableList<DeckOption>?
     val deckRequirements: DeckRequirements?
     val sideDeckOptions: ImmutableList<DeckOption>?

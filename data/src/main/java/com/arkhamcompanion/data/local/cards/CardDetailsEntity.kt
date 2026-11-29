@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonElement
 
 data class CardDetailsEntity(
     val id: String,
+    val uuid: String?,
     val code: String,
 
     //translated fields
