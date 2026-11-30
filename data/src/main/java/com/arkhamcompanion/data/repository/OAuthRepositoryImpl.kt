@@ -10,6 +10,7 @@ import com.arkhamcompanion.domain.exceptions.OAuthException
 import com.arkhamcompanion.domain.model.auth.ArkhamBuildUser
 import com.arkhamcompanion.domain.model.auth.AuthorizationCodeGrant
 import com.arkhamcompanion.domain.repository.OAuthRepository
+import com.arkhamcompanion.domain.utils.runCatchingWithoutCE
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.openid.appauth.AuthorizationRequest
@@ -28,7 +29,7 @@ class OAuthRepositoryImpl @Inject internal constructor(
         authorizationFlow.startAuthorization()
     }
 
-    override suspend fun completeAuthorization(grant: AuthorizationCodeGrant) = runCatching {
+    override suspend fun completeAuthorization(grant: AuthorizationCodeGrant) = runCatchingWithoutCE {
         authorizationMutex.withLock {
             val serializedRequest = pendingAuthorizationStore.readRequest()
                 ?: throw OAuthException.InvalidOAuthTransactionException()
@@ -78,9 +79,9 @@ class OAuthRepositoryImpl @Inject internal constructor(
         pendingAuthorizationStore.clearRequest()
     }
 
-    override suspend fun getCurrentUser(): Result<ArkhamBuildUser?> = runCatching {
+    override suspend fun getCurrentUser(): Result<ArkhamBuildUser?> = runCatchingWithoutCE {
         val accessToken = try {
-            accessTokenProvider.getValidAccessToken() ?: return@runCatching null
+            accessTokenProvider.getValidAccessToken() ?: return@runCatchingWithoutCE null
         } catch (e: TokenStoreException) {
             throw OAuthException.InvalidTokensStoreData(
                 message = e.message.toString(),

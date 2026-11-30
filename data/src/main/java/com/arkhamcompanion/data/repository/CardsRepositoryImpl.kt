@@ -63,6 +63,7 @@ import com.arkhamcompanion.domain.objects.TimestampNormalizer.isAtLeastTwoWeeksA
 import com.arkhamcompanion.domain.repository.AnalyticsRepository
 import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.PerformanceRepository
+import com.arkhamcompanion.domain.utils.runCatchingWithoutCE
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
@@ -101,7 +102,7 @@ class CardsRepositoryImpl @Inject constructor(
     private val metaDao = db.metaDao()
 
     override suspend fun downloadAllCards(locale: String, onProgress: (Float) -> Unit) =
-        runCatching {
+        runCatchingWithoutCE {
             val translationData =
                 cardsRemoteDataSource.fetchAllTranslationData(locale).dataAssertNoErrors
             onProgress(0.15f)
@@ -284,10 +285,10 @@ class CardsRepositoryImpl @Inject constructor(
         locale: String,
         savedTimestamp: String?,
         forced: Boolean
-    ) = runCatching {
+    ) = runCatchingWithoutCE {
         val currentTimestamp = getCurrentDateTime()
         if (!forced && !isAtLeastTwoWeeksApart(savedTimestamp, currentTimestamp))
-            return@runCatching false
+            return@runCatchingWithoutCE false
 
         val cardsUpdatedAt = cardsRemoteDataSource.fetchCardsUpdatedAt(locale).dataAssertNoErrors
             .all_card_updated.getOrNull(0)
@@ -345,12 +346,12 @@ class CardsRepositoryImpl @Inject constructor(
         false
     }
 
-    override suspend fun clearCardsDatabase() = runCatching {
+    override suspend fun clearCardsDatabase() = runCatchingWithoutCE {
         cardsDao.deleteAllCards()
         metaDao.deleteAll()
     }
 
-    override suspend fun clearFavoriteCards() = runCatching {
+    override suspend fun clearFavoriteCards() = runCatchingWithoutCE {
         cardsDao.clearFavoriteCards()
     }
 
@@ -664,7 +665,7 @@ class CardsRepositoryImpl @Inject constructor(
     }
 
     override fun getCardFaqByCodeFlow(code: String): Flow<ImmutableList<CardFaqEntry>?> = flow {
-        val faqEntry = runCatching {
+        val faqEntry = runCatchingWithoutCE {
             cardsRemoteDataSource.fetchCardFaqByCode(code)
         }
 

@@ -39,6 +39,7 @@ import com.arkhamcompanion.domain.repository.AnalyticsRepository
 import com.arkhamcompanion.domain.repository.DecksRepository
 import com.arkhamcompanion.domain.repository.PerformanceRepository
 import com.arkhamcompanion.domain.utils.EnvironmentClassifier
+import com.arkhamcompanion.domain.utils.runCatchingWithoutCE
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.Flow
@@ -62,23 +63,23 @@ class DecksRepositoryImpl @Inject constructor(
     val cardsDao = db.cardsDao()
     val decksDao = db.decksDao()
 
-    override suspend fun deleteAllLocalDecks() = runCatching {
+    override suspend fun deleteAllLocalDecks() = runCatchingWithoutCE {
         decksDao.deleteAllLocalDecks()
     }
 
-    override suspend fun deleteAllRemoteDecks() = runCatching {
+    override suspend fun deleteAllRemoteDecks() = runCatchingWithoutCE {
         decksDao.deleteAllRemoteInfo()
     }
 
-    override suspend fun syncRemoteDecks(userId: String): Result<Unit> = runCatching {
-        val accessToken = accessTokenProvider.getValidAccessToken() ?: return@runCatching
+    override suspend fun syncRemoteDecks(userId: String): Result<Unit> = runCatchingWithoutCE {
+        val accessToken = accessTokenProvider.getValidAccessToken() ?: return@runCatchingWithoutCE
 
         val remoteManifest = decksRemoteDataSource.fetchDecksManifest(accessToken)
         val localManifest = decksDao.getDecksManifest(userId)
 
         // No changes in the remote manifest.
         if (localManifest != null && localManifest.version == remoteManifest.version) {
-            return@runCatching
+            return@runCatchingWithoutCE
         }
 
         val remoteDecksById = remoteManifest.decks.associateBy { it.id.toString() }
@@ -179,7 +180,7 @@ class DecksRepositoryImpl @Inject constructor(
         tabooSetId: Int?,
         faction: Faction,
         fanMadeCodes: List<String>
-    ): Result<String> = runCatching {
+    ): Result<String> = runCatchingWithoutCE {
         val fanMadeCards = cardsDao.getFanMadeCardsByCodes(fanMadeCodes)
 
         val meta = buildJsonObject {
@@ -232,7 +233,7 @@ class DecksRepositoryImpl @Inject constructor(
            )
         }
 
-        return@runCatching deckId
+        return@runCatchingWithoutCE deckId
     }
 
     suspend fun createArkhamBuildDeck(
