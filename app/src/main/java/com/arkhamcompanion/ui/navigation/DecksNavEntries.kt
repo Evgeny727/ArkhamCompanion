@@ -61,7 +61,6 @@ fun EntryProviderScope<NavKey>.decksEntries(
         val createNewDeckNavigation = {
             navigator.navigateSingleTop(
                 route = TopLevelRoute.Cards(CardsGraphState.DeckInvestigator),
-                withinStack = true
             )
         }
 
@@ -294,13 +293,12 @@ fun EntryProviderScope<NavKey>.decksEntries(
             onNavigateToCardDetails = { code, tabooSetId ->
                 navigator.navigateSingleTop(
                     StandaloneCardDetailsScreen(code, tabooSetId),
-                    withinStack = true
                 )
             },
             onNavigateToNewDeck = { id ->
                 navigator.navigateSingleTop(
                     DeckDestination(id),
-                    resetToTopLevel = true
+                    goBackTimes = 2 //From creation -> choosing investigator -> parent screen
                 )
             }
         )
