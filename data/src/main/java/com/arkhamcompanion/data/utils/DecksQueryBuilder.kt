@@ -127,7 +127,15 @@ internal fun buildDecksListItemsQuery(sort: String, filters: DeckFilters): RoomR
                 ${if (filtersClause.isNotBlank()) "WHERE $filtersClause " else ""}
             
                 ORDER BY $sortClause
-            """.trimIndent()
+            """.trimIndent(),
+        onBindStatement = { binding ->
+            var index = 1
+            if (filters.tags.isNotEmpty()) {
+                filters.tags.forEach { tag ->
+                    binding.bindText(index++, tag)
+                }
+            }
+        }
     )
 }
 
@@ -172,7 +180,7 @@ private fun DeckFilters.buildFiltersQuery(): String {
                     """
                         instr(
                             ' ' || d.tags || ' ',
-                            ' ' || '$it' || ' '
+                            ' ' || ? || ' '
                         ) > 0
                     """.trimIndent()
                 }
