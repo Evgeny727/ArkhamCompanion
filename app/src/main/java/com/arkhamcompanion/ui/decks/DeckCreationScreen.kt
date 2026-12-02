@@ -28,7 +28,6 @@ import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithRelations
 import com.arkhamcompanion.domain.utils.EnvironmentClassifier
-import com.arkhamcompanion.domain.utils.SpecialCardCodes.PARALLEL_JIM
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.PARALLEL_ROLAND
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.PARALLEL_WENDY
 import com.arkhamcompanion.domain.utils.orEmpty
@@ -145,7 +144,6 @@ fun DeckCreationScreen(
         persistentMapOf(
             PARALLEL_ROLAND to parallelSelection.first,
             PARALLEL_WENDY to parallelSelection.first,
-            PARALLEL_JIM to parallelSelection.second,
         )
     }
     val shouldShowParallelCards = rememberSaveable(investigator, parallelRules) {

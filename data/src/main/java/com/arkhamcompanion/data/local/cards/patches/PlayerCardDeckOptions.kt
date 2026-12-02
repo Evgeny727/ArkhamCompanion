@@ -1,5 +1,7 @@
 package com.arkhamcompanion.data.local.cards.patches
 
+import com.arkhamcompanion.domain.utils.SpecialCardCodes.PARALLEL_JIM
+import com.arkhamcompanion.domain.utils.SpecialCardCodes.THE_BEYOND
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -150,6 +152,31 @@ internal fun loadDeckOptionsPatches(): List<CardPatch> = listOf(
                     })
                     put("limit", 1)
                     put("error", "Too many off-class cards for Collector.")
+                })
+            }),
+        )
+    ),
+    CardPatch(
+        code = PARALLEL_JIM,
+        values = EntityPatch(
+            deckRequirements = PatchValue.Set(buildJsonObject {
+                put("card", buildJsonArray {
+                    add(buildJsonArray {
+                        add("02012")
+                        add("02013")
+                        add(THE_BEYOND) //Add missing requirement for 'The Beyond'
+                    })
+                    add(buildJsonArray {
+                        add("90050")
+                        add("90051")
+                    })
+                })
+                put("size", 30)
+                put("random", buildJsonArray {
+                    add(buildJsonObject {
+                        put("value", "basicweakness")
+                        put("target", "subtype")
+                    })
                 })
             }),
         )

@@ -16,6 +16,8 @@ object SpecialCardCodes {
     /** Random basic weakness placeholder. */
     const val RANDOM_BASIC_WEAKNESS = "01000"
     /** Separate upgrade path. */
+    /** Should be in required cards for parallel Jim's back. */
+    const val THE_BEYOND = "90052"
     const val TIDAL_MEMENTO = "90038"
     /** adds deckbuilding requirements. */
     val GENERIC_CUSTOM_INVESTIGATORS = setOf("zcu_00001", "zcu_00002", "zcu_00003", "custom_001")
