@@ -108,7 +108,7 @@ fun ArkhamSurfaceButton(
                     )
                     valueLabelDescription?.let {
                         Text(
-                            text = (if (noLabelDivider) " " else " · ") + valueLabel,
+                            text = (if (noLabelDivider) " " else " · ") + it,
                             color = CustomTheme.colors.m,
                             style = CustomTheme.typography.small,
                         )
