@@ -24,16 +24,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.enums.CardType
+import com.arkhamcompanion.domain.model.cards.CardRelations
 import com.arkhamcompanion.domain.model.cards.CardSearchResultItem
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.ui.cards.components.details.cardDetailsDeckbuildingSection
 import com.arkhamcompanion.ui.cards.components.details.cardDetailsRelationSection
 import com.arkhamcompanion.ui.cards.components.details.cardDetailsRelationSectionSingle
 import com.arkhamcompanion.ui.cards.components.details.cardDetailsWithLinkedBack
 import com.arkhamcompanion.ui.cards.components.details.rememberCardTextStyles
+import com.arkhamcompanion.ui.cards.components.details.shouldShow
+import com.arkhamcompanion.ui.components.ArkhamButton
+import com.arkhamcompanion.ui.components.ArkhamIconText
+import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.CardTextStyleResolver
 import kotlinx.collections.immutable.ImmutableList
@@ -42,7 +48,7 @@ import kotlinx.collections.immutable.ImmutableList
 fun CardDetailsScreen(
     cardCode: String,
     cardCodes: ImmutableList<CardSearchResultItem>,
-    filteredCollection: Collection?,
+    filteredCollection: ArkhamCollection?,
     cardDetailsViewModel: CardDetailsViewModel,
     onCurrentCardCodeChanged: (String?) -> Unit,
     onFaqNavigation: (String,  String, Int?) -> Unit,
@@ -54,10 +60,16 @@ fun CardDetailsScreen(
         parallel: Boolean,
     ) -> Unit,
     modifier: Modifier = Modifier,
+    showFanmadeOverride: Boolean = false,
+    ignoreCollectionOverride: Boolean = false,
 ) {
-    val collection by cardDetailsViewModel.collectionFlow.collectAsState()
-    val ignoreCollection by cardDetailsViewModel.ignoreCollectionFlow.collectAsState()
-    val showFanmade by cardDetailsViewModel.showFanmadeFlow.collectAsState()
+    val collectionState by cardDetailsViewModel.collectionFlow.collectAsState()
+    val ignoreCollectionState by cardDetailsViewModel.ignoreCollectionFlow.collectAsState()
+    val showFanmadeState by cardDetailsViewModel.showFanmadeFlow.collectAsState()
+    val collection = filteredCollection ?: collectionState
+    val ignoreCollection = ignoreCollectionOverride || ignoreCollectionState
+    val showFanmade = showFanmadeOverride || showFanmadeState
+    var showAllRelations by rememberSaveable { mutableStateOf(false) }
 
     val pagerState = rememberPagerState { cardCodes.size }
     var pagerReady by rememberSaveable { mutableStateOf(false) }
@@ -141,6 +153,14 @@ fun CardDetailsScreen(
             item.tabooSetId
         ).collectAsState(null)
 
+        val hiddenCount = if (showAllRelations) 0 else {
+            cardDetailsWithRelations?.cardRelations?.hiddenCount(
+                collection,
+                ignoreCollection,
+                showFanmade
+            ) ?: 0
+        }
+
         Box(modifier = Modifier.fillMaxSize()) {
             AnimatedVisibility(visible = !pagerReady || cardDetailsWithRelations == null) {
                 Column(
@@ -183,12 +203,12 @@ fun CardDetailsScreen(
                         cardDetailsWithLinkedBack(
                             relatedCard,
                             "main",
-                            filteredCollection ?: collection,
+                            collection,
                             styleResolver,
                             flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
                         )
                     }
 
@@ -199,14 +219,15 @@ fun CardDetailsScreen(
                                     relatedCard = relatedCard,
                                     prefix = "parallel",
                                     sectionTitleResId = R.string.parallel_investigator,
-                                    collection = filteredCollection ?: collection,
+                                    collection = collection,
                                     showFanmade = showFanmade,
                                     ignoreCollection = ignoreCollection,
                                     styleResolver = styleResolver,
                                     flavorStyleResolver = flavorStyleResolver,
                                     toggleFavorite = cardDetailsViewModel::toggleFavorite,
                                     onTabooNavigation = onTabooNavigation,
-                                    onFaqNavigation = onFaqNavigation
+                                    onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                                 )
                             }
                         }
@@ -217,14 +238,15 @@ fun CardDetailsScreen(
                                     relatedCard = relatedCard,
                                     prefix = "base",
                                     sectionTitleResId = R.string.base_investigator,
-                                    collection = filteredCollection ?: collection,
+                                    collection = collection,
                                     showFanmade = showFanmade,
                                     ignoreCollection = ignoreCollection,
                                     styleResolver = styleResolver,
                                     flavorStyleResolver = flavorStyleResolver,
                                     toggleFavorite = cardDetailsViewModel::toggleFavorite,
                                     onTabooNavigation = onTabooNavigation,
-                                    onFaqNavigation = onFaqNavigation
+                                    onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                                 )
                             }
                         }
@@ -236,14 +258,15 @@ fun CardDetailsScreen(
                                 relatedCards = this,
                                 prefix = "other_versions",
                                 sectionTitleResId = R.string.other_versions,
-                                collection = filteredCollection ?: collection,
+                                collection = collection,
                                 showFanmade = showFanmade,
                                 ignoreCollection = ignoreCollection,
                                 styleResolver = styleResolver,
                                 flavorStyleResolver = flavorStyleResolver,
                                 toggleFavorite = cardDetailsViewModel::toggleFavorite,
                                 onTabooNavigation = onTabooNavigation,
-                                onFaqNavigation = onFaqNavigation
+                                onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                             )
                         }
                     }
@@ -307,14 +330,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "restricted_to",
                             sectionTitleResId = R.string.restricted_to,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations,
                         )
                     }
 
@@ -325,14 +349,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "required",
                             sectionTitleResId = R.string.required_cards,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
                     }
 
@@ -343,14 +368,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "side_required_to",
                             sectionTitleResId = R.string.side_required_cards,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
                     }
 
@@ -361,14 +387,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "advanced",
                             sectionTitleResId = R.string.advanced_cards,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
                     }
 
@@ -379,14 +406,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "replacement",
                             sectionTitleResId = R.string.replacement_cards,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
                     }
 
@@ -397,14 +425,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "parallel_card",
                             sectionTitleResId = R.string.parallel_cards,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
                     }
 
@@ -415,14 +444,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "other_signature",
                             sectionTitleResId = R.string.other_signature_cards,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
                     }
 
@@ -433,14 +463,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "bound",
                             sectionTitleResId = R.string.bound_cards,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
                     }
 
@@ -451,14 +482,15 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "bonded",
                             sectionTitleResId = R.string.bonded,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
                     }
 
@@ -469,18 +501,60 @@ fun CardDetailsScreen(
                             relatedCards = this,
                             prefix = "level",
                             sectionTitleResId = R.string.other_level_cards,
-                            collection = filteredCollection ?: collection,
+                            collection = collection,
                             showFanmade = showFanmade,
                             ignoreCollection = ignoreCollection,
                             styleResolver = styleResolver,
                             flavorStyleResolver = flavorStyleResolver,
                             toggleFavorite = cardDetailsViewModel::toggleFavorite,
                             onTabooNavigation = onTabooNavigation,
-                            onFaqNavigation = onFaqNavigation
+                            onFaqNavigation = onFaqNavigation,
+                            showAll = showAllRelations
                         )
+                    }
+
+                    if (!showAllRelations && hiddenCount > 0) {
+                        item("show_hidden_button", "button") {
+                            ArkhamButton(
+                                title = stringResource(R.string.show_all_related_cards),
+                                onClick = {
+                                    showAllRelations = true
+                                },
+                            ) { color ->
+                                ArkhamIconText(
+                                    iconGlyph = AppIcon.Cards,
+                                    color = color,
+                                    size = 24.dp
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+private fun CardRelations.hiddenCount(
+    collection: ArkhamCollection,
+    ignoreCollection: Boolean,
+    showFanmade: Boolean,
+): Int {
+    return listOf(
+        bound,
+        bonded,
+        restrictedTo,
+        advanced,
+        replacement,
+        requiredCards,
+        sideDeckRequiredCards,
+        parallelCards,
+        otherVersions,
+        level,
+        otherSignatures,
+    ).sumOf { cards ->
+        cards.count { !it.shouldShow(collection, ignoreCollection, showFanmade) }
+    } + listOfNotNull(parallel, base).count { 
+        !it.shouldShow(collection, ignoreCollection, showFanmade)
     }
 }

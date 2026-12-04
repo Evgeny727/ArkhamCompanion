@@ -20,11 +20,12 @@ fun LazyListScope.cardDetailsRelationSection(
     toggleFavorite: (String, Boolean) -> Unit,
     onTabooNavigation: (String,  String) -> Unit,
     onFaqNavigation: (String,  String, Int?) -> Unit,
+    showAll: Boolean
 ) {
     var headerAdded = false
 
     relatedCards.forEach { relatedCard ->
-        if (!relatedCard.shouldShow(collection, ignoreCollection, showFanmade)) return@forEach
+        if (!showAll && !relatedCard.shouldShow(collection, ignoreCollection, showFanmade)) return@forEach
 
         if (!headerAdded) {
             headerAdded = true
@@ -56,8 +57,9 @@ fun LazyListScope.cardDetailsRelationSectionSingle(
     toggleFavorite: (String, Boolean) -> Unit,
     onTabooNavigation: (String,  String) -> Unit,
     onFaqNavigation: (String,  String, Int?) -> Unit,
+    showAll: Boolean
 ) {
-    if (!relatedCard.shouldShow(collection, ignoreCollection, showFanmade)) return
+    if (!showAll && !relatedCard.shouldShow(collection, ignoreCollection, showFanmade)) return
 
     cardDetailsRelationSectionHeader(prefix, sectionTitleResId)
 
@@ -121,8 +123,8 @@ fun LazyListScope.cardDetailsWithLinkedBack(
     }
 }
 
-private fun RelatedCard.shouldShow(
-    collection: Collection,
+internal fun RelatedCard.shouldShow(
+    collection: ArkhamCollection,
     ignoreCollection: Boolean,
     showFanmade: Boolean
 ): Boolean {

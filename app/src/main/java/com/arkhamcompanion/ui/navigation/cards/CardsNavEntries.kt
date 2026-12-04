@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.model.cards.CardSearchResultItem
+import com.arkhamcompanion.domain.model.cards.Ownership
 import com.arkhamcompanion.domain.model.settings.isNotEmpty
 import com.arkhamcompanion.domain.utils.orEmpty
 import com.arkhamcompanion.ui.cards.CardDetailsScreen
@@ -1024,7 +1025,9 @@ fun EntryProviderScope<NavKey>.cardsEntries(navigator: Navigator) {
                     route = DecksDeckCreationScreen(code, parallel),
                     stack = TopLevelRoute.Decks
                 )
-            }
+            },
+            showFanmadeOverride = filters.officialFilter == false,
+            ignoreCollectionOverride = filters.ownershipFilter == Ownership.All,
         )
 
         topAppBarState.update(
