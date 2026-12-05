@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.ui.res.stringResource
 import com.arkhamcompanion.domain.model.cards.RelatedCard
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.ui.utils.CardTextStyleResolver
 import kotlinx.collections.immutable.ImmutableList
 
@@ -12,7 +12,7 @@ fun LazyListScope.cardDetailsRelationSection(
     relatedCards: ImmutableList<RelatedCard>,
     prefix: String,
     @StringRes sectionTitleResId: Int,
-    collection: Collection,
+    collection: ArkhamCollection,
     showFanmade: Boolean,
     ignoreCollection: Boolean,
     styleResolver: CardTextStyleResolver,
@@ -49,7 +49,7 @@ fun LazyListScope.cardDetailsRelationSectionSingle(
     relatedCard: RelatedCard,
     prefix: String,
     @StringRes sectionTitleResId: Int,
-    collection: Collection,
+    collection: ArkhamCollection,
     showFanmade: Boolean,
     ignoreCollection: Boolean,
     styleResolver: CardTextStyleResolver,
@@ -90,7 +90,7 @@ private fun LazyListScope.cardDetailsRelationSectionHeader(
 fun LazyListScope.cardDetailsWithLinkedBack(
     relatedCard: RelatedCard,
     prefix: String,
-    collection: Collection,
+    collection: ArkhamCollection,
     styleResolver: CardTextStyleResolver,
     flavorStyleResolver: CardTextStyleResolver,
     toggleFavorite: (String, Boolean) -> Unit,

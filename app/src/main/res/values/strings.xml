@@ -2060,4 +2060,6 @@
     <string name="upload_to_arkham_build">Upload to Arkham.Build</string>
     <string name="use_starter_deck">Use official starter deck</string>
     <string name="check_for_update_error">Failed to check if cards update is available</string>
+    <string name="show_all_related_cards">Show all related cards</string>
+    <string name="extra_deck">Extra deck</string>
 </resources>

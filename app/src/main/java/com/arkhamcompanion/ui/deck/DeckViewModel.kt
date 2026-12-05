@@ -1,0 +1,309 @@
+package com.arkhamcompanion.ui.deck
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.arkhamcompanion.domain.model.cards.CardListItem
+import com.arkhamcompanion.domain.model.cards.uuidOrCode
+import com.arkhamcompanion.domain.model.decks.ResolvedDeck
+import com.arkhamcompanion.domain.model.decks.Selection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
+import com.arkhamcompanion.domain.repository.DEFAULT_PLAYER_SORT_ORDER
+import com.arkhamcompanion.domain.repository.MetaRepository
+import com.arkhamcompanion.domain.repository.UserPreferencesRepository
+import com.arkhamcompanion.domain.usecase.GetDeckbuildingPacksFlowUseCase
+import com.arkhamcompanion.domain.usecase.GetResolvedDeckByIdFlowUseCase
+import com.arkhamcompanion.domain.utils.applyCustomizations
+import com.arkhamcompanion.domain.utils.countsTowardDeckSize
+import com.arkhamcompanion.domain.utils.orEmpty
+import com.arkhamcompanion.domain.utils.toCardListItem
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@HiltViewModel(assistedFactory = DeckViewModel.Factory::class)
+@OptIn(ExperimentalCoroutinesApi::class)
+class DeckViewModel @AssistedInject constructor(
+    @Assisted val deckId: String,
+    getResolvedDeckByIdFlowUseCase: GetResolvedDeckByIdFlowUseCase,
+    getDeckbuildingPacksFlowUseCase: GetDeckbuildingPacksFlowUseCase,
+    private val metaRepository: MetaRepository,
+    private val userPreferencesRepository: UserPreferencesRepository
+) : ViewModel() {
+
+    val resolvedDeck: StateFlow<ResolvedDeck?> = getResolvedDeckByIdFlowUseCase(deckId).stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = null
+    )
+
+    val deckbuildingPacks = getDeckbuildingPacksFlowUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = persistentListOf()
+    )
+
+    val tabooSetIds = metaRepository.getTaboos().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
+    val collection = userPreferencesRepository.collection.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ArkhamCollection()
+    )
+
+    val deckCardsSortOrder = userPreferencesRepository.sortOrderDeckCards.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = DEFAULT_PLAYER_SORT_ORDER
+    )
+
+    fun applyNewSortOptions(newSortOptions: List<String>) {
+        viewModelScope.launch {
+            userPreferencesRepository.saveSortOrderDeckCardsPreference(newSortOptions)
+        }
+    }
+
+    private val _cardsCount = MutableStateFlow(0)
+    val cardsCount = _cardsCount.asStateFlow()
+
+    private val _totalCardsCount = MutableStateFlow(0)
+    val totalCardsCount = _totalCardsCount.asStateFlow()
+
+    private val _slots = resolvedDeck.mapLatest { deck ->
+        val slots = deck?.deck?.slots ?: return@mapLatest persistentListOf()
+
+        var cardsCount = 0
+        var totalCardsCount = 0
+
+        val resolvedSlots = slots.mapNotNull { (code, quantity) ->
+            totalCardsCount += quantity
+
+            val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+                ?: deck.cards[code]
+                ?: return@mapNotNull null
+
+            val invertedQuantity = maxOf(
+                0,
+                minOf(quantity, deck.deck.ignoreDeckLimitSlots[code] ?: 0),
+            )
+
+            cardsCount += if (card.countsTowardDeckSize()) {
+                maxOf(quantity - invertedQuantity, 0)
+            } else {
+                invertedQuantity
+            }
+
+            val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
+
+            if (customizations.isNotEmpty()) {
+                card.applyCustomizations(customizations)
+            } else {
+                card
+            } to quantity
+        }.toPersistentList()
+
+        _totalCardsCount.value = totalCardsCount
+        _cardsCount.value = cardsCount
+
+        resolvedSlots
+    }
+
+    private val _sideSlots = resolvedDeck.mapLatest { deck ->
+        val slots = deck?.deck?.sideSlots ?: return@mapLatest persistentListOf()
+
+        slots.mapNotNull { (code, quantity) ->
+            val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+                ?: deck.cards[code]
+                ?: return@mapNotNull null
+
+            val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
+
+            if (customizations.isNotEmpty()) {
+                card.applyCustomizations(customizations)
+            } else {
+                card
+            } to quantity
+        }.toPersistentList()
+    }
+
+    private val _extraSlots = resolvedDeck.mapLatest { deck ->
+        val slots = deck?.deck?.meta?.extraDeck ?: return@mapLatest persistentListOf()
+
+        slots.mapNotNull { (code, quantity) ->
+            val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+                ?: deck.cards[code]
+                ?: return@mapNotNull null
+
+            val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
+
+            if (customizations.isNotEmpty()) {
+                card.applyCustomizations(customizations)
+            } else {
+                card
+            } to quantity
+        }.toPersistentList()
+    }
+
+    val deckOptions = combine(
+        resolvedDeck,
+        _slots
+    ) { deck, slots -> deck to slots }.mapLatest { (deck, slots) ->
+        val investigatorOptions = deck?.investigator?.run {
+            if (deck.deck.meta.alternateBackCode != null) {
+                cardRelations.parallel?.details?.cardDetails?.deckOptions.orEmpty()
+            } else {
+                card.details.cardDetails.deckOptions.orEmpty()
+            }
+        } ?: return@mapLatest persistentListOf()
+
+        val cardsOptions = slots.flatMap { (card, _) ->
+            card.deckOptions?.mapIndexed { index, option ->
+                if (
+                    option.factionSelect.isNotEmpty() ||
+                    option.optionSelect.isNotEmpty()
+                ) {
+                    option.copy(id = "deck_option:${card.uuidOrCode()}:${index}")
+                } else {
+                    option
+                }
+            }.orEmpty()
+        }
+
+        (investigatorOptions + cardsOptions).toImmutableList()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
+    val deckOptionsWithSelection = deckOptions.mapLatest { options ->
+        options.filter { option ->
+            option.factionSelect.isNotEmpty() ||
+            option.optionSelect.isNotEmpty()
+        }.toImmutableList()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
+    val deckRequirements = combine(
+        resolvedDeck,
+        _slots
+    ) { deck, slots -> deck to slots }.mapLatest { (deck, slots) ->
+        val investigatorRequirements = deck?.investigator?.run {
+            if (deck.deck.meta.alternateBackCode != null) {
+                cardRelations.parallel?.details?.cardDetails?.deckRequirements
+            } else {
+                card.details.cardDetails.deckRequirements
+            }
+        } ?: return@mapLatest null
+
+        val cardsRequirements = slots.mapNotNull { (card, _) ->
+            card.deckRequirements
+        }
+
+        val requiredCards = cardsRequirements.flatMap { it.card.firstOrNull().orEmpty() }.distinct()
+        val allRequiredCards = investigatorRequirements.card.toPersistentList().let { outer ->
+            if (outer.isEmpty()) {
+                outer.adding(requiredCards.toImmutableList())
+            } else {
+                outer.replacingAt(
+                    0,
+                    outer.firstOrNull().orEmpty()
+                        .toPersistentList()
+                        .addingAll(requiredCards)
+                )
+            }
+        }
+
+        val baseSize = (deck.deck.meta.selections["deck_size_selected"] as? Selection.DeckSizeSelection)
+            ?.value
+            ?: investigatorRequirements.size
+        val sizeChanges = cardsRequirements.sumOf { it.size }
+
+        investigatorRequirements.copy(
+            card = allRequiredCards,
+            size = baseSize + sizeChanges
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = null
+    )
+
+    private val _comparator = deckCardsSortOrder.mapLatest { order ->
+        var comparator = compareBy<Pair<CardListItem, Int>> { 0 }
+
+        order.forEach { key ->
+            comparator = when (key) {
+                "type" -> comparator.thenBy { it.first.typeNumber }
+                "slot" -> comparator.thenBy { it.first.slotNumber }
+                "faction" -> comparator.thenBy { it.first.factionNumber }
+                "cost" -> comparator.thenBy(nullsFirst()) { it.first.cost }
+                "level" -> comparator.thenBy(nullsFirst()) { it.first.xp }
+                "cycle" -> comparator.thenBy { it.first.cyclePosition }
+                "pack" -> comparator.thenBy { it.first.cyclePosition * 200 + it.first.packPosition }
+                "name" -> comparator.thenBy { it.first.name }
+                "position" -> comparator.thenBy { it.first.packPosition }
+                else -> comparator
+            }
+        }
+
+        comparator
+    }
+
+    val groupedSlots = combine(
+        _slots,
+        _comparator
+    ) { slots, comparator -> slots to comparator }.mapLatest { (slots, comparator) ->
+        slots.sortedWith(comparator).toPersistentList()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
+    val groupedSideSlots = combine(
+        _sideSlots,
+        _comparator
+    ) { slots, comparator -> slots to comparator }.mapLatest { (slots, comparator) ->
+        slots.sortedWith(comparator).toPersistentList()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
+    val groupedExtraSlots = combine(
+        _extraSlots,
+        _comparator
+    ) { slots, comparator -> slots to comparator }.mapLatest { (slots, comparator) ->
+        slots.sortedWith(comparator).toPersistentList()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
+    @AssistedFactory
+    interface Factory {
+        fun create(deckId: String): DeckViewModel
+    }
+}

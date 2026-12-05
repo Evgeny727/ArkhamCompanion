@@ -14,6 +14,8 @@ import androidx.navigation3.runtime.NavKey
 import com.arkhamcompanion.AppViewModel
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.enums.Faction
+import com.arkhamcompanion.domain.repository.DEFAULT_PLAYER_SORT_ORDER
+import com.arkhamcompanion.ui.cards.CardsSortDialog
 import com.arkhamcompanion.ui.cards.StandaloneCardDetailsScreen
 import com.arkhamcompanion.ui.components.CardPoolSelectionScreen
 import com.arkhamcompanion.ui.components.factionColor
@@ -34,7 +36,9 @@ import com.arkhamcompanion.ui.decks.DecksSortDialog
 import com.arkhamcompanion.ui.decks.DecksViewModel
 import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.navigation.cards.CardsGraphState
+import com.arkhamcompanion.ui.objects.CardsSortOptions.getSortOptions
 import com.arkhamcompanion.ui.theme.CustomTheme
+import com.arkhamcompanion.ui.theme.FactionColors
 
 fun EntryProviderScope<NavKey>.decksEntries(
     navigator: Navigator,
@@ -394,14 +398,61 @@ fun EntryProviderScope<NavKey>.decksEntries(
     ) { backStackEntry ->
         val topAppBarState = LocalTopAppBarState.current
 
+        val deckViewModel = hiltAssistedViewModel<DeckViewModel, DeckViewModel.Factory, String>(
+            backStackEntry.id
+        ) { create(it) }
+        val resolvedDeck by deckViewModel.resolvedDeck.collectAsState()
+        var showSortDialog by rememberSaveable { mutableStateOf(false) }
+
+        val factionColor = resolvedDeck?.investigator?.card?.details?.cardDetails.run {
+            factionColor(when {
+                this == null -> Faction.Neutral
+
+                faction2 != null -> Faction.Dual
+
+                faction == Faction.Mythos -> Faction.Neutral
+
+                else -> faction
+            })
+        }
+
+        resolvedDeck?.let {
+            DeckScreen(
+                resolvedDeck = it,
+                factionColor = factionColor,
+                deckViewModel = deckViewModel
+            )
+        }
+
+        if (showSortDialog) {
+            val sortOrder by deckViewModel.deckCardsSortOrder.collectAsState()
+
+            CardsSortDialog(
+                selectedSortOptions = sortOrder,
+                defaultSelection = DEFAULT_PLAYER_SORT_ORDER,
+                sortOptions = getSortOptions(),
+                onApply = { newSortOptions ->
+                    deckViewModel.applyNewSortOptions(newSortOptions)
+                    showSortDialog = false
+                },
+                onDismiss = { showSortDialog = false },
+            )
+        }
+
         topAppBarState.update(
-            title = backStackEntry.id,
             entryKey = backStackEntry,
             activeEntryKey = LocalTopAppBarActiveEntry.current,
-            subtitle = "",
-            color = null,
-            contentColor = null,
-            rightActions = null,
+            title = resolvedDeck?.investigator?.card?.details?.cardDetails?.name.orEmpty(),
+            subtitle = resolvedDeck?.deck?.name.orEmpty(),
+            color = factionColor.background,
+            contentColor = Color.White,
+            rightActions = { color ->
+                ArkhamAppBarAction(
+                    contentColor = color,
+                    onClick = { showSortDialog = true },
+                    iconGlyph = AppIcon.Sort,
+                )
+            },
             leftAction = { color ->
                 ArkhamAppBarAction(
                     contentColor = color,

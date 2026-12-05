@@ -27,7 +27,7 @@ import com.arkhamcompanion.domain.model.cards.NullableIntRange
 import com.arkhamcompanion.domain.model.cards.Ownership
 import com.arkhamcompanion.domain.model.cards.PropertiesFilter
 import com.arkhamcompanion.domain.model.cards.SkillsFilter
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.UserPreferencesRepository
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.current
@@ -661,7 +661,7 @@ class CardsViewModel @AssistedInject constructor(
         }
     }
 
-    fun updatePacksFilter(value: Collection) {
+    fun updatePacksFilter(value: ArkhamCollection) {
         updateCardFilters {
             it.copy(packs = value)
         }
@@ -677,7 +677,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearPacksFilter() {
         updateCardFilters {
-            it.copy(packs = Collection())
+            it.copy(packs = ArkhamCollection())
         }
     }
 

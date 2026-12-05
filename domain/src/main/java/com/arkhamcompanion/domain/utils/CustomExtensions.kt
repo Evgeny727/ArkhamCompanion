@@ -29,3 +29,8 @@ fun <T> ImmutableList<T>?.orEmpty(): ImmutableList<T> = this ?: persistentListOf
  * Returns this Map if it's not `null` and the empty immutable map otherwise.
  */
 fun <K, V> ImmutableMap<K, V>?.orEmpty(): ImmutableMap<K, V> = this ?: persistentMapOf()
+
+/**
+ * Returns this Int if it's not `null` and the `0` otherwise.
+ */
+fun Int?.orZero(): Int = this ?: 0

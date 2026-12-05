@@ -10,7 +10,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.arkhamcompanion.domain.model.cards.CardSearchPreferences
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.repository.AnalyticsRepository
 import com.arkhamcompanion.domain.repository.DEFAULT_DECK_SORT_ORDER
 import com.arkhamcompanion.domain.repository.DEFAULT_INVESTIGATOR_SORT_ORDER
@@ -110,7 +110,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         }.map { preferences ->
             preferences[TABOO] ?: 0
         }
-    override val collection: Flow<Collection> = dataStore.data
+    override val collection: Flow<ArkhamCollection> = dataStore.data
         .catch {
             if (it is IOException) {
                 analyticsRepository.logMessage("Error reading collection preferences.")
@@ -122,8 +122,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             }
         }.map { preferences ->
             preferences[COLLECTION]?.let {
-                json.decodeFromString<Collection>(it)
-            } ?: Collection()
+                json.decodeFromString<ArkhamCollection>(it)
+            } ?: ArkhamCollection()
         }
     override val ignoreCollection: Flow<Boolean> = dataStore.data
         .catch {
@@ -246,6 +246,20 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         }.map { preferences ->
             preferences[INVESTIGATORS_SORT_ORDER] ?: DEFAULT_INVESTIGATOR_SORT_ORDER
         }
+    override val sortOrderDeckCards: Flow<ImmutableList<String>> = dataStore.data
+        .catch {
+            if (it is IOException) {
+                analyticsRepository.logMessage("Error reading deck cards sort order preferences.")
+                analyticsRepository.logError(it)
+
+                emit(emptyPreferences())
+            } else {
+                throw it
+            }
+        }.map { preferences ->
+            preferences[DECK_CARDS_SORT_ORDER]?.split(",")?.filter { it.isNotBlank() }
+                ?.toImmutableList() ?: DEFAULT_PLAYER_SORT_ORDER
+        }
     override val cardSearchPreferences: Flow<CardSearchPreferences> = dataStore.data
         .catch {
             if (it is IOException) {
@@ -269,8 +283,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 investigatorSortOrder = preferences[INVESTIGATORS_SORT_ORDER]
                     ?: DEFAULT_INVESTIGATOR_SORT_ORDER,
                 ignoreCollection = preferences[IGNORE_COLLECTION] ?: true,
-                collection = preferences[COLLECTION]?.let { json.decodeFromString<Collection>(it) }
-                    ?: Collection()
+                collection = preferences[COLLECTION]?.let { json.decodeFromString<ArkhamCollection>(it) }
+                    ?: ArkhamCollection()
             )
         }
 
@@ -296,6 +310,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val CARDS_SORT_ORDER_MYTHOS = stringPreferencesKey("cards_sort_order_mythos")
         val DECKS_SORT_ORDER = stringPreferencesKey("decks_sort_order")
         val INVESTIGATORS_SORT_ORDER = stringPreferencesKey("investigators_sort_order")
+        val DECK_CARDS_SORT_ORDER = stringPreferencesKey("deck_cards_sort_order")
     }
 
     override suspend fun saveThemePreference(theme: Int) {
@@ -334,7 +349,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun saveCollectionPreference(collection: Collection) {
+    override suspend fun saveCollectionPreference(collection: ArkhamCollection) {
         dataStore.edit { preferences ->
             preferences[COLLECTION] = json.encodeToString(collection)
         }
@@ -395,6 +410,14 @@ class UserPreferencesRepositoryImpl @Inject constructor(
     override suspend fun saveSortOrderInvestigatorsPreference(sortOrder: String) {
         dataStore.edit { preferences ->
             preferences[INVESTIGATORS_SORT_ORDER] = sortOrder.ifEmpty { DEFAULT_INVESTIGATOR_SORT_ORDER }
+        }
+    }
+
+    override suspend fun saveSortOrderDeckCardsPreference(sortOrder: List<String>) {
+        dataStore.edit { preferences ->
+            preferences[DECK_CARDS_SORT_ORDER] = sortOrder.ifEmpty {
+                DEFAULT_PLAYER_SORT_ORDER
+            }.joinToString(",")
         }
     }
 }

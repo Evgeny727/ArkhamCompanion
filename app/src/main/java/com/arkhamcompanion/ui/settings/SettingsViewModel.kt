@@ -9,23 +9,21 @@ import com.arkhamcompanion.domain.exceptions.ClearFavoriteCardsException
 import com.arkhamcompanion.domain.exceptions.ClearLocalDecksException
 import com.arkhamcompanion.domain.exceptions.ClearRemoteDecksException
 import com.arkhamcompanion.domain.model.meta.Pack
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.DecksRepository
 import com.arkhamcompanion.domain.repository.MetaRepository
 import com.arkhamcompanion.domain.repository.UserPreferencesRepository
+import com.arkhamcompanion.domain.usecase.GetDeckbuildingPacksFlowUseCase
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.chapter
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.collection
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.cpa
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.current
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.limited
-import com.arkhamcompanion.domain.utils.REPRINT_CYCLE_CODES
-import com.arkhamcompanion.domain.utils.isDeckbuildingPack
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -36,7 +34,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,6 +58,7 @@ class SettingsViewModel @Inject constructor(
     private val metaRepository: MetaRepository,
     private val cardsRepository: CardsRepository,
     private val decksRepository: DecksRepository,
+    getDeckbuildingPacksFlowUseCase: GetDeckbuildingPacksFlowUseCase,
     private val imageLoader: ImageLoader
 ) : ViewModel() {
 
@@ -108,10 +106,10 @@ class SettingsViewModel @Inject constructor(
         initialValue = persistentListOf()
     )
 
-    val collectionState: StateFlow<Collection> = userPreferencesRepository.collection.stateIn(
+    val collectionState: StateFlow<ArkhamCollection> = userPreferencesRepository.collection.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = Collection()
+        initialValue = ArkhamCollection()
     )
 
     val ignoreCollectionState: StateFlow<Boolean> = userPreferencesRepository.ignoreCollection.stateIn(
@@ -174,13 +172,7 @@ class SettingsViewModel @Inject constructor(
         initialValue = persistentListOf()
     )
 
-    val deckbuildingPacks = metaRepository.getAllPacks().map {
-        it.filter { pack ->
-            isDeckbuildingPack(pack.cycleCode) &&
-                    (pack.cycleCode !in REPRINT_CYCLE_CODES || pack.reprint) &&
-                    pack.code != "${pack.cycleCode}c"
-        }.toImmutableList()
-    }.stateIn(
+    val deckbuildingPacks = getDeckbuildingPacksFlowUseCase().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = persistentListOf()
@@ -211,7 +203,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun setCollection(collection: Collection) {
+    fun setCollection(collection: ArkhamCollection) {
         viewModelScope.launch {
             userPreferencesRepository.saveCollectionPreference(collection)
         }

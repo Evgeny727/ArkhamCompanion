@@ -82,6 +82,28 @@ interface DecksDao {
     @Query("SELECT tags FROM deck WHERE next_deck IS NULL")
     fun getAllTags(): Flow<List<String>>
 
+    @RewriteQueriesToDropUnusedColumns
+    @Query("""
+        WITH current AS (
+            SELECT *
+            FROM deck
+            WHERE id = :id
+        ),
+        
+        $DECK_TOTAL_XP_QUERY
+        
+        SELECT
+            d.*,
+            COALESCE(dx.totalXp, 0) + COALESCE(cx.totalCustomXp, 0) AS totalXp
+            
+        FROM current d
+    
+        LEFT JOIN deck_xp dx ON dx.deckId = d.id
+            
+        LEFT JOIN custom_deck_xp cx ON cx.deckId = d.id
+    """)
+    fun getDeckFlowById(id: String): Flow<DeckDetailsEntity>
+
     companion object {
         const val DECK_TOTAL_XP_QUERY: String = """
             -- Split extra_deck into individual card codes

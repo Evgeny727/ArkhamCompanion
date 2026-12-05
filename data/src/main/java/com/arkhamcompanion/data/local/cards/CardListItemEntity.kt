@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonElement
 data class CardListItemEntity(
     val id: String,
     val code: String,
+    val uuid: String?,
     val thumbnailurl: String?,
 
     //Cost
@@ -25,12 +26,10 @@ data class CardListItemEntity(
     //Type
     @ColumnInfo(name = "type_code")
     val typeCode: String,
-    val typeName: String,
     @ColumnInfo(name = "sort_by_type")
     val typeNumber: Int,
     @ColumnInfo(name = "subtype_code")
     val subTypeCode: String?,
-    val subTypeName: String?,
 
     //Faction
     @ColumnInfo(name = "faction_code")
@@ -101,4 +100,13 @@ data class CardListItemEntity(
     val realBackText: String?,
     @ColumnInfo(name = "real_customization_text")
     val realCustomizationText: String?,
+
+    //Additional fields for deck purposes
+    @ColumnInfo(name = "deck_limit")
+    val deckLimit: Int?,
+    @ColumnInfo(name = "real_slot")
+    val realSlot: String?,
+    val tags: JsonElement?,
+    @ColumnInfo(name = "real_customization_change")
+    val realCustomizationChange: String?,
 )

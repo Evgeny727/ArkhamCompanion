@@ -1,6 +1,6 @@
 package com.arkhamcompanion.domain.model.cards
 
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -56,10 +56,10 @@ data class CardDetailsWithPackInfo(
         }.toImmutableList()
     }
 
-    fun firstPackIn(collection: Collection): CardPack? =
+    fun firstPackIn(collection: ArkhamCollection): CardPack? =
         allPacks.firstOrNull { it.code in collection.packs || it.code in collection.reprintPacks }
 
-    fun firstPackInWithoutReprints(collection: Collection): CardPack? =
+    fun firstPackInWithoutReprints(collection: ArkhamCollection): CardPack? =
         packsWithoutReprints.firstOrNull { it.code in collection.packs || it.code in collection.reprintPacks }
 }
 

@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.ImmutableList
 
 data class CardDetails(
     val id: String,
-    val uuid: String?,
+    override val uuid: String?,
     override val code: String,
 
     //translated fields
@@ -67,13 +67,11 @@ data class CardDetails(
     val skillWild: Int?,
     val stage: Int?,
     override val subType: CardSubType?,
-    val subTypeName: String?,
     override val xp: Int?,
     val vengeance: Int?,
     val victory: Int?,
     val quantity: Int,
     override val type: CardType,
-    val typeName: String,
 
     //image fields
     val thumbnailUrl: String?,
@@ -100,7 +98,7 @@ data class CardDetails(
 
     //Investigator access fields
     override val alternateOfCode: String?,
-    override val customizationOptions: List<CustomizationOption>?,
+    override val customizationOptions: ImmutableList<CustomizationOption>?,
     override val deckOptions: ImmutableList<DeckOption>?,
     override val deckRequirements: DeckRequirements?,
     override val sideDeckOptions: ImmutableList<DeckOption>?,
@@ -108,7 +106,7 @@ data class CardDetails(
     override val restrictions: Restrictions?,
     override val realText: String?,
     override val realBackText: String?,
-    override val realCustomizationText: String?,
+    override val realCustomizationText: ImmutableList<String>?,
 ) : CardInvestigatorAccessFields
 
 data class CardPackInfo(

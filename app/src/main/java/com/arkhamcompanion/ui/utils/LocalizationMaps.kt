@@ -19,6 +19,31 @@ fun getLocalizedFaction(code: String) =
         else -> R.string.mythos
     }
 
+fun getLocalizedType(code: String) =
+    when (code) {
+        "act" -> R.string.act
+        "agenda" -> R.string.agenda
+        "asset" -> R.string.asset
+        "enemy" -> R.string.enemy
+        "enemy_location" -> R.string.enemy_location
+        "event" -> R.string.event
+        "investigator" -> R.string.investigator
+        "key" -> R.string.key
+        "location" -> R.string.location
+        "scenario" -> R.string.scenario
+        "skill" -> R.string.skill
+        "story" -> R.string.story
+        "treachery" -> R.string.treachery
+        else -> R.string.unknown
+    }
+
+fun getLocalizedSubType(code: String?) =
+    when (code) {
+        "basicweakness" -> R.string.basic_weakness
+        "weakness" -> R.string.weakness
+        else -> null
+    }
+
 fun getLocalizedAction(code: String) =
     when (code) {
         "Fight" -> R.string.fight

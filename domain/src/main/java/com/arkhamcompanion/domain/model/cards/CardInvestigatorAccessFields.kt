@@ -6,6 +6,7 @@ import com.arkhamcompanion.domain.enums.Faction
 import kotlinx.collections.immutable.ImmutableList
 
 interface CardInvestigatorAccessFields {
+    val uuid: String?
     val code: String
     val alternateOfCode: String?
     val duplicateOfCode: String?
@@ -27,5 +28,7 @@ interface CardInvestigatorAccessFields {
     val permanent: Boolean
     val realText: String?
     val realBackText: String?
-    val realCustomizationText: String?
+    val realCustomizationText: ImmutableList<String>?
 }
+
+fun CardInvestigatorAccessFields.uuidOrCode() = uuid ?: code

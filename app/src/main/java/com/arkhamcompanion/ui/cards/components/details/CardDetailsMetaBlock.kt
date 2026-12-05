@@ -28,6 +28,8 @@ import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.theme.AppIconsFont
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.appSp
+import com.arkhamcompanion.ui.utils.getLocalizedSubType
+import com.arkhamcompanion.ui.utils.getLocalizedType
 
 @Composable
 fun RowScope.CardDetailsMetaBlock(
@@ -40,9 +42,9 @@ fun RowScope.CardDetailsMetaBlock(
         cardDetails.run {
             if (type != CardType.Investigator) {
                 CardDetailsTypeText(
-                    typeName = typeName,
+                    typeName = stringResource(getLocalizedType(type.code)),
                     stage = stage,
-                    subTypeName = subTypeName,
+                    subTypeName = getLocalizedSubType(subType?.code)?.let { stringResource(it) },
                     slot = slot,
                 )
             }

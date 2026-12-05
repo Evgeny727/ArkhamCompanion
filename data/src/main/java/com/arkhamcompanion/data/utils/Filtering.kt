@@ -24,6 +24,7 @@ import com.arkhamcompanion.domain.utils.isDeckOptionShown
 import com.arkhamcompanion.domain.utils.not
 import com.arkhamcompanion.domain.utils.notUnless
 import com.arkhamcompanion.domain.utils.or
+import com.arkhamcompanion.domain.utils.orEmpty
 
 internal fun List<CardSearchResultEntity>.filterInvestigatorsByCards(
     cards: Set<CardInvestigatorAccessFields>,
@@ -429,7 +430,7 @@ private fun filterSlots(slot: String): Filter<CardInvestigatorAccessFields> = { 
 }
 
 private fun filterCardLevel(levelRange: IntRange): Filter<CardInvestigatorAccessFields> = { card ->
-    val level = if (card.realCustomizationText != null) 0 else card.xp
+    val level = if (card.realCustomizationText.orEmpty().isNotEmpty()) 0 else card.xp
 
     level in levelRange
 }
@@ -443,8 +444,8 @@ private fun filterTag(tag: String): Filter<CardInvestigatorAccessFields> = { car
 }
 
 private fun filterText(regex: Regex): Filter<CardInvestigatorAccessFields> = { card ->
-    card.realText?.matches(regex)  == true || card.realBackText?.matches(regex) == true
-            || card.realCustomizationText?.matches(regex) == true
+    card.realText?.matches(regex) == true || card.realBackText?.matches(regex) == true
+            || card.realCustomizationText.orEmpty().any { it.matches(regex) }
 }
 
 private fun filterTraits(traits: List<String>): Filter<CardInvestigatorAccessFields> =

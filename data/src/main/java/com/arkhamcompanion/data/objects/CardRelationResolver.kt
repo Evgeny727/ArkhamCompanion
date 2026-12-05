@@ -5,6 +5,7 @@ import com.arkhamcompanion.domain.model.cards.CardDetailsWithPackInfo
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithRelations
 import com.arkhamcompanion.domain.model.cards.CardRelations
 import com.arkhamcompanion.domain.model.cards.RelatedCard
+import com.arkhamcompanion.domain.objects.CardSortOrder
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList

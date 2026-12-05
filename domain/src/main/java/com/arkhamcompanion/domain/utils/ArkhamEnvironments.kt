@@ -3,7 +3,7 @@ package com.arkhamcompanion.domain.utils
 import com.arkhamcompanion.domain.enums.DeckEnvironment
 import com.arkhamcompanion.domain.model.decks.ResolvedEnvironment
 import com.arkhamcompanion.domain.model.meta.Pack
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.model.settings.contains
 import com.arkhamcompanion.domain.model.settings.isEmpty
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.current
@@ -39,7 +39,7 @@ object ArkhamEnvironments {
         add("cycle:investigator_decks_ch2")
     }.toImmutableSet()
 
-    fun collection(collection: Collection, packs: List<Pack>): ImmutableSet<String> {
+    fun collection(collection: ArkhamCollection, packs: List<Pack>): ImmutableSet<String> {
         val packsMap = packs.associateBy { it.code }
 
         return buildSet {
@@ -135,7 +135,7 @@ class EnvironmentClassifier(packs: List<Pack>) {
     fun resolve(cardPool: Iterable<String>): ResolvedEnvironment =
         resolve(resolveLimitedPoolToCollection(cardPool))
 
-    fun resolve(cardPool: Collection): ResolvedEnvironment {
+    fun resolve(cardPool: ArkhamCollection): ResolvedEnvironment {
         if (cardPool.isEmpty()) {
             return ResolvedEnvironment(DeckEnvironment.Legacy)
         }
@@ -156,7 +156,7 @@ class EnvironmentClassifier(packs: List<Pack>) {
         }
     }
 
-    private fun findLimitedExpansions(collection: Collection): List<String> {
+    private fun findLimitedExpansions(collection: ArkhamCollection): List<String> {
         val groups = mutableSetOf<String>()
 
         for (packCode in collection.packs) {
@@ -172,7 +172,7 @@ class EnvironmentClassifier(packs: List<Pack>) {
         return groups.toList()
     }
 
-    fun resolveLimitedPoolToCollection(cardPool: Iterable<String>): Collection {
+    fun resolveLimitedPoolToCollection(cardPool: Iterable<String>): ArkhamCollection {
         val selectedPacks = mutableSetOf<String>()
         val reprintPacks = mutableSetOf<String>()
 
@@ -201,7 +201,7 @@ class EnvironmentClassifier(packs: List<Pack>) {
             }
         }
 
-        return Collection(
+        return ArkhamCollection(
             packs = selectedPacks.toImmutableSet(),
             reprintPacks = reprintPacks.toImmutableSet()
         )

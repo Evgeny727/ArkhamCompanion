@@ -10,13 +10,19 @@ import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardListItem
 import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
 import com.arkhamcompanion.domain.model.cards.CardsHeaderType
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 fun CardListItemEntity.toDomain() = CardListItem(
     id = id,
     code = code,
+    uuid = uuid,
     thumbnailUrl = thumbnailurl,
     realCost = cost.realCardCost(typeCode, permanent),
     cost = cost,
@@ -26,10 +32,8 @@ fun CardListItemEntity.toDomain() = CardListItem(
     tabooSetId = tabooSetId,
     tabooPlaceholder = tabooPlaceholder,
     type = CardType.byType(typeCode),
-    typeName = typeName,
     typeNumber = typeNumber,
     subType = subTypeCode?.let { CardSubType.bySubType(subTypeCode) },
-    subTypeName = subTypeName,
     faction = Faction.byFaction(factionCode),
     faction2 = faction2Code?.let { Faction.byFaction(faction2Code) },
     faction3 = faction3Code?.let { Faction.byFaction(faction3Code) },
@@ -59,15 +63,21 @@ fun CardListItemEntity.toDomain() = CardListItem(
     alternateOfCode = alternateOfCode,
     duplicateOfCode = duplicateOfCode,
     realTraits = realTraits?.split(".")?.map { it.trim().lowercase() }.orEmpty().toSet(),
-    customizationOptions = customizationOptions?.toCustomizationOptions(),
-    deckOptions = deckOptions?.toDeckOptions(),
-    deckRequirements = deckRequirements?.toDeckRequirements(),
-    sideDeckOptions = sideDeckOptions?.toDeckOptions(),
-    sideDeckRequirements = sideDeckRequirements?.toDeckRequirements(),
-    restrictions = restrictions?.toRestrictions(),
+    customizationOptions = customizationOptions?.jsonArray?.toCustomizationOptions(),
+    deckOptions = deckOptions?.jsonArray?.toDeckOptions(),
+    deckRequirements = deckRequirements?.jsonObject?.toDeckRequirements(),
+    sideDeckOptions = sideDeckOptions?.jsonArray?.toDeckOptions(),
+    sideDeckRequirements = sideDeckRequirements?.jsonObject?.toDeckRequirements(),
+    restrictions = restrictions?.jsonObject?.toRestrictions(),
     realText = realText,
     realBackText = realBackText,
-    realCustomizationText = realCustomizationText,
+    realCustomizationText = realCustomizationText?.split("\n")
+        ?.filter(String::isNotBlank)?.toImmutableList(),
+    deckLimit = deckLimit,
+    realSlot = realSlot,
+    tags = tags?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty().toImmutableSet(),
+    realCustomizationChange = realCustomizationChange?.split("\n")
+        ?.filter(String::isNotBlank)?.toImmutableList()
 )
 
 internal fun Int?.realCardCost(typeCode: String?, permanent: Boolean): String? {
@@ -101,8 +111,8 @@ internal fun Flow<PagingData<CardListItemEntity>>.withCategoryHeaders(
                 val resolvedPackName = if (cyclePosition != 13 && cyclePosition < 50) cycleName else packName
 
                 when(headerOptions.second) {
-                    CardsHeaderType.TYPE -> subTypeName ?: typeName
-                    CardsHeaderType.TYPE_SLOT -> (subTypeName ?: typeName) to
+                    CardsHeaderType.TYPE -> subType?.code ?: type.code
+                    CardsHeaderType.TYPE_SLOT -> (subType?.code ?: type.code) to
                             (if (slotNumber in 1..100) {
                                 if (slotNumber in 16..98) slot else slotNumber
                             } else null)

@@ -56,7 +56,7 @@ import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
 import com.arkhamcompanion.domain.model.cards.CardSearchConfig
 import com.arkhamcompanion.domain.model.cards.CardSearchResult
 import com.arkhamcompanion.domain.model.cards.CardTabooInfo
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.objects.TimestampNormalizer.compareTimestamps
 import com.arkhamcompanion.domain.objects.TimestampNormalizer.getCurrentDateTime
 import com.arkhamcompanion.domain.objects.TimestampNormalizer.isAtLeastTwoWeeksApart
@@ -601,7 +601,7 @@ class CardsRepositoryImpl @Inject constructor(
             it.map { item -> item.toDomain() }.toImmutableList()
         }
 
-    override fun getAllInvestigatorsByName(name: String, collection: Collection) = Pager(
+    override fun getAllInvestigatorsByName(name: String, collection: ArkhamCollection) = Pager(
         config = PagingConfig(
             pageSize = 70,
             prefetchDistance = 140,
@@ -622,7 +622,7 @@ class CardsRepositoryImpl @Inject constructor(
         data.map { it.toDomain() }
     }
 
-    override fun getAllPlayableCardsByNameWithCollection(name: String, collection: Collection) = Pager(
+    override fun getAllPlayableCardsByNameWithCollection(name: String, collection: ArkhamCollection) = Pager(
         config = PagingConfig(
             pageSize = 70,
             prefetchDistance = 140,
@@ -688,4 +688,7 @@ class CardsRepositoryImpl @Inject constructor(
             it.map { card -> card.toDomain() }.toImmutableList()
         }
     }
+
+    override suspend fun getDeckCardsByCodes(codes: Collection<String>, tabooSetId: Int?): List<CardListItem> =
+        cardsDao.getDeckCardsByCodes(codes, tabooSetId).map { it.toDomain() }
 }

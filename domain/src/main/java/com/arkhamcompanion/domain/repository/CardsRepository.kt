@@ -9,7 +9,7 @@ import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
 import com.arkhamcompanion.domain.model.cards.CardSearchConfig
 import com.arkhamcompanion.domain.model.cards.CardSearchResult
 import com.arkhamcompanion.domain.model.cards.CardTabooInfo
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.coroutines.flow.Flow
@@ -52,11 +52,11 @@ interface CardsRepository {
 
     fun getCardTabooHistoryByCodeFlow(code: String): Flow<ImmutableList<CardTabooInfo>>
 
-    fun getAllInvestigatorsByName(name: String, collection: Collection): Flow<PagingData<CardListItem>>
+    fun getAllInvestigatorsByName(name: String, collection: ArkhamCollection): Flow<PagingData<CardListItem>>
 
     fun getAllPlayableCardsByNameWithCollection(
         name: String,
-        collection: Collection
+        collection: ArkhamCollection
     ): Flow<PagingData<CardListItem>>
     fun getAllPlayableCardsByName(name: String): Flow<PagingData<CardListItem>>
     suspend fun getInitialCardFields(cardId: String): CardInvestigatorAccessFields
@@ -67,4 +67,6 @@ interface CardsRepository {
         ignoreCollection: Boolean,
         collection: Set<String>
     ): Flow<ImmutableList<CardListItem>>
+
+    suspend fun getDeckCardsByCodes(codes: Collection<String>, tabooSetId: Int?): List<CardListItem>
 }

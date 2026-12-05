@@ -2,7 +2,7 @@ package com.arkhamcompanion.ui.cards
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,7 +20,7 @@ class CardDetailsViewModel @Inject constructor(
     val collectionFlow = userPreferencesRepository.collection.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = Collection()
+        initialValue = ArkhamCollection()
     )
 
     val ignoreCollectionFlow = userPreferencesRepository.ignoreCollection.stateIn(

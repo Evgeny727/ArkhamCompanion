@@ -18,8 +18,11 @@ object SpecialCardCodes {
     /** Separate upgrade path. */
     /** Should be in required cards for parallel Jim's back. */
     const val THE_BEYOND = "90052"
+    /** Investigator can be transformed into this. */
+    const val LOST_HOMUNCULUS = "11068b"
+    /** Connected to parallel Wendy's front. */
     const val TIDAL_MEMENTO = "90038"
-    /** adds deckbuilding requirements. */
+    /** Exceptions for specialist logic. */
     val GENERIC_CUSTOM_INVESTIGATORS = setOf("zcu_00001", "zcu_00002", "zcu_00003", "custom_001")
 }
 

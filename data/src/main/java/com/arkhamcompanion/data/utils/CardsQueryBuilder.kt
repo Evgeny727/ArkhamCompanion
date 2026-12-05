@@ -20,6 +20,7 @@ internal fun buildCardsListItemsQuery(requested: String) =
         SELECT 
             c.id,
             c.code,
+            c.uuid,
             c.duplicate_of_code,
             c.thumbnailurl,
         
@@ -32,10 +33,7 @@ internal fun buildCardsListItemsQuery(requested: String) =
             c.taboo_placeholder,
         
             c.type_code,
-            t.name AS typeName,
-        
             c.subtype_code,
-            st.name AS subTypeName,
         
             c.faction_code,
             f.name AS factionName,
@@ -84,13 +82,16 @@ internal fun buildCardsListItemsQuery(requested: String) =
             c.real_back_text,
             c.real_customization_text,
             
+            c.deck_limit,
+            c.real_slot,
+            c.tags,
+            c.real_customization_change,
+            
             c.sort_by_type,
             c.sort_by_faction,
             c.sort_by_slot
         FROM requested r
         JOIN card c ON c.id = r.id
-        JOIN card_type t ON c.type_code = t.code
-        LEFT JOIN card_subtype st ON c.subtype_code = st.code
         JOIN faction f ON c.faction_code = f.code
         JOIN pack p ON c.pack_code = p.code
         JOIN cycle cy ON c.cycle_code = cy.code
@@ -139,158 +140,158 @@ internal fun buildSearchCardsQuery(searchConfig: CardSearchConfig): RoomRawQuery
 
     return RoomRawQuery(
         sql = """
-                WITH filtered_cards AS (
-                    WITH selected_taboo AS (
-                        SELECT CASE
-                            WHEN ? = 0 THEN NULL
-                            WHEN ? = 100 THEN (SELECT MAX(id) FROM taboo_set)
-                            ELSE ?
-                        END AS id
-                    )
+            WITH filtered_cards AS (
+                WITH selected_taboo AS (
+                    SELECT CASE
+                        WHEN ? = 0 THEN NULL
+                        WHEN ? = 100 THEN (SELECT MAX(id) FROM taboo_set)
+                        ELSE ?
+                    END AS id
+                )
+                
+                SELECT
+                    $qlFields
+                    $backQLFields
                     
-                    SELECT
-                        $qlFields
-                        $backQLFields
-                        
-                        CASE WHEN fc.code IS NULL THEN 0 ELSE 1 END AS isFavorite,
+                    CASE WHEN fc.code IS NULL THEN 0 ELSE 1 END AS isFavorite,
+                
+                    c.duplicate_of_code,
+                    c.pack_position,
+                    c.encounter_position,
                     
-                        c.duplicate_of_code,
-                        c.pack_position,
-                        c.encounter_position,
-                        
-                        c.customization_options,
-                        c.deck_options,
-                        c.deck_requirements,
-                        c.side_deck_options,
-                        c.side_deck_requirements,
-                        
-                        c.sort_by_type,
-                        c.sort_by_faction,
-                        c.sort_by_pack,
-                        c.sort_by_cycle,
-                        c.sort_by_slot,
-                        
-                        c.search_name,
-                        c.search_name_back,
-                        c.search_game,
-                        c.search_game_back,
-                        c.search_flavor,
-                        c.search_flavor_back,
-                        c.search_real_name,
-                        c.search_real_name_back,
-                        c.search_real_game,
-                        c.search_real_game_back,
-                        c.search_real_flavor,
-                        c.search_real_flavor_back,
+                    c.customization_options,
+                    c.deck_options,
+                    c.deck_requirements,
+                    c.side_deck_options,
+                    c.side_deck_requirements,
                     
-                        b.search_name AS back_search_name,
-                        b.search_name_back AS back_search_name_back,
-                        b.search_game AS back_search_game,
-                        b.search_game_back AS back_search_game_back,
-                        b.search_flavor AS back_search_flavor,
-                        b.search_flavor_back AS back_search_flavor_back,
-                        b.search_real_name AS back_search_real_name,
-                        b.search_real_name_back AS back_search_real_name_back,
-                        b.search_real_game AS back_search_real_game,
-                        b.search_real_game_back AS back_search_real_game_back,
-                        b.search_real_flavor AS back_search_real_flavor,
-                        b.search_real_flavor_back AS back_search_real_flavor_back
-                    FROM card c
+                    c.sort_by_type,
+                    c.sort_by_faction,
+                    c.sort_by_pack,
+                    c.sort_by_cycle,
+                    c.sort_by_slot,
                     
-                    JOIN card_type ct ON c.type_code = ct.code
-                    LEFT JOIN card_subtype cst ON c.subtype_code = cst.code
-                    JOIN faction cf ON c.faction_code = cf.code
-                    LEFT JOIN faction cf2 ON c.faction2_code = cf2.code
-                    LEFT JOIN faction cf3 ON c.faction3_code = cf3.code
-                    JOIN pack cp ON c.pack_code = cp.code
-                    JOIN cycle ccy ON c.cycle_code = ccy.code
-                    LEFT JOIN encounter_set ce ON c.encounter_code = ce.code
-                    LEFT JOIN favorite_card fc ON c.code = fc.code
-                    
-                    LEFT JOIN card b ON b.code = c.back_link_id
-                    
-                    LEFT JOIN card_type bt ON b.type_code = bt.code
-                    LEFT JOIN card_subtype bst ON b.subtype_code = bst.code
-                    LEFT JOIN faction bf ON b.faction_code = bf.code
-                    LEFT JOIN faction bf2 ON b.faction2_code = bf2.code
-                    LEFT JOIN faction bf3 ON b.faction3_code = bf3.code
-                    LEFT JOIN pack bp ON b.pack_code = bp.code
-                    LEFT JOIN cycle bcy ON b.cycle_code = bcy.code
-                    LEFT JOIN encounter_set be ON b.encounter_code = be.code
-                    
-                    CROSS JOIN selected_taboo taboo
-                    WHERE (c.encounter_code IS ${if (searchConfig.spoiler) "NOT NULL)" else "NULL OR c.xp IS NOT NULL)"} 
-                    ${
-                        when (searchConfig.filters.ownershipFilter) {
-                            Ownership.All -> ""
-            
-                            Ownership.Collection -> {
-                                if (searchConfig.filters.packs.isNotEmpty()
-                                    || searchConfig.preferences.ignoreCollection) ""
-                                else """ AND (
-                                    c.pack_code IN ($packsQuery) 
-                                    OR c.reprint_pack_code IN ($reprintsQuery) 
-                                    OR c.code = '${RANDOM_BASIC_WEAKNESS}'
-                                )""".trimIndent()
-                            }
-            
-                            Ownership.Unavailable -> {
-                                if (searchConfig.preferences.ignoreCollection) " AND NULL "
-                                else """ AND COALESCE(c.duplicate_of_code, c.code) NOT IN (
-                                    SELECT DISTINCT COALESCE(owned.duplicate_of_code, owned.code)
-                                    FROM card owned
-                                    WHERE owned.pack_code IN ($packsQuery)
-                                       OR owned.reprint_pack_code IN ($reprintsQuery)
-                                )""".trimIndent()
-                            }
+                    c.search_name,
+                    c.search_name_back,
+                    c.search_game,
+                    c.search_game_back,
+                    c.search_flavor,
+                    c.search_flavor_back,
+                    c.search_real_name,
+                    c.search_real_name_back,
+                    c.search_real_game,
+                    c.search_real_game_back,
+                    c.search_real_flavor,
+                    c.search_real_flavor_back,
+                
+                    b.search_name AS back_search_name,
+                    b.search_name_back AS back_search_name_back,
+                    b.search_game AS back_search_game,
+                    b.search_game_back AS back_search_game_back,
+                    b.search_flavor AS back_search_flavor,
+                    b.search_flavor_back AS back_search_flavor_back,
+                    b.search_real_name AS back_search_real_name,
+                    b.search_real_name_back AS back_search_real_name_back,
+                    b.search_real_game AS back_search_real_game,
+                    b.search_real_game_back AS back_search_real_game_back,
+                    b.search_real_flavor AS back_search_real_flavor,
+                    b.search_real_flavor_back AS back_search_real_flavor_back
+                FROM card c
+                
+                JOIN card_type ct ON c.type_code = ct.code
+                LEFT JOIN card_subtype cst ON c.subtype_code = cst.code
+                JOIN faction cf ON c.faction_code = cf.code
+                LEFT JOIN faction cf2 ON c.faction2_code = cf2.code
+                LEFT JOIN faction cf3 ON c.faction3_code = cf3.code
+                JOIN pack cp ON c.pack_code = cp.code
+                JOIN cycle ccy ON c.cycle_code = ccy.code
+                LEFT JOIN encounter_set ce ON c.encounter_code = ce.code
+                LEFT JOIN favorite_card fc ON c.code = fc.code
+                
+                LEFT JOIN card b ON b.code = c.back_link_id
+                
+                LEFT JOIN card_type bt ON b.type_code = bt.code
+                LEFT JOIN card_subtype bst ON b.subtype_code = bst.code
+                LEFT JOIN faction bf ON b.faction_code = bf.code
+                LEFT JOIN faction bf2 ON b.faction2_code = bf2.code
+                LEFT JOIN faction bf3 ON b.faction3_code = bf3.code
+                LEFT JOIN pack bp ON b.pack_code = bp.code
+                LEFT JOIN cycle bcy ON b.cycle_code = bcy.code
+                LEFT JOIN encounter_set be ON b.encounter_code = be.code
+                
+                CROSS JOIN selected_taboo taboo
+                WHERE (c.encounter_code IS ${if (searchConfig.spoiler) "NOT NULL)" else "NULL OR c.xp IS NOT NULL)"} 
+                ${
+                    when (searchConfig.filters.ownershipFilter) {
+                        Ownership.All -> ""
+        
+                        Ownership.Collection -> {
+                            if (searchConfig.filters.packs.isNotEmpty()
+                                || searchConfig.preferences.ignoreCollection) ""
+                            else """ AND (
+                                c.pack_code IN ($packsQuery) 
+                                OR c.reprint_pack_code IN ($reprintsQuery) 
+                                OR c.code = '${RANDOM_BASIC_WEAKNESS}'
+                            )""".trimIndent()
+                        }
+        
+                        Ownership.Unavailable -> {
+                            if (searchConfig.preferences.ignoreCollection) " AND NULL "
+                            else """ AND COALESCE(c.duplicate_of_code, c.code) NOT IN (
+                                SELECT DISTINCT COALESCE(owned.duplicate_of_code, owned.code)
+                                FROM card owned
+                                WHERE owned.pack_code IN ($packsQuery)
+                                   OR owned.reprint_pack_code IN ($reprintsQuery)
+                            )""".trimIndent()
                         }
                     }
-                    ${if (filterClause.isNotBlank())
-                        """ AND EXISTS (
-                            SELECT 1
-                            FROM card candidate INDEXED BY index_card_code
-                            WHERE (candidate.code = c.code OR candidate.code = c.back_link_id) 
-                            AND $filterClause
-                        )""".trimIndent() else ""
-                    }
-                    ${ if (searchConfig.spoiler || searchConfig.filters.tabooSetId != null) ""
-                    else """ AND
-                         (
-                            -- No taboo selected -> originals only
-                            (taboo.id IS NULL AND c.taboo_set_id IS NULL)
-            
-                            OR
-                            
-                            (taboo.id IS NOT NULL AND 
-                                (
-                                    -- Selected taboo version
-                                    c.taboo_set_id = taboo.id
-                    
-                                    OR
-                    
-                                    -- Original version if no taboo override exists
-                                    (c.taboo_set_id IS NULL
-                                        AND NOT EXISTS (
-                                            SELECT 1 FROM card t WHERE t.taboo_set_id = taboo.id AND t.code = c.code
-                                        )
+                }
+                ${if (filterClause.isNotBlank())
+                    """ AND EXISTS (
+                        SELECT 1
+                        FROM card candidate INDEXED BY index_card_code
+                        WHERE (candidate.code = c.code OR candidate.code = c.back_link_id) 
+                        AND $filterClause
+                    )""".trimIndent() else ""
+                }
+                ${ if (searchConfig.spoiler || searchConfig.filters.tabooSetId != null) ""
+                else """ AND
+                     (
+                        -- No taboo selected -> originals only
+                        (taboo.id IS NULL AND c.taboo_set_id IS NULL)
+        
+                        OR
+                        
+                        (taboo.id IS NOT NULL AND 
+                            (
+                                -- Selected taboo version
+                                c.taboo_set_id = taboo.id
+                
+                                OR
+                
+                                -- Original version if no taboo override exists
+                                (c.taboo_set_id IS NULL
+                                    AND NOT EXISTS (
+                                        SELECT 1 FROM card t WHERE t.taboo_set_id = taboo.id AND t.code = c.code
                                     )
                                 )
                             )
-                         )
-                        """.trimIndent()
-                    }
-                     AND c.hidden = 0
-                    ${ if (!searchConfig.preferences.showFanMade 
-                        && searchConfig.filters.officialFilter == null) " AND c.official = 1"
-                        else ""
-                    }
-                    ${if (searchConfig.preferences.showPreview) "" else " AND c.preview = 0"}
-                ),
-                
-                ranked_cards AS ($rankedQueryPart)
+                        )
+                     )
+                    """.trimIndent()
+                }
+                 AND c.hidden = 0
+                ${ if (!searchConfig.preferences.showFanMade 
+                    && searchConfig.filters.officialFilter == null) " AND c.official = 1"
+                    else ""
+                }
+                ${if (searchConfig.preferences.showPreview) "" else " AND c.preview = 0"}
+            ),
+            
+            ranked_cards AS ($rankedQueryPart)
 
-                $finalQueryPart
-            """.trimIndent(),
+            $finalQueryPart
+        """.trimIndent(),
         onBindStatement = { statement ->
             var index = 1
             with(searchConfig.preferences) {
@@ -309,89 +310,90 @@ private fun getQLFields(
     val columnPrefix = prefix.orEmpty()
 
     return """
-            $alias.alternate_of_code AS ${columnPrefix}alternate_of_code,
-            $alias.id AS ${columnPrefix}id,
-            $alias.code AS ${columnPrefix}code,
-            $alias.back_illustrator AS ${columnPrefix}backIllustrator,
-            $alias.back_type AS ${columnPrefix}back_type,
-            ${alias}p.chapter AS ${columnPrefix}chapter,
-            $alias.clues AS ${columnPrefix}clues,
-            $alias.cost AS ${columnPrefix}cost,
-            $alias.cycle_code AS ${columnPrefix}cycle_code,
-            ${alias}cy.name AS ${columnPrefix}cycleName,
-            ${alias}cy.real_name AS ${columnPrefix}cycleRealName,
-            $alias.deck_limit AS ${columnPrefix}deck_limit,
-            $alias.doom AS ${columnPrefix}doom,
-            $alias.duplicate_of_code AS ${columnPrefix}duplicate_of_code,
-            $alias.encounter_code AS ${columnPrefix}encounter_code,
-            ${alias}e.name AS ${columnPrefix}encounterName,
-            ${alias}e.real_name AS ${columnPrefix}encounterRealName,
-            $alias.enemy_damage AS ${columnPrefix}enemy_damage,
-            $alias.enemy_horror AS ${columnPrefix}enemy_horror,
-            $alias.enemy_fight AS ${columnPrefix}enemy_fight,
-            $alias.enemy_evade AS ${columnPrefix}enemy_evade,
-            $alias.exceptional AS ${columnPrefix}exceptional,
-            $alias.exile AS ${columnPrefix}exile,
-            $alias.faction_code AS ${columnPrefix}faction_code,
-            ${alias}f.name AS ${columnPrefix}factionName,
-            $alias.faction2_code AS ${columnPrefix}faction2_code,
-            ${alias}f2.name AS ${columnPrefix}faction2Name,
-            $alias.faction3_code AS ${columnPrefix}faction3_code,
-            ${alias}f3.name AS ${columnPrefix}faction3Name,
-            $alias.health AS ${columnPrefix}health,
-            $alias.illustrator AS ${columnPrefix}illustrator,
-            $alias.is_unique AS ${columnPrefix}is_unique,
-            $alias.myriad AS ${columnPrefix}myriad,
-            $alias.official AS ${columnPrefix}official,
-            $alias.pack_code AS ${columnPrefix}pack_code,
-            ${alias}p.name AS ${columnPrefix}packName,
-            ${alias}p.real_name AS ${columnPrefix}packRealName,
-            $alias.parallel AS ${columnPrefix}parallel,
-            $alias.permanent AS ${columnPrefix}permanent,
-            $alias.real_back_flavor AS ${columnPrefix}real_back_flavor,
-            $alias.real_back_name AS ${columnPrefix}real_back_name,
-            $alias.real_back_subname AS ${columnPrefix}real_back_subname,
-            $alias.real_back_text AS ${columnPrefix}real_back_text,
-            $alias.real_back_traits AS ${columnPrefix}real_back_traits,
-            $alias.real_customization_text AS ${columnPrefix}real_customization_text,
-            $alias.real_flavor AS ${columnPrefix}real_flavor,
-            $alias.real_name AS ${columnPrefix}real_name,
-            $alias.real_slot AS ${columnPrefix}real_slot,
-            $alias.real_subname AS ${columnPrefix}real_subname,
-            $alias.real_text AS ${columnPrefix}real_text,
-            $alias.real_traits AS ${columnPrefix}real_traits,
-            $alias.restrictions AS ${columnPrefix}restrictions,
-            $alias.sanity AS ${columnPrefix}sanity,
-            $alias.shroud AS ${columnPrefix}shroud,
-            $alias.stage AS ${columnPrefix}stage,
-            $alias.subtype_code AS ${columnPrefix}subtype_code,
-            ${alias}st.name AS ${columnPrefix}subTypeName,
-            $alias.xp AS ${columnPrefix}xp,
-            $alias.vengeance AS ${columnPrefix}vengeance,
-            $alias.victory AS ${columnPrefix}victory,
-            $alias.quantity AS ${columnPrefix}quantity,
-            $alias.type_code AS ${columnPrefix}type_code,
-            ${alias}t.name AS ${columnPrefix}typeName,
-            $alias.taboo_xp AS ${columnPrefix}taboo_xp,
-            $alias.taboo_set_id AS ${columnPrefix}taboo_set_id,
-            $alias.taboo_placeholder AS ${columnPrefix}taboo_placeholder,
-            $alias.skill_willpower AS ${columnPrefix}skill_willpower,
-            $alias.skill_intellect AS ${columnPrefix}skill_intellect,
-            $alias.skill_combat AS ${columnPrefix}skill_combat,
-            $alias.skill_agility AS ${columnPrefix}skill_agility,
-            $alias.skill_wild AS ${columnPrefix}skill_wild,
-            $alias.back_flavor AS ${columnPrefix}translation_back_flavor,
-            $alias.back_name AS ${columnPrefix}translation_back_name,
-            $alias.back_subname AS ${columnPrefix}translation_back_subname,
-            $alias.back_text AS ${columnPrefix}translation_back_text,
-            $alias.back_traits AS ${columnPrefix}translation_back_traits,
-            $alias.flavor AS ${columnPrefix}translation_flavor,
-            $alias.name AS ${columnPrefix}translation_name,
-            $alias.slot AS ${columnPrefix}translation_slot,
-            $alias.subname AS ${columnPrefix}translation_subname,
-            $alias.text AS ${columnPrefix}translation_text,
-            $alias.traits AS ${columnPrefix}translation_traits,
-        """.trimIndent()
+        $alias.alternate_of_code AS ${columnPrefix}alternate_of_code,
+        $alias.uuid AS ${columnPrefix}uuid,
+        $alias.id AS ${columnPrefix}id,
+        $alias.code AS ${columnPrefix}code,
+        $alias.back_illustrator AS ${columnPrefix}backIllustrator,
+        $alias.back_type AS ${columnPrefix}back_type,
+        ${alias}p.chapter AS ${columnPrefix}chapter,
+        $alias.clues AS ${columnPrefix}clues,
+        $alias.cost AS ${columnPrefix}cost,
+        $alias.cycle_code AS ${columnPrefix}cycle_code,
+        ${alias}cy.name AS ${columnPrefix}cycleName,
+        ${alias}cy.real_name AS ${columnPrefix}cycleRealName,
+        $alias.deck_limit AS ${columnPrefix}deck_limit,
+        $alias.doom AS ${columnPrefix}doom,
+        $alias.duplicate_of_code AS ${columnPrefix}duplicate_of_code,
+        $alias.encounter_code AS ${columnPrefix}encounter_code,
+        ${alias}e.name AS ${columnPrefix}encounterName,
+        ${alias}e.real_name AS ${columnPrefix}encounterRealName,
+        $alias.enemy_damage AS ${columnPrefix}enemy_damage,
+        $alias.enemy_horror AS ${columnPrefix}enemy_horror,
+        $alias.enemy_fight AS ${columnPrefix}enemy_fight,
+        $alias.enemy_evade AS ${columnPrefix}enemy_evade,
+        $alias.exceptional AS ${columnPrefix}exceptional,
+        $alias.exile AS ${columnPrefix}exile,
+        $alias.faction_code AS ${columnPrefix}faction_code,
+        ${alias}f.name AS ${columnPrefix}factionName,
+        $alias.faction2_code AS ${columnPrefix}faction2_code,
+        ${alias}f2.name AS ${columnPrefix}faction2Name,
+        $alias.faction3_code AS ${columnPrefix}faction3_code,
+        ${alias}f3.name AS ${columnPrefix}faction3Name,
+        $alias.health AS ${columnPrefix}health,
+        $alias.illustrator AS ${columnPrefix}illustrator,
+        $alias.is_unique AS ${columnPrefix}is_unique,
+        $alias.myriad AS ${columnPrefix}myriad,
+        $alias.official AS ${columnPrefix}official,
+        $alias.pack_code AS ${columnPrefix}pack_code,
+        ${alias}p.name AS ${columnPrefix}packName,
+        ${alias}p.real_name AS ${columnPrefix}packRealName,
+        $alias.parallel AS ${columnPrefix}parallel,
+        $alias.permanent AS ${columnPrefix}permanent,
+        $alias.real_back_flavor AS ${columnPrefix}real_back_flavor,
+        $alias.real_back_name AS ${columnPrefix}real_back_name,
+        $alias.real_back_subname AS ${columnPrefix}real_back_subname,
+        $alias.real_back_text AS ${columnPrefix}real_back_text,
+        $alias.real_back_traits AS ${columnPrefix}real_back_traits,
+        $alias.real_customization_text AS ${columnPrefix}real_customization_text,
+        $alias.real_flavor AS ${columnPrefix}real_flavor,
+        $alias.real_name AS ${columnPrefix}real_name,
+        $alias.real_slot AS ${columnPrefix}real_slot,
+        $alias.real_subname AS ${columnPrefix}real_subname,
+        $alias.real_text AS ${columnPrefix}real_text,
+        $alias.real_traits AS ${columnPrefix}real_traits,
+        $alias.restrictions AS ${columnPrefix}restrictions,
+        $alias.sanity AS ${columnPrefix}sanity,
+        $alias.shroud AS ${columnPrefix}shroud,
+        $alias.stage AS ${columnPrefix}stage,
+        $alias.subtype_code AS ${columnPrefix}subtype_code,
+        ${alias}st.name AS ${columnPrefix}subTypeName,
+        $alias.xp AS ${columnPrefix}xp,
+        $alias.vengeance AS ${columnPrefix}vengeance,
+        $alias.victory AS ${columnPrefix}victory,
+        $alias.quantity AS ${columnPrefix}quantity,
+        $alias.type_code AS ${columnPrefix}type_code,
+        ${alias}t.name AS ${columnPrefix}typeName,
+        $alias.taboo_xp AS ${columnPrefix}taboo_xp,
+        $alias.taboo_set_id AS ${columnPrefix}taboo_set_id,
+        $alias.taboo_placeholder AS ${columnPrefix}taboo_placeholder,
+        $alias.skill_willpower AS ${columnPrefix}skill_willpower,
+        $alias.skill_intellect AS ${columnPrefix}skill_intellect,
+        $alias.skill_combat AS ${columnPrefix}skill_combat,
+        $alias.skill_agility AS ${columnPrefix}skill_agility,
+        $alias.skill_wild AS ${columnPrefix}skill_wild,
+        $alias.back_flavor AS ${columnPrefix}translation_back_flavor,
+        $alias.back_name AS ${columnPrefix}translation_back_name,
+        $alias.back_subname AS ${columnPrefix}translation_back_subname,
+        $alias.back_text AS ${columnPrefix}translation_back_text,
+        $alias.back_traits AS ${columnPrefix}translation_back_traits,
+        $alias.flavor AS ${columnPrefix}translation_flavor,
+        $alias.name AS ${columnPrefix}translation_name,
+        $alias.slot AS ${columnPrefix}translation_slot,
+        $alias.subname AS ${columnPrefix}translation_subname,
+        $alias.text AS ${columnPrefix}translation_text,
+        $alias.traits AS ${columnPrefix}translation_traits,
+    """.trimIndent()
 }
 
 internal fun CardFilters.buildFiltersQuery(alias: String): String {

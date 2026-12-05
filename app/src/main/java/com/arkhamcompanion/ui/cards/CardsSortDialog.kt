@@ -14,7 +14,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -31,24 +30,22 @@ import com.arkhamcompanion.ui.components.ArkhamIconText
 import com.arkhamcompanion.ui.components.ArkhamSquareButton
 import com.arkhamcompanion.ui.components.iconSize
 import com.arkhamcompanion.ui.icons.AppIcon
-import com.arkhamcompanion.ui.objects.CardsSortOptions
+import com.arkhamcompanion.ui.objects.CardsSortOptions.getSortOptionsMap
 import com.arkhamcompanion.ui.objects.SortOption
 import com.arkhamcompanion.ui.theme.CustomTheme
+import kotlinx.collections.immutable.ImmutableList
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Composable
 fun CardsSortDialog(
-    spoilerState: Boolean,
-    cardsSortViewModel: CardsSortViewModel,
+    selectedSortOptions: ImmutableList<String>,
+    defaultSelection: ImmutableList<String>,
+    sortOptions: ImmutableList<String>,
     onApply: (List<String>) -> Unit,
     onDismiss: () -> Unit,
-    onReset: () -> Unit
 ) {
-    val playerOrder by cardsSortViewModel.playerSortOptions.collectAsState()
-    val mythosOrder by cardsSortViewModel.mythosSortOptions.collectAsState()
-    val sortOptions = if (spoilerState) mythosOrder else playerOrder
-    val sortOptionsMap = remember(spoilerState) { CardsSortOptions.getSortOptions(spoilerState) }
+    val sortOptionsMap = remember(sortOptions) { getSortOptionsMap(sortOptions) }
     val localSortOptionsList = remember { mutableStateListOf<SortOption>() }
     val lazyState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(lazyState) { from, to ->
@@ -63,16 +60,9 @@ fun CardsSortDialog(
         }
     }
 
-    LaunchedEffect(sortOptions, sortOptionsMap) {
+    LaunchedEffect(selectedSortOptions, sortOptionsMap) {
         localSortOptionsList.clear()
-        localSortOptionsList += createSortOptions(sortOptions, sortOptionsMap)
-    }
-
-    LaunchedEffect(Unit) {
-        cardsSortViewModel.clearClicked.collect {
-            localSortOptionsList.clear()
-            localSortOptionsList += createSortOptions(sortOptions, sortOptionsMap)
-        }
+        localSortOptionsList += createSortOptions(selectedSortOptions, sortOptionsMap)
     }
 
     ArkhamDialog(
@@ -83,7 +73,10 @@ fun CardsSortDialog(
         Column {
             ArkhamSquareButton(
                 title = stringResource(R.string.reset),
-                onClick = onReset,
+                onClick = {
+                    localSortOptionsList.clear()
+                    localSortOptionsList += createSortOptions(defaultSelection, sortOptionsMap)
+                },
                 colors = ArkhamButtonColor.Red,
                 modifier = Modifier.padding(bottom = 8.dp)
             ) { color ->

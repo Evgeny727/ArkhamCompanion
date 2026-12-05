@@ -9,19 +9,23 @@ import com.arkhamcompanion.data.mapper.domain.cards.toRestrictions
 import com.arkhamcompanion.domain.enums.CardSubType
 import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.enums.Faction
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 
 internal fun CardSearchQLFields.toAccessFields(): InvestigatorAccessFields = InvestigatorAccessFields(
+    uuid = uuid,
     code = code,
     alternateOfCode = alternateOfCode,
     duplicateOfCode = duplicateOfCode,
     name = translation.name,
     realTraits = realTraits?.split(".")?.map { it.trim().lowercase() }.orEmpty().toSet(),
-    customizationOptions = customizationOptions?.toCustomizationOptions(),
-    deckOptions = deckOptions?.toDeckOptions(),
-    deckRequirements = deckRequirements?.toDeckRequirements(),
-    sideDeckOptions = sideDeckOptions?.toDeckOptions(),
-    sideDeckRequirements = sideDeckRequirements?.toDeckRequirements(),
-    restrictions = restrictions?.toRestrictions(),
+    customizationOptions = customizationOptions?.jsonArray?.toCustomizationOptions(),
+    deckOptions = deckOptions?.jsonArray?.toDeckOptions(),
+    deckRequirements = deckRequirements?.jsonObject?.toDeckRequirements(),
+    sideDeckOptions = sideDeckOptions?.jsonArray?.toDeckOptions(),
+    sideDeckRequirements = sideDeckRequirements?.jsonObject?.toDeckRequirements(),
+    restrictions = restrictions?.jsonObject?.toRestrictions(),
     faction = Faction.byFaction(factionCode),
     faction2 = faction2Code?.let { Faction.byFaction(it) },
     faction3 = faction3Code?.let { Faction.byFaction(it) },
@@ -32,5 +36,6 @@ internal fun CardSearchQLFields.toAccessFields(): InvestigatorAccessFields = Inv
     permanent = permanent,
     realText = realText,
     realBackText = realBackText,
-    realCustomizationText = realCustomizationText
+    realCustomizationText = realCustomizationText?.split("\n")
+        ?.filter(String::isNotBlank)?.toImmutableList()
 )

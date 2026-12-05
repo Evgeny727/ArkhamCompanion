@@ -4,7 +4,7 @@ import com.arkhamcompanion.domain.enums.CardSubType
 import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.decks.Selections
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 
@@ -29,7 +29,7 @@ data class CardFilters(
     val encounterSets: ImmutableSet<String> = persistentSetOf(),
     val ownershipFilter: Ownership = Ownership.Collection,
     val officialFilter: Boolean? = null,
-    val packs: Collection = Collection(),
+    val packs: ArkhamCollection = ArkhamCollection(),
     val tabooSetId: Int? = null,
     val illustrators: ImmutableSet<String> = persistentSetOf(),
 )

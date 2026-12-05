@@ -26,6 +26,7 @@ import com.arkhamcompanion.data.utils.putLocalFanMadeContent
 import com.arkhamcompanion.data.utils.putSelections
 import com.arkhamcompanion.data.utils.putSlots
 import com.arkhamcompanion.domain.enums.Faction
+import com.arkhamcompanion.domain.model.decks.DeckDetails
 import com.arkhamcompanion.domain.model.decks.DeckFilters
 import com.arkhamcompanion.domain.model.decks.DeckListItem
 import com.arkhamcompanion.domain.model.decks.DeckSlots
@@ -298,5 +299,8 @@ class DecksRepositoryImpl @Inject constructor(
 
         return localDeck.id
     }
+
+    override fun getDeckDetails(deckId: String): Flow<DeckDetails> =
+        decksDao.getDeckFlowById(deckId).map { it.toDomain() }
 
 }

@@ -20,7 +20,7 @@ import com.arkhamcompanion.domain.model.cards.Restrictions
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
-import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
@@ -30,8 +30,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-internal fun JsonElement.toDeckOptions(): ImmutableList<DeckOption> =
-    this.jsonArray.map { it.jsonObject.toDeckOption() }.toImmutableList()
+internal fun JsonArray.toDeckOptions(): ImmutableList<DeckOption> =
+    map { it.jsonObject.toDeckOption() }.toImmutableList()
 
 internal fun JsonObject.toDeckOption(): DeckOption = DeckOption(
     atLeast = this["atleast"]?.jsonObject?.toAtLeastOption(),
@@ -107,11 +107,10 @@ private fun JsonObject.toOptionSelect(): OptionSelect = OptionSelect(
     }.orEmpty().toImmutableList(),
 )
 
-internal fun JsonElement.toDeckRequirements(): DeckRequirements {
-    val requirements = this.jsonObject
-    val card = requirements["card"]?.jsonArray
-    val size = requirements["size"]!!.jsonPrimitive.int
-    val random = requirements["random"]?.jsonArray
+internal fun JsonObject.toDeckRequirements(): DeckRequirements {
+    val card = get("card")?.jsonArray
+    val size = get("size")!!.jsonPrimitive.int
+    val random = get("random")?.jsonArray
 
     return DeckRequirements(
         card = card?.map { entry ->
@@ -134,22 +133,20 @@ internal fun JsonElement.toDeckRequirements(): DeckRequirements {
     )
 }
 
-internal fun JsonElement.toRestrictions(): Restrictions {
-    val restrictions = this.jsonObject
-
+internal fun JsonObject.toRestrictions(): Restrictions {
     return Restrictions(
-        faction = restrictions["faction"]?.jsonArray?.map {
+        faction = get("faction")?.jsonArray?.map {
             Faction.byFaction(it.jsonPrimitive.content.lowercase())
         }.orEmpty().toImmutableList(),
-        investigator = restrictions["investigator"]?.jsonObject?.keys.orEmpty().toImmutableList(),
-        trait = restrictions["trait"]?.jsonArray?.map {
+        investigator = get("investigator")?.jsonObject?.keys.orEmpty().toImmutableList(),
+        trait = get("trait")?.jsonArray?.map {
             it.jsonPrimitive.content.lowercase()
         }.orEmpty().toImmutableList()
     )
 }
 
-internal fun JsonElement.toCustomizationOptions(): ImmutableList<CustomizationOption> =
-    this.jsonArray.map { it.jsonObject.toCustomizationOption() }.toImmutableList()
+internal fun JsonArray.toCustomizationOptions(): ImmutableList<CustomizationOption> =
+    map { it.jsonObject.toCustomizationOption() }.toImmutableList()
 
 private fun JsonObject.toCustomizationOption(): CustomizationOption = CustomizationOption(
     card = this["card"]?.jsonObject?.toCard(),
@@ -183,7 +180,10 @@ internal fun JsonObject.toAttachments(code: String, name: String) = Attachments(
         val obj = it.jsonObject
         val attribute = obj["attribute"]?.jsonPrimitive?.contentOrNull.orEmpty()
         val value = obj["value"]?.jsonPrimitive?.contentOrNull
-        val not = obj["not"]?.jsonPrimitive?.booleanOrNull ?: false
+        val not = obj["not"]?.jsonPrimitive?.booleanOrNull
+            ?: obj["operator"]?.jsonPrimitive?.contentOrNull?.let { operator ->
+                if (operator == "!=") true else null
+            } ?: false
 
         when (attribute) {
             "type_code" -> AttachmentFilter.Type(CardType.byType(value.orEmpty()), not)

@@ -6,14 +6,14 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Collection(
+data class ArkhamCollection(
     @Serializable(with = ImmutableStringSetSerializer::class)
     val packs: ImmutableSet<String> = persistentSetOf(),
     @Serializable(with = ImmutableStringSetSerializer::class)
     val reprintPacks: ImmutableSet<String> = persistentSetOf(),
 )
 
-fun Collection.isEmpty(): Boolean = packs.isEmpty() && reprintPacks.isEmpty()
-fun Collection.isNotEmpty(): Boolean = !isEmpty()
-operator fun Collection.contains(other: Collection): Boolean =
+fun ArkhamCollection.isEmpty(): Boolean = packs.isEmpty() && reprintPacks.isEmpty()
+fun ArkhamCollection.isNotEmpty(): Boolean = !isEmpty()
+operator fun ArkhamCollection.contains(other: ArkhamCollection): Boolean =
     packs.containsAll(other.packs) && reprintPacks.containsAll(other.reprintPacks)

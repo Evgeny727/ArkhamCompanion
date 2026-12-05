@@ -4,10 +4,12 @@ import com.arkhamcompanion.domain.enums.CardSubType
 import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.enums.Faction
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
 
 data class CardListItem(
     val id: String,
     override val code: String,
+    override val uuid: String?,
     val thumbnailUrl: String?,
 
     //Cost
@@ -23,10 +25,8 @@ data class CardListItem(
 
     //Type
     override val type: CardType,
-    val typeName: String,
     val typeNumber: Int,
     override val subType: CardSubType?,
-    val subTypeName: String?,
 
     //Faction
     override val faction: Faction,
@@ -69,7 +69,7 @@ data class CardListItem(
     override val alternateOfCode: String?,
     override val duplicateOfCode: String?,
     override val realTraits: Set<String>,
-    override val customizationOptions: List<CustomizationOption>?,
+    override val customizationOptions: ImmutableList<CustomizationOption>?,
     override val deckOptions: ImmutableList<DeckOption>?,
     override val deckRequirements: DeckRequirements?,
     override val sideDeckOptions: ImmutableList<DeckOption>?,
@@ -77,5 +77,11 @@ data class CardListItem(
     override val restrictions: Restrictions?,
     override val realText: String?,
     override val realBackText: String?,
-    override val realCustomizationText: String?,
+    override val realCustomizationText: ImmutableList<String>?,
+
+    //Additional fields for deck purposes
+    val deckLimit: Int?,
+    val realSlot: String?,
+    val tags: ImmutableSet<String>,
+    val realCustomizationChange: ImmutableList<String>?
 ) : CardInvestigatorAccessFields

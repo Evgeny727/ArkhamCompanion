@@ -1,0 +1,382 @@
+package com.arkhamcompanion.ui.deck
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.arkhamcompanion.R
+import com.arkhamcompanion.domain.model.decks.ResolvedDeck
+import com.arkhamcompanion.domain.utils.EnvironmentClassifier
+import com.arkhamcompanion.domain.utils.SpecialCardCodes.LOST_HOMUNCULUS
+import com.arkhamcompanion.domain.utils.orZero
+import com.arkhamcompanion.ui.cards.components.CardListItem
+import com.arkhamcompanion.ui.cards.components.details.rememberCardTextStyles
+import com.arkhamcompanion.ui.components.ArkhamIconText
+import com.arkhamcompanion.ui.components.ArkhamSurfaceButton
+import com.arkhamcompanion.ui.components.ArkhamSurfaceButtonGroup
+import com.arkhamcompanion.ui.components.ArkhamTabooSetButton
+import com.arkhamcompanion.ui.components.CardPoolSurfaceButton
+import com.arkhamcompanion.ui.deck.components.DeckSlotsHeader
+import com.arkhamcompanion.ui.decks.components.DeckOptionSelectionSurfaceButton
+import com.arkhamcompanion.ui.decks.components.ParallelSelectionSurfaceButton
+import com.arkhamcompanion.ui.decks.components.investigatorDetailsBack
+import com.arkhamcompanion.ui.decks.components.investigatorDetailsFront
+import com.arkhamcompanion.ui.icons.AppIcon
+import com.arkhamcompanion.ui.theme.CustomTheme
+import com.arkhamcompanion.ui.theme.FactionColors
+import com.arkhamcompanion.ui.utils.CardTextStyleResolver
+import com.arkhamcompanion.ui.utils.applyNavigationBarInsets
+import com.arkhamcompanion.ui.utils.getCardRowHeight
+
+@Composable
+fun DeckScreen(
+    resolvedDeck: ResolvedDeck,
+    factionColor: FactionColors,
+    deckViewModel: DeckViewModel,
+    modifier: Modifier = Modifier
+) {
+    val slots by deckViewModel.groupedSlots.collectAsState()
+    val sideSlots by deckViewModel.groupedSideSlots.collectAsState()
+    val extraSlots by deckViewModel.groupedExtraSlots.collectAsState()
+    val tabooSetsList by deckViewModel.tabooSetIds.collectAsState()
+    val deckbuildingPacks by deckViewModel.deckbuildingPacks.collectAsState()
+    val collection by deckViewModel.collection.collectAsState()
+    val deckOptions by deckViewModel.deckOptionsWithSelection.collectAsState()
+    val cardsCount by deckViewModel.cardsCount.collectAsState()
+    val totalCardsCount by deckViewModel.totalCardsCount.collectAsState()
+
+    val unspentXpString = resolvedDeck.deck.xp?.let {
+        val availableXp = it + (resolvedDeck.deck.xpAdjustment ?: 0)
+        val unspentXp = availableXp - (resolvedDeck.deck.xpSpent ?: 0)
+
+        pluralStringResource(R.plurals.unspent_xp, unspentXp, unspentXp)
+    }
+
+    val environmentClassifier = remember(deckbuildingPacks) {
+        EnvironmentClassifier(deckbuildingPacks)
+    }
+    val resolvedEnvironment = remember(resolvedDeck.deck.meta.cardPool, environmentClassifier) {
+        environmentClassifier.resolve(resolvedDeck.deck.meta.cardPool)
+    }
+
+    val styles = rememberCardTextStyles(flavorText = false)
+    val flavorStyles = rememberCardTextStyles(flavorText = true)
+    val styleResolver = remember(styles) {
+        CardTextStyleResolver(styles)
+    }
+    val flavorStyleResolver = remember(flavorStyles) {
+        CardTextStyleResolver(flavorStyles)
+    }
+
+    val cardRowHeight = getCardRowHeight()
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .applyNavigationBarInsets(),
+        contentPadding = PaddingValues(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        resolvedDeck.investigator.run {
+            investigatorDetailsFront(
+                cardDetailsWithPackInfo = if (resolvedDeck.deck.meta.alternateFrontCode != null) {
+                    cardRelations.parallel?.details ?: return@run
+                } else {
+                    card.details
+                },
+                collection = collection,
+                styleResolver = styleResolver,
+                flavorStyleResolver = flavorStyleResolver,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            if (card.details.cardDetails.code != LOST_HOMUNCULUS) {
+                investigatorDetailsBack(
+                    cardDetailsWithPackInfo = if (resolvedDeck.deck.meta.alternateBackCode != null) {
+                        cardRelations.parallel?.details ?: return@run
+                    } else {
+                        card.details
+                    },
+                    styleResolver = styleResolver,
+                    flavorStyleResolver = flavorStyleResolver,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+        }
+
+        //TODO: row with deck's problems
+
+        item("cards_count", "meta_line") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier.size(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ArkhamIconText(
+                        iconGlyph = AppIcon.CardOutline,
+                        size = 32.dp,
+                        color = CustomTheme.colors.m
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = stringResource(R.string.card_count),
+                        color = CustomTheme.colors.d30,
+                        style = CustomTheme.typography.run { smallLabel + italic },
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        //TODO: count bonded
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.card_count_total_count,
+                                totalCardsCount,
+                                cardsCount, totalCardsCount
+                            ),
+                            color = CustomTheme.colors.d30,
+                            style = CustomTheme.typography.large,
+                        )
+                    }
+                }
+            }
+        }
+
+        item("total_deck_xp", "meta_line") {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                HorizontalDivider(color = CustomTheme.colors.divider)
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
+                ) {
+                    Box(
+                        modifier = Modifier.size(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        ArkhamIconText(
+                            iconGlyph = AppIcon.Xp,
+                            size = 32.dp,
+                            color = CustomTheme.colors.m
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.experience),
+                            color = CustomTheme.colors.d30,
+                            style = CustomTheme.typography.run { smallLabel + italic },
+                        )
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.value_xp,
+                                    resolvedDeck.deck.totalXp,
+                                    resolvedDeck.deck.totalXp
+                                ),
+                                color = CustomTheme.colors.d30,
+                                style = CustomTheme.typography.large,
+                            )
+
+                            if (unspentXpString != null) {
+                                Text(
+                                    text = " · $unspentXpString",
+                                    color = CustomTheme.colors.m,
+                                    style = CustomTheme.typography.small,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item(key = "surface_buttons_group", contentType = "buttons_group") {
+            ArkhamSurfaceButtonGroup {
+                if (resolvedDeck.deck.xp != null && unspentXpString != null) {
+                    ArkhamSurfaceButton(
+                        title = stringResource(R.string.upgrade_experience),
+                        icon = AppIcon.Xp,
+                        valueLabel = pluralStringResource(
+                            R.plurals.value_xp,
+                            resolvedDeck.deck.xp.orZero(),
+                            resolvedDeck.deck.xp.orZero()
+                        ),
+                        valueLabelDescription = unspentXpString,
+                        editable = false,
+                    ) {  }
+                }
+
+                CardPoolSurfaceButton(
+                    resolvedEnvironment = resolvedEnvironment,
+                    editable = false,
+                    onClick = {}
+                )
+
+                HorizontalDivider(color = CustomTheme.colors.divider)
+
+                ArkhamTabooSetButton(
+                    resolvedDeck.deck.tabooId ?: 0,
+                    tabooSetsList,
+                    onTabooSetChange = {},
+                    editable = false
+                )
+
+                deckOptions.forEach { option ->
+                    HorizontalDivider(color = CustomTheme.colors.divider)
+
+                    DeckOptionSelectionSurfaceButton(
+                        option = option,
+                        selections = resolvedDeck.deck.meta.selections,
+                        onClick = { _, _ -> },
+                        editable = false
+                    )
+                }
+
+                if (resolvedDeck.investigator.cardRelations.parallel != null) {
+                    HorizontalDivider(color = CustomTheme.colors.divider)
+
+                    resolvedDeck.deck.meta.run {
+                        ParallelSelectionSurfaceButton(
+                            parallelSelection = (alternateFrontCode != null) to (alternateBackCode != null),
+                            onClick = {},
+                            editable = false
+                        )
+                    }
+                }
+            }
+        }
+
+        item("slots_header", "header") {
+            DeckSlotsHeader(
+                title = stringResource(R.string.deck_cards),
+                factionColor = factionColor,
+            )
+        }
+
+        items(
+            items = slots,
+            key = { (card, _) -> "slots_${card.id}" },
+            contentType = { "card" }
+        ) { (card, quantity) ->
+            val attachmentCodes = resolvedDeck.deck.meta.attachments.mapNotNull { (key, attachment) ->
+                attachment[card.code]?.let { key } ?: return@mapNotNull null
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CardListItem(
+                    cardListItem = card,
+                    rowHeight = cardRowHeight,
+                    isFavorite = false,
+                    modifier = Modifier.weight(1f)
+                ) {}
+
+                Text(
+                    text = "x$quantity",
+                    style = CustomTheme.typography.text
+                )
+            }
+        }
+
+        if (extraSlots.isNotEmpty()) {
+            item("extra_slots_header", "header") {
+                DeckSlotsHeader(
+                    title = stringResource(R.string.extra_deck),
+                    factionColor = factionColor,
+                )
+            }
+
+            items(
+                items = extraSlots,
+                key = { (card, _) -> "extra_slots_${card.id}" },
+                contentType = { "card" }
+            ) { (card, quantity) ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CardListItem(
+                        cardListItem = card,
+                        rowHeight = cardRowHeight,
+                        isFavorite = false,
+                        modifier = Modifier.weight(1f)
+                    ) {}
+
+                    Text(
+                        text = "x$quantity",
+                        style = CustomTheme.typography.text
+                    )
+                }
+            }
+        }
+
+        if (sideSlots.isNotEmpty()) {
+            item("side_slots_header", "header") {
+                DeckSlotsHeader(
+                    title = stringResource(R.string.side_deck),
+                    factionColor = factionColor,
+                )
+            }
+
+            items(
+                items = sideSlots,
+                key = { (card, _) -> "side_slots_${card.id}" },
+                contentType = { "card" }
+            ) { (card, quantity) ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CardListItem(
+                        cardListItem = card,
+                        rowHeight = cardRowHeight,
+                        isFavorite = false,
+                        modifier = Modifier.weight(1f)
+                    ) {}
+
+                    Text(
+                        text = "x$quantity",
+                        style = CustomTheme.typography.text
+                    )
+                }
+            }
+        }
+    }
+}

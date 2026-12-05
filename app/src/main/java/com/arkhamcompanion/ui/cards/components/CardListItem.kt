@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -42,6 +43,7 @@ import com.arkhamcompanion.ui.icons.PackIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.theme.FactionColors
 import com.arkhamcompanion.ui.utils.appSp
+import com.arkhamcompanion.ui.utils.getLocalizedType
 import com.arkhamcompanion.ui.utils.iconize
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -221,10 +223,11 @@ fun CardListItemNameRow(
 
 @Composable
 fun CardListItemSubname(cardListItem: CardListItem) {
+    val typeName = stringResource(getLocalizedType(cardListItem.type.code))
     val subname = cardListItem.subname ?:
         if (cardListItem.type == CardType.Act || cardListItem.type == CardType.Agenda
             || cardListItem.type == CardType.Scenario) {
-                cardListItem.typeName + if (cardListItem.stage != null) " ${cardListItem.stage}" else ""
+                typeName + if (cardListItem.stage != null) " ${cardListItem.stage}" else ""
         } else {
             ""
         }

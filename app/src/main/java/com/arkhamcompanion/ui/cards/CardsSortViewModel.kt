@@ -7,9 +7,7 @@ import com.arkhamcompanion.domain.repository.DEFAULT_MYTHOS_SORT_ORDER
 import com.arkhamcompanion.domain.repository.DEFAULT_PLAYER_SORT_ORDER
 import com.arkhamcompanion.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -37,9 +35,6 @@ class CardsSortViewModel @Inject constructor(
         initialValue = DEFAULT_INVESTIGATOR_SORT_ORDER
     )
 
-    private val _clearClicked = MutableSharedFlow<Unit>()
-    val clearClicked = _clearClicked.asSharedFlow()
-
     fun applyNewSortOptions(newSortOptions: List<String>, spoiler: Boolean) {
         viewModelScope.launch {
             if (spoiler) userPreferencesRepository.saveSortOrderMythosPreference(newSortOptions)
@@ -52,11 +47,4 @@ class CardsSortViewModel @Inject constructor(
             userPreferencesRepository.saveSortOrderInvestigatorsPreference(newSortOption)
         }
     }
-
-    fun clearSortOptions() {
-        viewModelScope.launch {
-            _clearClicked.emit(Unit)
-        }
-    }
-
 }

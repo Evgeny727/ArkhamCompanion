@@ -5,7 +5,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.ui.Modifier
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithPackInfo
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.ui.cards.components.details.CardDetailsBackContent
 import com.arkhamcompanion.ui.cards.components.details.CardDetailsFrontContent
 import com.arkhamcompanion.ui.cards.components.details.CardDetailsHeader
@@ -14,9 +14,10 @@ import com.arkhamcompanion.ui.utils.CardTextStyleResolver
 
 fun LazyListScope.investigatorDetailsFront(
     cardDetailsWithPackInfo: CardDetailsWithPackInfo,
-    collection: Collection,
+    collection: ArkhamCollection,
     styleResolver: CardTextStyleResolver,
     flavorStyleResolver: CardTextStyleResolver,
+    modifier: Modifier = Modifier
 ) {
     cardDetailsWithPackInfo.run {
         val firstPackInCollection = firstPackIn(collection)
@@ -28,7 +29,7 @@ fun LazyListScope.investigatorDetailsFront(
             ArkhamRoundedFactionCard(
                 faction = if (cardDetails.faction2 != null) Faction.Dual
                 else cardDetails.faction,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = modifier.fillMaxWidth(),
                 header = {
                     CardDetailsHeader(
                         cardDetails,
@@ -52,6 +53,7 @@ fun LazyListScope.investigatorDetailsBack(
     cardDetailsWithPackInfo: CardDetailsWithPackInfo,
     styleResolver: CardTextStyleResolver,
     flavorStyleResolver: CardTextStyleResolver,
+    modifier: Modifier = Modifier
 ) {
     cardDetailsWithPackInfo.run {
 
@@ -62,7 +64,7 @@ fun LazyListScope.investigatorDetailsBack(
             ArkhamRoundedFactionCard(
                 faction = if (cardDetails.faction2 != null) Faction.Dual
                 else cardDetails.faction,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = modifier.fillMaxWidth(),
             ) {
                 CardDetailsBackContent(
                     cardDetailsWithPackInfo,

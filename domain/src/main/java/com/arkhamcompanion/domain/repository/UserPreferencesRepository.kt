@@ -1,7 +1,7 @@
 package com.arkhamcompanion.domain.repository
 
 import com.arkhamcompanion.domain.model.cards.CardSearchPreferences
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
@@ -14,7 +14,7 @@ interface UserPreferencesRepository {
     val showPreviewCards: Flow<Boolean>
     val isIncludeEnglishSearchResults: Flow<Boolean>
     val tabooSetId: Flow<Int>
-    val collection: Flow<Collection>
+    val collection: Flow<ArkhamCollection>
     val ignoreCollection: Flow<Boolean>
     val rewards: Flow<ImmutableSet<String>>
     val unlockAllRewards: Flow<Boolean>
@@ -24,6 +24,7 @@ interface UserPreferencesRepository {
     val sortOrderMythos: Flow<ImmutableList<String>>
     val sortOrderDecks: Flow<String>
     val sortOrderInvestigators: Flow<String>
+    val sortOrderDeckCards: Flow<ImmutableList<String>>
     val cardSearchPreferences: Flow<CardSearchPreferences>
 
     suspend fun saveThemePreference(theme: Int)
@@ -32,7 +33,7 @@ interface UserPreferencesRepository {
     suspend fun saveShowPreviewCards(showPreviewCards: Boolean)
     suspend fun saveIncludeEnglishSearchResults(isIncludeEnglishSearchResults: Boolean)
     suspend fun saveTabooSetPreference(tabooSetId: Int)
-    suspend fun saveCollectionPreference(collection: Collection)
+    suspend fun saveCollectionPreference(collection: ArkhamCollection)
     suspend fun saveIgnoreCollectionPreference(ignoreCollection: Boolean)
     suspend fun saveRewardsPreference(rewards: Set<String>)
     suspend fun saveUnlockAllRewardsPreference(unlockAllRewards: Boolean)
@@ -42,6 +43,7 @@ interface UserPreferencesRepository {
     suspend fun saveSortOrderMythosPreference(sortOrder: List<String>)
     suspend fun saveSortOrderDecksPreference(sortOrder: String)
     suspend fun saveSortOrderInvestigatorsPreference(sortOrder: String)
+    suspend fun saveSortOrderDeckCardsPreference(sortOrder: List<String>)
 }
 
 val DEFAULT_PLAYER_SORT_ORDER = persistentListOf("type", "slot")

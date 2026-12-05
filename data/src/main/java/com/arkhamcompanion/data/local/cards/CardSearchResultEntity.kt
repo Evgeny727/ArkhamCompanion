@@ -68,6 +68,7 @@ data class CardSearchQLFields(
     val faction3Name: String?,
     val health: Int?,
     val id: String,
+    val uuid: String?,
     val illustrator: String?,
     val isFavorite: Boolean,
     @ColumnInfo("is_unique")

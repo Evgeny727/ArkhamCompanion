@@ -20,7 +20,7 @@ import com.arkhamcompanion.SUPPORTED_LANGUAGES
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.meta.Pack
 import com.arkhamcompanion.domain.model.meta.TabooSet
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.utils.EnvironmentClassifier
 import com.arkhamcompanion.ui.components.ArkhamCheckboxButton
 import com.arkhamcompanion.ui.components.ArkhamDialog
@@ -44,7 +44,7 @@ import java.util.Locale
 fun CardsCard(
     onLanguageChange: (String) -> Unit,
     allPacks: ImmutableList<Pack>,
-    collection: Collection,
+    collection: ArkhamCollection,
     ignoreCollection: Boolean,
     navigateToCollection: () -> Unit,
     rewards: ImmutableSet<String>,
@@ -201,7 +201,7 @@ private fun ArkhamLanguageSurfaceButton(
 @Composable
 private fun ArkhamCollectionSurfaceButton(
     allPacks: ImmutableList<Pack>,
-    collection: Collection,
+    collection: ArkhamCollection,
     ignoreCollection: Boolean,
     navigateToCollection: () -> Unit
 ) {

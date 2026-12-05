@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.model.meta.Pack
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.ui.cards.components.CardSectionHeader
 import com.arkhamcompanion.ui.cards.components.CardSectionHeaderIconButton
 import com.arkhamcompanion.ui.icons.AppIcon
@@ -29,9 +29,9 @@ import kotlinx.collections.immutable.toImmutableSet
 
 @Composable
 fun PacksSelectionScreen(
-    selectedPacks: Collection,
+    selectedPacks: ArkhamCollection,
     allPacks: ImmutableList<Pack>,
-    onPacksChange: (Collection) -> Unit,
+    onPacksChange: (ArkhamCollection) -> Unit,
     modifier: Modifier = Modifier,
     ignorePacks: Boolean? = null,
     onIgnoreChange: (Boolean) -> Unit = {},

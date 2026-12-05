@@ -57,18 +57,15 @@ interface CardsDao {
             END AS id
         )
         
-        SELECT c.*, p.name AS packName, rp.name AS reprintPackName, 
-            st.name AS subTypeName, t.name AS typeName, e.name AS encounterName, 
+        SELECT c.*, p.name AS packName, rp.name AS reprintPackName, e.name AS encounterName, 
             CASE WHEN fc.code IS NULL THEN 0 ELSE 1 END AS isFavorite 
             FROM card c 
-        JOIN card_type t ON c.type_code = t.code
-        LEFT JOIN card_subtype st ON c.subtype_code = st.code
         JOIN pack p ON c.pack_code = p.code
         LEFT JOIN pack rp ON c.reprint_pack_code = rp.code
         LEFT JOIN encounter_set e ON c.encounter_code = e.code
         LEFT JOIN favorite_card fc ON c.code = fc.code
         CROSS JOIN selected_taboo taboo
-        WHERE c.code IN (:codes) AND (
+        WHERE (c.code IN (:codes) OR c.uuid IN (:codes)) AND (
             -- No taboo selected -> originals only
             (taboo.id IS NULL AND c.taboo_set_id IS NULL)
     
@@ -226,19 +223,43 @@ interface CardsDao {
     """)
     suspend fun getFanMadeCardsByCodes(fanMadeCodes: List<String>): List<FullFanMadeCardEntity>
 
+    @RewriteQueriesToDropUnusedColumns
+    @Query("""
+        $BASE_CARD_LIST_QUERY 
+        WHERE c.code IN (:codes) AND (
+            -- No taboo selected -> originals only
+            (:tabooSetId IS NULL AND c.taboo_set_id IS NULL)
+    
+            OR
+            
+            (:tabooSetId IS NOT NULL AND 
+                (
+                    -- Selected taboo version
+                    c.taboo_set_id = :tabooSetId
+    
+                    OR
+    
+                    -- Original version if no taboo override exists
+                    (c.taboo_set_id IS NULL
+                        AND NOT EXISTS (
+                            SELECT 1 FROM card t WHERE t.taboo_set_id = :tabooSetId AND t.code = c.code
+                        )
+                    )
+                )
+            )
+        )
+    """)
+    suspend fun getDeckCardsByCodes(codes: Collection<String>, tabooSetId: Int?): List<CardListItemEntity>
+
     companion object {
         const val BASE_CARD_LIST_QUERY = """
             SELECT c.*,
-                t.name AS typeName,
-                st.name AS subTypeName,
                 f.name AS factionName,
                 p.name AS packName,
                 e.name AS encounterName,
                 cy.name AS cycleName,
                 cy.position as cyclePosition
             FROM card c 
-            JOIN card_type t ON c.type_code = t.code
-            LEFT JOIN card_subtype st ON c.subtype_code = st.code
             JOIN faction f ON c.faction_code = f.code
             JOIN pack p ON c.pack_code = p.code
             JOIN cycle cy ON c.cycle_code = cy.code

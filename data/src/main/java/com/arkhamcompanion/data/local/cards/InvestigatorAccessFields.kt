@@ -11,12 +11,13 @@ import com.arkhamcompanion.domain.model.cards.Restrictions
 import kotlinx.collections.immutable.ImmutableList
 
 data class InvestigatorAccessFields(
+    override val uuid: String?,
     override val code: String,
     override val alternateOfCode: String?,
     override val duplicateOfCode: String?,
     override val name: String,
     override val realTraits: Set<String>,
-    override val customizationOptions: List<CustomizationOption>?,
+    override val customizationOptions: ImmutableList<CustomizationOption>?,
     override val deckOptions: ImmutableList<DeckOption>?,
     override val deckRequirements: DeckRequirements?,
     override val sideDeckOptions: ImmutableList<DeckOption>?,
@@ -32,5 +33,5 @@ data class InvestigatorAccessFields(
     override val permanent: Boolean,
     override val realText: String?,
     override val realBackText: String?,
-    override val realCustomizationText: String?
+    override val realCustomizationText: ImmutableList<String>?
 ) : CardInvestigatorAccessFields

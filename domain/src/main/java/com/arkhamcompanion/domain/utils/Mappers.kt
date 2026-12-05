@@ -1,11 +1,19 @@
 package com.arkhamcompanion.domain.utils
 
 import com.arkhamcompanion.domain.model.cards.CardDetails
+import com.arkhamcompanion.domain.model.cards.CardDetailsWithPackInfo
+import com.arkhamcompanion.domain.model.cards.CardDetailsWithRelations
 import com.arkhamcompanion.domain.model.cards.CardListItem
+import com.arkhamcompanion.domain.model.cards.CardRelations
+import com.arkhamcompanion.domain.model.cards.FullFanMadeCard
+import com.arkhamcompanion.domain.model.cards.RelatedCard
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 
 fun CardDetails.toListItem(): CardListItem = CardListItem(
     id = id,
     code = code,
+    uuid = uuid,
     thumbnailUrl = thumbnailUrl,
     realCost = cost,
     cost = null,
@@ -15,10 +23,8 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
     tabooSetId = tabooSetId,
     tabooPlaceholder = tabooPlaceholder,
     type = type,
-    typeName = typeName,
     typeNumber = 0,
     subType = subType,
-    subTypeName = subTypeName,
     faction = faction,
     faction2 = faction2,
     faction3 = faction3,
@@ -56,5 +62,179 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
     restrictions = null,
     realText = null,
     realBackText = null,
-    realCustomizationText = null
+    realCustomizationText = persistentListOf(),
+    deckLimit = null,
+    realSlot = null,
+    tags = persistentSetOf(),
+    realCustomizationChange = null
+)
+
+fun FullFanMadeCard.toCardWithRelations(
+    parallelInvestigator: FullFanMadeCard?,
+    findCardByCode: (String) -> FullFanMadeCard?
+): CardDetailsWithRelations =
+    CardDetailsWithRelations(
+        card = toRelatedCard(findCardByCode),
+        cardRelations = CardRelations(parallel = parallelInvestigator?.toRelatedCard(findCardByCode))
+    )
+
+private fun FullFanMadeCard.toRelatedCard(
+    findCardByCode: (String) -> FullFanMadeCard?
+): RelatedCard = RelatedCard(
+    details = toCardDetailsWithPackInfo(),
+    backDetails = backInfo?.code
+        ?.let(findCardByCode)
+        ?.toCardDetailsWithPackInfo()
+)
+
+private fun FullFanMadeCard.toCardDetailsWithPackInfo(): CardDetailsWithPackInfo =
+    CardDetailsWithPackInfo(cardDetails = toCardDetails())
+
+private fun FullFanMadeCard.toCardDetails(): CardDetails = CardDetails(
+    id = id,
+    uuid = id,
+    code = code,
+    backName = backName,
+    backSubname = backSubname,
+    backTraits = backTraits,
+    name = name,
+    slot = slot,
+    subname = subname,
+    traits = traits,
+    backIllustrator = backIllustrator,
+    backType = backType,
+    clues = clues,
+    cluesFixed = cluesFixed,
+    cost = realCost,
+    doom = doom,
+    doomPerInvestigator = doomPerInvestigator,
+    doubleSided = doubleSided,
+    duplicateOfCode = duplicateOfCode,
+    deckLimit = deckLimit,
+    encounterCode = encounterCode,
+    encounterPosition = encounterSet?.position,
+    encounterName = encounterSet?.name,
+    enemyDamage = enemyDamage,
+    enemyHorror = enemyHorror,
+    enemyFight = enemyFight,
+    enemyFightPerInvestigator = enemyFightPerInvestigator,
+    enemyEvade = enemyEvade,
+    enemyEvadePerInvestigator = enemyEvadePerInvestigator,
+    faction = faction,
+    faction2 = faction2,
+    faction3 = faction3,
+    health = health,
+    healthPerInvestigator = healthPerInvestigator,
+    illustrator = illustrator,
+    isFavorite = false,
+    isUnique = isUnique,
+    official = official,
+    packCode = pack.code,
+    packName = pack.name,
+    packPosition = pack.position,
+    parallel = parallel,
+    permanent = permanent,
+    reprintPackCode = null,
+    reprintPackName = null,
+    realSlot = realSlot,
+    realTraits = realTraits,
+    sanity = sanity,
+    shroud = shroud,
+    shroudPerInvestigator = shroudPerInvestigator,
+    skillWillpower = skillWillpower,
+    skillIntellect = skillIntellect,
+    skillCombat = skillCombat,
+    skillAgility = skillAgility,
+    skillWild = skillWild,
+    stage = stage,
+    subType = subType,
+    xp = xp,
+    vengeance = vengeance,
+    victory = victory,
+    quantity = quantity,
+    type = type,
+    thumbnailUrl = thumbnailUrl,
+    backThumbnailUrl = backThumbnailUrl,
+    imageUrl = imageUrl,
+    backImageUrl = backImageUrl,
+    tabooSetId = null,
+    tabooXp = null,
+    tabooPlaceholder = false,
+    parsedBackFlavor = parsedBackFlavor,
+    parsedBackText = parsedBackText,
+    parsedFlavor = parsedFlavor,
+    parsedText = parsedText,
+    parsedCustomizationText = parsedCustomizationText,
+    parsedTabooOriginalBackText = null,
+    parsedTabooOriginalText = null,
+    backInfo = backInfo,
+    alternateOfCode = alternateOfCode,
+    customizationOptions = customizationOptions,
+    deckOptions = deckOptions,
+    deckRequirements = deckRequirements,
+    sideDeckOptions = sideDeckOptions,
+    sideDeckRequirements = sideDeckRequirements,
+    restrictions = restrictions,
+    realText = realText,
+    realBackText = realBackText,
+    realCustomizationText = realCustomizationText
+)
+
+fun FullFanMadeCard.toCardListItem(): CardListItem = CardListItem(
+    id = id,
+    code = code,
+    uuid = uuid,
+    thumbnailUrl = thumbnailUrl,
+    realCost = realCost,
+    cost = cost,
+    xp = xp,
+    permanent = permanent,
+    tabooXp = null,
+    tabooSetId = null,
+    tabooPlaceholder = false,
+    type = type,
+    typeNumber = sortByType,
+    subType = subType,
+    faction = faction,
+    faction2 = faction2,
+    faction3 = faction3,
+    factionNumber = sortByFaction,
+    slot = slot,
+    slotNumber = sortBySlot,
+    packCode = pack.code,
+    packPosition = pack.position,
+    packName = pack.name,
+    cycleCode = cycle.code,
+    cycleName = cycle.name,
+    cyclePosition = cycle.position,
+    encounterCode = encounterCode,
+    encounterName = encounterSet?.name,
+    reprintPackCode = null,
+    name = name,
+    subname = subname,
+    skillWillpower = skillWillpower,
+    skillIntellect = skillIntellect,
+    skillCombat = skillCombat,
+    skillAgility = skillAgility,
+    skillWild = skillWild,
+    attachments = attachments,
+    parallel = parallel,
+    isUnique = isUnique,
+    stage = stage,
+    alternateOfCode = alternateOfCode,
+    duplicateOfCode = duplicateOfCode,
+    realTraits = realTraits,
+    customizationOptions = customizationOptions,
+    deckOptions = deckOptions,
+    deckRequirements = deckRequirements,
+    sideDeckOptions = sideDeckOptions,
+    sideDeckRequirements = sideDeckRequirements,
+    restrictions = restrictions,
+    realText = realText,
+    realBackText = realBackText,
+    realCustomizationText = realCustomizationText,
+    deckLimit = deckLimit,
+    realSlot = realSlot,
+    tags = tags,
+    realCustomizationChange = realCustomizationChange
 )

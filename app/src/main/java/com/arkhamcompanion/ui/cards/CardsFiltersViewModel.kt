@@ -3,7 +3,7 @@ package com.arkhamcompanion.ui.cards
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.MetaRepository
 import com.arkhamcompanion.domain.repository.UserPreferencesRepository
@@ -155,7 +155,7 @@ class CardsFiltersViewModel @Inject constructor(
     private val collection = preferencesRepository.collection.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = Collection()
+        initialValue = ArkhamCollection()
     )
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)

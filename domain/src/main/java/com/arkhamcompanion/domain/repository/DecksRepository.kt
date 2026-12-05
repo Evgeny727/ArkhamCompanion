@@ -43,4 +43,6 @@ interface DecksRepository {
         faction: Faction,
         fanMadeCodes: List<String>
     ): Result<String>
+
+    fun getDeckDetails(deckId: String): Flow<DeckDetails>
 }

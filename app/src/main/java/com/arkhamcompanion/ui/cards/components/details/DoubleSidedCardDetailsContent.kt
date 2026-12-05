@@ -15,7 +15,7 @@ import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardDetails
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithPackInfo
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.ui.components.ArkhamRoundedFactionCard
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.CardTextStyleResolver
@@ -23,7 +23,7 @@ import com.arkhamcompanion.ui.utils.CardTextStyleResolver
 fun LazyListScope.doubleSidedCardDetails(
     cardDetailsWithPackInfo: CardDetailsWithPackInfo,
     prefix: String,
-    collection: Collection,
+    collection: ArkhamCollection,
     suffix: String = "",
     styleResolver: CardTextStyleResolver,
     flavorStyleResolver: CardTextStyleResolver,

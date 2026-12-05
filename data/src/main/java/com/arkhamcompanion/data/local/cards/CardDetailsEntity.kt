@@ -130,14 +130,12 @@ data class CardDetailsEntity(
     val stage: Int?,
     @ColumnInfo("subtype_code")
     val subTypeCode: String?,
-    val subTypeName: String?,
     val xp: Int?,
     val vengeance: Int?,
     val victory: Int?,
     val quantity: Int,
     @ColumnInfo("type_code")
     val typeCode: String,
-    val typeName: String,
 
     //image fields
     val thumbnailurl: String?,

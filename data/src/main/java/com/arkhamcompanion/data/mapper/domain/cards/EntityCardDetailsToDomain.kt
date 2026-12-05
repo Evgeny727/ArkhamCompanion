@@ -13,6 +13,8 @@ import com.arkhamcompanion.domain.model.cards.CardPackInfo
 import com.arkhamcompanion.domain.objects.CardTextParser
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 
 internal fun CardDetailsEntity.toDomain(
     backCode: String? = null,
@@ -37,14 +39,14 @@ internal fun CardDetailsEntity.toDomain(
     clues = clues,
     cluesFixed = cluesFixed,
     cost = cost.realCardCost(typeCode, permanent),
-    customizationOptions = customizationOptions?.toCustomizationOptions(),
+    customizationOptions = customizationOptions?.jsonArray?.toCustomizationOptions(),
     doom = doom,
     doomPerInvestigator = doomPerInvestigator,
     doubleSided = doubleSided,
     duplicateOfCode = duplicateOfCode,
     deckLimit = deckLimit,
-    deckOptions = deckOptions?.toDeckOptions(),
-    deckRequirements = deckRequirements?.toDeckRequirements(),
+    deckOptions = deckOptions?.jsonArray?.toDeckOptions(),
+    deckRequirements = deckRequirements?.jsonObject?.toDeckRequirements(),
     encounterCode = encounterCode,
     encounterPosition = encounterPosition,
     encounterName = encounterName,
@@ -72,10 +74,10 @@ internal fun CardDetailsEntity.toDomain(
     reprintPackName = reprintPackName,
     realSlot = realSlot,
     realTraits = realTraits?.split(".")?.map { it.trim().lowercase() }.orEmpty().toSet(),
-    restrictions = restrictions?.toRestrictions(),
+    restrictions = restrictions?.jsonObject?.toRestrictions(),
     sanity = sanity,
-    sideDeckOptions = sideDeckOptions?.toDeckOptions(),
-    sideDeckRequirements = sideDeckRequirements?.toDeckRequirements(),
+    sideDeckOptions = sideDeckOptions?.jsonArray?.toDeckOptions(),
+    sideDeckRequirements = sideDeckRequirements?.jsonObject?.toDeckRequirements(),
     shroud = shroud,
     shroudPerInvestigator = shroudPerInvestigator,
     skillWillpower = skillWillpower,
@@ -85,13 +87,11 @@ internal fun CardDetailsEntity.toDomain(
     skillWild = skillWild,
     stage = stage,
     subType = subTypeCode?.let { CardSubType.bySubType(subTypeCode) },
-    subTypeName = subTypeName,
     xp = xp,
     vengeance = vengeance,
     victory = victory,
     quantity = quantity,
     type = CardType.byType(typeCode),
-    typeName = typeName,
     thumbnailUrl = thumbnailurl,
     backThumbnailUrl = backthumbnailurl,
     imageUrl = imageurl,
@@ -117,7 +117,8 @@ internal fun CardDetailsEntity.toDomain(
     },
     realText = realText,
     realBackText = realBackText,
-    realCustomizationText = realCustomizationText,
+    realCustomizationText = realCustomizationText?.split("\n")
+        ?.filter(String::isNotBlank)?.toImmutableList(),
 )
 
 internal fun List<CardDetailsEntity>.toDetailsWithPackInfo(): Map<String, CardDetailsWithPackInfo> {

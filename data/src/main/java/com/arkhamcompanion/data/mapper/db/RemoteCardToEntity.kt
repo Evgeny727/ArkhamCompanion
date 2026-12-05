@@ -10,9 +10,9 @@ import com.arkhamcompanion.data.local.cards.patches.CardPatch
 import com.arkhamcompanion.data.local.cards.patches.resolve
 import com.arkhamcompanion.data.local.meta.CycleEntity
 import com.arkhamcompanion.data.local.meta.PackEntity
-import com.arkhamcompanion.data.objects.CardSortOrder.sortByFactionOrder
-import com.arkhamcompanion.data.objects.CardSortOrder.sortBySlotOrder
-import com.arkhamcompanion.data.objects.CardSortOrder.sortByTypeOrder
+import com.arkhamcompanion.domain.objects.CardSortOrder.sortByFactionOrder
+import com.arkhamcompanion.domain.objects.CardSortOrder.sortBySlotOrder
+import com.arkhamcompanion.domain.objects.CardSortOrder.sortByTypeOrder
 import com.arkhamcompanion.data.utils.preprocessCardText
 import com.arkhamcompanion.domain.model.cards.ARKHAM_BUILD_BASE_IMAGE_URL
 import com.arkhamcompanion.domain.objects.normalizeForSearch

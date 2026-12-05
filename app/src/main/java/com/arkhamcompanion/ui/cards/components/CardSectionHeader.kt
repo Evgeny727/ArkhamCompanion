@@ -21,6 +21,8 @@ import com.arkhamcompanion.domain.model.cards.CardsHeaderType
 import com.arkhamcompanion.ui.components.ArkhamIconText
 import com.arkhamcompanion.ui.icons.IconGlyph
 import com.arkhamcompanion.ui.theme.CustomTheme
+import com.arkhamcompanion.ui.utils.getLocalizedSubType
+import com.arkhamcompanion.ui.utils.getLocalizedType
 
 @Composable
 fun CardSectionHeader(
@@ -81,13 +83,22 @@ internal fun buildHeaderTitle(
 ): String {
     val colon = CustomTheme.language.colon
     return when(headerType) {
-        CardsHeaderType.TYPE -> (value as? String) ?: stringResource(R.string.unknown)
+        CardsHeaderType.TYPE -> {
+            val code = (value as? String).orEmpty()
+
+            val resId = getLocalizedSubType(code) ?: getLocalizedType(code)
+
+            stringResource(resId)
+        }
         CardsHeaderType.TYPE_SLOT -> {
             val pair = (value as? Pair<*, *>) ?: return stringResource(R.string.unknown)
             val slotText = if (pair.second == null) ""
                 else (colon + getSlotBySortNumber(pair.second.toString()))
 
-            pair.first.toString() + slotText
+            val code = (pair.first as? String).orEmpty()
+            val resId = getLocalizedSubType(code) ?: getLocalizedType(code)
+
+            stringResource(resId) + slotText
         }
         CardsHeaderType.SLOT -> getSlotBySortNumber(value.toString())
         CardsHeaderType.FACTION -> getFactionBySortNumber(value.toString())

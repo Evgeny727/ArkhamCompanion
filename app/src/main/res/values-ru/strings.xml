@@ -1793,7 +1793,7 @@
     <string name="unable_to_create_campaign">Не удается создать кампанию</string>
     <string name="handle_is_already_taken">Это имя аккаунта уже занято</string>
     <string name="specialist">Специалист</string>
-    <string name="enemy_location">Враги-локации</string>
+    <string name="enemy_location">Враг-локация</string>
     <string name="incomplete_card_database">Неполная база данных карт</string>
     <string name="new_cards_available">Доступны новые карты</string>
     <string name="card_sync_failed">Последняя синхронизация не была завершена.\n\nПри повторной попытке, пожалуйста, держите приложение открытым и на переднем плане, пока оно не завершится.</string>
@@ -2047,4 +2047,6 @@
     <string name="alternate_version">Альтернативная версия</string>
     <string name="use_starter_deck">Использовать стартовую колоду</string>
     <string name="check_for_update_error">Неудалось проверить наличие обновления для карт</string>
+    <string name="show_all_related_cards">Показать все связанные карты</string>
+    <string name="extra_deck">Особая колода</string>
 </resources>

@@ -16,6 +16,8 @@ import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.model.cards.CardSearchResultItem
 import com.arkhamcompanion.domain.model.cards.Ownership
 import com.arkhamcompanion.domain.model.settings.isNotEmpty
+import com.arkhamcompanion.domain.repository.DEFAULT_MYTHOS_SORT_ORDER
+import com.arkhamcompanion.domain.repository.DEFAULT_PLAYER_SORT_ORDER
 import com.arkhamcompanion.domain.utils.orEmpty
 import com.arkhamcompanion.ui.cards.CardDetailsScreen
 import com.arkhamcompanion.ui.cards.CardDetailsViewModel
@@ -74,6 +76,7 @@ import com.arkhamcompanion.ui.navigation.TopLevelRoute
 import com.arkhamcompanion.ui.navigation.hiltAssistedViewModel
 import com.arkhamcompanion.ui.navigation.navigateSingleTop
 import com.arkhamcompanion.ui.navigation.toContentKey
+import com.arkhamcompanion.ui.objects.CardsSortOptions.getSortOptions
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.ARKHAM_BUILD_CARD_URL
 import com.arkhamcompanion.ui.utils.openLink
@@ -131,15 +134,20 @@ fun EntryProviderScope<NavKey>.cardsEntries(navigator: Navigator) {
                 }
 
                 else -> {
+                    val playerOrder by cardsSortViewModel.playerSortOptions.collectAsState()
+                    val mythosOrder by cardsSortViewModel.mythosSortOptions.collectAsState()
+                    val sortOptions = if (spoilerState) mythosOrder else playerOrder
+                    val defaultSelection = if (spoilerState) DEFAULT_MYTHOS_SORT_ORDER else DEFAULT_PLAYER_SORT_ORDER
+
                     CardsSortDialog(
-                        spoilerState = spoilerState,
-                        cardsSortViewModel = cardsSortViewModel,
+                        selectedSortOptions = sortOptions,
+                        defaultSelection = defaultSelection,
+                        sortOptions = getSortOptions(spoilerState),
                         onApply = { newSortOptions ->
                             cardsSortViewModel.applyNewSortOptions(newSortOptions, spoilerState)
                             showSortDialog = false
                         },
                         onDismiss = { showSortDialog = false },
-                        onReset = cardsSortViewModel::clearSortOptions
                     )
                 }
             }
