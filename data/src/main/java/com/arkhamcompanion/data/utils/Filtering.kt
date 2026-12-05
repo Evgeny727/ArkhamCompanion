@@ -10,6 +10,7 @@ import com.arkhamcompanion.domain.model.cards.CardpoolFilter
 import com.arkhamcompanion.domain.model.cards.CardpoolTarget
 import com.arkhamcompanion.domain.model.cards.DeckOption
 import com.arkhamcompanion.domain.model.cards.InvestigatorAccessConfig
+import com.arkhamcompanion.domain.model.cards.LimitedAccessFilter
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.decks.Selections
 import com.arkhamcompanion.domain.utils.Filter
@@ -19,6 +20,7 @@ import com.arkhamcompanion.domain.utils.SpecialCardCodes.PARALLEL_ROLAND
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.PARALLEL_WENDY
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.TIDAL_MEMENTO
 import com.arkhamcompanion.domain.utils.and
+import com.arkhamcompanion.domain.utils.isDeckOptionShown
 import com.arkhamcompanion.domain.utils.not
 import com.arkhamcompanion.domain.utils.notUnless
 import com.arkhamcompanion.domain.utils.or
@@ -134,7 +136,11 @@ private fun playerCardsFilter(
 
     if (cardpoolFilter.target != CardpoolTarget.ExtraSlots) {
         cardpoolFilter.deckOptions.forEach { deckOption ->
-            val filter = if ((deckOption.limit ?: 0) == 0 || cardpoolFilter.showLimitedAccess) {
+            //Show all options when viewing allowed cards not from deck
+            val isDeckOptionsShown = cardpoolFilter.target == CardpoolTarget.Both ||
+                    deckOption.isDeckOptionShown(cardpoolFilter.limitedAccessFilter)
+
+            val filter = if (isDeckOptionsShown) {
                 optionFilter(deckOption, cardpoolFilter.investigatorConfig.selections, logMessage)
             } else {
                 { false }
@@ -179,7 +185,11 @@ private fun playerCardsFilter(
 
     if (cardpoolFilter.target != CardpoolTarget.ExtraSlots) {
         cardpoolFilter.additionalDeckOptions.forEach { deckOption ->
-            val filter = if ((deckOption.limit ?: 0) == 0 || cardpoolFilter.showLimitedAccess) {
+            //Show all options when viewing allowed cards not from deck
+            val isDeckOptionsShown = cardpoolFilter.target == CardpoolTarget.Both ||
+                    deckOption.isDeckOptionShown(cardpoolFilter.limitedAccessFilter)
+
+            val filter = if (isDeckOptionsShown) {
                 optionFilter(deckOption, cardpoolFilter.investigatorConfig.selections, logMessage)
             } else {
                 { false }

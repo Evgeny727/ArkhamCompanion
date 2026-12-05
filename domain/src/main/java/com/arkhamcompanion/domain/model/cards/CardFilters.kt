@@ -46,10 +46,12 @@ data class CardpoolFilter(
     val sideDeckRequiredCardCodes: Set<String>,
     val investigatorConfig: InvestigatorAccessConfig,
     val additionalDeckOptions: List<DeckOption> = emptyList(),
-    val showLimitedAccess: Boolean = true,
+    val limitedAccessFilter: LimitedAccessFilter = emptyMap(),
     val target: CardpoolTarget,
     val showInvestigator: Boolean = target == CardpoolTarget.Both,
 )
+
+typealias LimitedAccessFilter = Map<String, Boolean>
 
 data class InvestigatorAccessConfig(
     val investigatorId: String,
