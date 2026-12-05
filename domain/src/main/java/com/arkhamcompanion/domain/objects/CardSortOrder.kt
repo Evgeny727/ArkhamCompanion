@@ -42,9 +42,9 @@ object CardSortOrder {
     }
 
     fun sortBySlotOrder(slot: String?, isPermanent: Boolean?, type: String): Int {
-        if (isPermanent == true) return  99
+        if (isPermanent == true) return  100
         return when(slot) {
-            null -> if (type == "asset") 100 else 0
+            null -> if (type == "asset") 99 else 0
             "Hand" -> 1
             "Hand. Arcane" -> 2
             "Hand x2" -> 3
