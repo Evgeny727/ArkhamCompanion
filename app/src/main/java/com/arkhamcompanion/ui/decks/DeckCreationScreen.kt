@@ -627,7 +627,7 @@ fun DeckCreationScreen(
 
 @ReadOnlyComposable
 @Composable
-private fun getDefaultDeckName(faction: Faction, investigatorName: String) = stringResource(
+internal fun getDefaultDeckName(faction: Faction, investigatorName: String) = stringResource(
     when (faction) {
         Faction.Guardian -> R.string.the_adventures_of_investigator
         Faction.Seeker -> R.string.investigator_investigates

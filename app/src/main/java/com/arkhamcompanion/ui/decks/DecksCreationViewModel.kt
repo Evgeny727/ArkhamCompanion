@@ -7,21 +7,20 @@ import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.decks.Selections
 import com.arkhamcompanion.domain.model.meta.Pack
-import com.arkhamcompanion.domain.model.settings.Collection
+import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.DecksRepository
 import com.arkhamcompanion.domain.repository.MetaRepository
 import com.arkhamcompanion.domain.repository.UserPreferencesRepository
+import com.arkhamcompanion.domain.usecase.GetDeckbuildingPacksFlowUseCase
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.chapter
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.collection
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.cpa
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.current
 import com.arkhamcompanion.domain.utils.ArkhamEnvironments.limited
-import com.arkhamcompanion.domain.utils.REPRINT_CYCLE_CODES
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.MANDY
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.OCCULT_EVIDENCE
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.RANDOM_BASIC_WEAKNESS
-import com.arkhamcompanion.domain.utils.isDeckbuildingPack
 import com.arkhamcompanion.domain.utils.orEmpty
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -30,7 +29,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -62,6 +60,7 @@ class DecksCreationViewModel @AssistedInject constructor(
     private val metaRepository: MetaRepository,
     private val cardsRepository: CardsRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
+    getDeckbuildingPacksFlowUseCase: GetDeckbuildingPacksFlowUseCase,
     @Assisted code: String,
     @Assisted parallel: Boolean,
 ) : ViewModel() {
@@ -191,13 +190,7 @@ class DecksCreationViewModel @AssistedInject constructor(
         MutableStateFlow(persistentSetOf())
     val cardPoolState = _cardPoolState.asStateFlow()
 
-    val deckbuildingPacks = metaRepository.getAllPacks().map {
-        it.filter { pack ->
-            isDeckbuildingPack(pack.cycleCode) &&
-                    (pack.cycleCode !in REPRINT_CYCLE_CODES || pack.reprint) &&
-                    pack.code != "${pack.cycleCode}c"
-        }.toImmutableList()
-    }.stateIn(
+    val deckbuildingPacks = getDeckbuildingPacksFlowUseCase().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = persistentListOf()
@@ -250,7 +243,7 @@ class DecksCreationViewModel @AssistedInject constructor(
     val collection = userPreferencesRepository.collection.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = Collection()
+        initialValue = ArkhamCollection()
     )
 
     fun applyCollectionCardPool() {
@@ -334,15 +327,15 @@ class DecksCreationViewModel @AssistedInject constructor(
                 starterDeck.value.orEmpty().toImmutableMap()
             } else {
                 buildMap {
-                    if (requiredSelected) {
-                        investigatorRelations?.requiredCards.orEmpty().forEach {
-                            if (investigator.card.details.cardDetails.official &&
-                                !it.details.cardDetails.official) return@forEach
+                    investigatorRelations?.requiredCards.orEmpty().forEach {
+                        if (investigator.card.details.cardDetails.official &&
+                            !it.details.cardDetails.official) return@forEach
 
-                            val code = it.details.cardDetails.run { uuid ?: code }
+                        val code = it.details.cardDetails.run { uuid ?: code }
 
-                            if(!it.details.cardDetails.official) fanMadeCodes.add(code)
+                        if(!it.details.cardDetails.official) fanMadeCodes.add(code)
 
+                        if (requiredSelected) {
                             if (
                                 investigator.card.details.cardDetails.code == MANDY &&
                                 code == OCCULT_EVIDENCE
