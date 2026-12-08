@@ -42,5 +42,16 @@ data class EntityPatch(
         preview = preview.merge(other.preview),
         backLinkId = backLinkId.merge(other.backLinkId),
         tags = tags.merge(other.tags),
+        doomPerInvestigator = doomPerInvestigator.merge(other.doomPerInvestigator),
+        enemyEvadePerInvestigator = enemyEvadePerInvestigator.merge(other.enemyEvadePerInvestigator),
+        enemyFightPerInvestigator = enemyFightPerInvestigator.merge(other.enemyFightPerInvestigator),
+        shroudPerInvestigator = shroudPerInvestigator.merge(other.shroudPerInvestigator),
+        shroud = shroud.merge(other.shroud),
+        skillIntellect = skillIntellect.merge(other.skillIntellect),
+        deckLimit = deckLimit.merge(other.deckLimit),
+        backType = backType.merge(other.backType),
+        deckOptions = deckOptions.merge(other.deckOptions),
+        deckRequirements = deckRequirements.merge(other.deckRequirements),
+        attachments = attachments.merge(other.attachments),
     )
 }

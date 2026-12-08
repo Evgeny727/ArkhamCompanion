@@ -47,7 +47,7 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
     skillCombat = skillCombat,
     skillAgility = skillAgility,
     skillWild = skillWild,
-    attachments = null,
+    attachments = attachments,
     parallel = parallel,
     isUnique = isUnique,
     stage = stage,
@@ -177,7 +177,8 @@ private fun FullFanMadeCard.toCardDetails(): CardDetails = CardDetails(
     restrictions = restrictions,
     realText = realText,
     realBackText = realBackText,
-    realCustomizationText = realCustomizationText
+    realCustomizationText = realCustomizationText,
+    attachments = attachments
 )
 
 fun FullFanMadeCard.toCardListItem(): CardListItem = CardListItem(

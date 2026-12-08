@@ -34,6 +34,7 @@ import com.arkhamcompanion.ui.components.ArkhamSurfaceButton
 import com.arkhamcompanion.ui.components.ArkhamSurfaceButtonGroup
 import com.arkhamcompanion.ui.components.ArkhamTabooSetButton
 import com.arkhamcompanion.ui.components.CardPoolSurfaceButton
+import com.arkhamcompanion.ui.deck.components.AttachmentRoundButton
 import com.arkhamcompanion.ui.deck.components.DeckSlotsHeader
 import com.arkhamcompanion.ui.decks.components.DeckOptionSelectionSurfaceButton
 import com.arkhamcompanion.ui.decks.components.ParallelSelectionSurfaceButton
@@ -292,11 +293,7 @@ fun DeckScreen(
             items = slots,
             key = { (card, _) -> "slots_${card.id}" },
             contentType = { "card" }
-        ) { (card, quantity) ->
-            val attachmentCodes = resolvedDeck.deck.meta.attachments.mapNotNull { (key, attachment) ->
-                attachment[card.code]?.let { key } ?: return@mapNotNull null
-            }
-
+        ) { (card, quantity, attachments) ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -305,13 +302,21 @@ fun DeckScreen(
                     cardListItem = card,
                     rowHeight = cardRowHeight,
                     isFavorite = false,
+                    onClick = {},
                     modifier = Modifier.weight(1f)
-                ) {}
+                ) {
+                    attachments.forEach { attachmentInfo ->
+                        AttachmentRoundButton(
+                            icon = attachmentInfo.icon,
+                            count = attachmentInfo.count
+                        )
+                    }
 
-                Text(
-                    text = "x$quantity",
-                    style = CustomTheme.typography.text
-                )
+                    Text(
+                        text = "×$quantity",
+                        style = CustomTheme.typography.text
+                    )
+                }
             }
         }
 
@@ -327,7 +332,7 @@ fun DeckScreen(
                 items = extraSlots,
                 key = { (card, _) -> "extra_slots_${card.id}" },
                 contentType = { "card" }
-            ) { (card, quantity) ->
+            ) { (card, quantity, _) ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -336,13 +341,14 @@ fun DeckScreen(
                         cardListItem = card,
                         rowHeight = cardRowHeight,
                         isFavorite = false,
+                        onClick = {},
                         modifier = Modifier.weight(1f)
-                    ) {}
-
-                    Text(
-                        text = "x$quantity",
-                        style = CustomTheme.typography.text
-                    )
+                    ) {
+                        Text(
+                            text = "×$quantity",
+                            style = CustomTheme.typography.text
+                        )
+                    }
                 }
             }
         }
@@ -359,7 +365,7 @@ fun DeckScreen(
                 items = sideSlots,
                 key = { (card, _) -> "side_slots_${card.id}" },
                 contentType = { "card" }
-            ) { (card, quantity) ->
+            ) { (card, quantity, _) ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -368,13 +374,14 @@ fun DeckScreen(
                         cardListItem = card,
                         rowHeight = cardRowHeight,
                         isFavorite = false,
+                        onClick = {},
                         modifier = Modifier.weight(1f)
-                    ) {}
-
-                    Text(
-                        text = "x$quantity",
-                        style = CustomTheme.typography.text
-                    )
+                    ) {
+                        Text(
+                            text = "×$quantity",
+                            style = CustomTheme.typography.text
+                        )
+                    }
                 }
             }
         }

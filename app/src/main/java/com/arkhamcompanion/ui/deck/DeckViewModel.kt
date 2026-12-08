@@ -2,7 +2,6 @@ package com.arkhamcompanion.ui.deck
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.arkhamcompanion.domain.model.cards.CardListItem
 import com.arkhamcompanion.domain.model.cards.uuidOrCode
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.model.decks.Selection
@@ -16,6 +15,7 @@ import com.arkhamcompanion.domain.utils.applyCustomizations
 import com.arkhamcompanion.domain.utils.countsTowardDeckSize
 import com.arkhamcompanion.domain.utils.orEmpty
 import com.arkhamcompanion.domain.utils.toCardListItem
+import com.arkhamcompanion.domain.utils.toListItem
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -91,6 +91,17 @@ class DeckViewModel @AssistedInject constructor(
         var cardsCount = 0
         var totalCardsCount = 0
 
+        val deckAttachments = deck.deck.meta.attachments.mapKeys { (key, _) ->
+            key.removePrefix("attachments_")
+        }.flatMap { (parentCode, attachedCards) ->
+            attachedCards.map { (attachedCode, count) ->
+                attachedCode to (parentCode to count)
+            }
+        }.groupBy(
+            keySelector = { it.first },
+            valueTransform = { it.second }
+        )
+
         val resolvedSlots = slots.mapNotNull { (code, quantity) ->
             totalCardsCount += quantity
 
@@ -111,11 +122,27 @@ class DeckViewModel @AssistedInject constructor(
 
             val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
 
-            if (customizations.isNotEmpty()) {
-                card.applyCustomizations(customizations)
-            } else {
-                card
-            } to quantity
+            DeckCardItem(
+                card = if (customizations.isNotEmpty()) {
+                    card.applyCustomizations(customizations)
+                } else {
+                    card
+                },
+                quantity = quantity,
+                attachments = deckAttachments[code]?.let { codes ->
+                    codes.mapNotNull { (code, count) ->
+                        val attachmentCard = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+                            ?: deck.cards[code]
+                            ?: deck.investigator.card.details.cardDetails.takeIf { it.code == code }?.toListItem()
+                            ?: return@mapNotNull null
+
+                        AttachmentInfo(
+                            icon = attachmentCard.attachments?.icon ?: return@mapNotNull null,
+                            count = count
+                        )
+                    }
+                }.orEmpty().toImmutableList()
+            )
         }.toPersistentList()
 
         _totalCardsCount.value = totalCardsCount
@@ -134,11 +161,14 @@ class DeckViewModel @AssistedInject constructor(
 
             val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
 
-            if (customizations.isNotEmpty()) {
-                card.applyCustomizations(customizations)
-            } else {
-                card
-            } to quantity
+            DeckCardItem(
+                card = if (customizations.isNotEmpty()) {
+                    card.applyCustomizations(customizations)
+                } else {
+                    card
+                },
+                quantity = quantity,
+            )
         }.toPersistentList()
     }
 
@@ -152,11 +182,14 @@ class DeckViewModel @AssistedInject constructor(
 
             val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
 
-            if (customizations.isNotEmpty()) {
-                card.applyCustomizations(customizations)
-            } else {
-                card
-            } to quantity
+            DeckCardItem(
+                card = if (customizations.isNotEmpty()) {
+                    card.applyCustomizations(customizations)
+                } else {
+                    card
+                },
+                quantity = quantity,
+            )
         }.toPersistentList()
     }
 
@@ -249,19 +282,19 @@ class DeckViewModel @AssistedInject constructor(
     )
 
     private val _comparator = deckCardsSortOrder.mapLatest { order ->
-        var comparator = compareBy<Pair<CardListItem, Int>> { 0 }
+        var comparator = compareBy<DeckCardItem> { 0 }
 
         order.forEach { key ->
             comparator = when (key) {
-                "type" -> comparator.thenBy { it.first.typeNumber }
-                "slot" -> comparator.thenBy { it.first.slotNumber }
-                "faction" -> comparator.thenBy { it.first.factionNumber }
-                "cost" -> comparator.thenBy(nullsFirst()) { it.first.cost }
-                "level" -> comparator.thenBy(nullsFirst()) { it.first.xp }
-                "cycle" -> comparator.thenBy { it.first.cyclePosition }
-                "pack" -> comparator.thenBy { it.first.cyclePosition * 200 + it.first.packPosition }
-                "name" -> comparator.thenBy { it.first.name }
-                "position" -> comparator.thenBy { it.first.packPosition }
+                "type" -> comparator.thenBy { it.card.typeNumber }
+                "slot" -> comparator.thenBy { it.card.slotNumber }
+                "faction" -> comparator.thenBy { it.card.factionNumber }
+                "cost" -> comparator.thenBy(nullsFirst()) { it.card.cost }
+                "level" -> comparator.thenBy(nullsFirst()) { it.card.xp }
+                "cycle" -> comparator.thenBy { it.card.cyclePosition }
+                "pack" -> comparator.thenBy { it.card.cyclePosition * 200 + it.card.packPosition }
+                "name" -> comparator.thenBy { it.card.name }
+                "position" -> comparator.thenBy { it.card.packPosition }
                 else -> comparator
             }
         }

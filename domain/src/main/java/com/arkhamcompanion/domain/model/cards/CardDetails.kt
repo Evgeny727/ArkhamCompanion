@@ -107,6 +107,8 @@ data class CardDetails(
     override val realText: String?,
     override val realBackText: String?,
     override val realCustomizationText: ImmutableList<String>?,
+
+    val attachments: Attachments?
 ) : CardInvestigatorAccessFields
 
 data class CardPackInfo(

@@ -38,7 +38,6 @@ import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.navigation.cards.CardsGraphState
 import com.arkhamcompanion.ui.objects.CardsSortOptions.getSortOptions
 import com.arkhamcompanion.ui.theme.CustomTheme
-import com.arkhamcompanion.ui.theme.FactionColors
 
 fun EntryProviderScope<NavKey>.decksEntries(
     navigator: Navigator,
@@ -404,10 +403,8 @@ fun EntryProviderScope<NavKey>.decksEntries(
         val resolvedDeck by deckViewModel.resolvedDeck.collectAsState()
         var showSortDialog by rememberSaveable { mutableStateOf(false) }
 
-        val factionColor = resolvedDeck?.investigator?.card?.details?.cardDetails.run {
+        val factionColor = resolvedDeck?.investigator?.card?.details?.cardDetails?.run {
             factionColor(when {
-                this == null -> Faction.Neutral
-
                 faction2 != null -> Faction.Dual
 
                 faction == Faction.Mythos -> Faction.Neutral
@@ -419,7 +416,7 @@ fun EntryProviderScope<NavKey>.decksEntries(
         resolvedDeck?.let {
             DeckScreen(
                 resolvedDeck = it,
-                factionColor = factionColor,
+                factionColor = factionColor ?: CustomTheme.colors.faction.neutral,
                 deckViewModel = deckViewModel
             )
         }
@@ -444,7 +441,7 @@ fun EntryProviderScope<NavKey>.decksEntries(
             activeEntryKey = LocalTopAppBarActiveEntry.current,
             title = resolvedDeck?.investigator?.card?.details?.cardDetails?.name.orEmpty(),
             subtitle = resolvedDeck?.deck?.name.orEmpty(),
-            color = factionColor.background,
+            color = factionColor?.background,
             contentColor = Color.White,
             rightActions = { color ->
                 ArkhamAppBarAction(

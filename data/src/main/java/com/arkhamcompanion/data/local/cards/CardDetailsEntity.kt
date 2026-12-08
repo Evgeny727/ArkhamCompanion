@@ -150,4 +150,6 @@ data class CardDetailsEntity(
     val tabooXp: Int?,
     @ColumnInfo("taboo_placeholder")
     val tabooPlaceholder: Boolean,
+
+    val attachments: JsonElement?
 )

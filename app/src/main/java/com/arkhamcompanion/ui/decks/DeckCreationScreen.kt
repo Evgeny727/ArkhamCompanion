@@ -326,12 +326,13 @@ fun DeckCreationScreen(
                                         cardListItem = cardDetails.toListItem(),
                                         rowHeight = cardRowHeight,
                                         isFavorite = cardDetails.isFavorite,
-                                    ) {
-                                        onNavigateToCardDetails(
-                                            cardDetails.code,
-                                            cardDetails.tabooSetId
-                                        )
-                                    }
+                                        onClick = {
+                                            onNavigateToCardDetails(
+                                                cardDetails.code,
+                                                cardDetails.tabooSetId
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -368,12 +369,13 @@ fun DeckCreationScreen(
                                         cardListItem = cardDetails.toListItem(),
                                         rowHeight = cardRowHeight,
                                         isFavorite = cardDetails.isFavorite,
-                                    ) {
-                                        onNavigateToCardDetails(
-                                            cardDetails.code,
-                                            cardDetails.tabooSetId
-                                        )
-                                    }
+                                        onClick = {
+                                            onNavigateToCardDetails(
+                                                cardDetails.code,
+                                                cardDetails.tabooSetId
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -403,12 +405,13 @@ fun DeckCreationScreen(
                                         cardListItem = cardDetails.toListItem(),
                                         rowHeight = cardRowHeight,
                                         isFavorite = cardDetails.isFavorite,
-                                    ) {
-                                        onNavigateToCardDetails(
-                                            cardDetails.code,
-                                            cardDetails.tabooSetId
-                                        )
-                                    }
+                                        onClick = {
+                                            onNavigateToCardDetails(
+                                                cardDetails.code,
+                                                cardDetails.tabooSetId
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -435,12 +438,13 @@ fun DeckCreationScreen(
                                         cardListItem = cardDetails.toListItem(),
                                         rowHeight = cardRowHeight,
                                         isFavorite = cardDetails.isFavorite,
-                                    ) {
-                                        onNavigateToCardDetails(
-                                            cardDetails.code,
-                                            cardDetails.tabooSetId
-                                        )
-                                    }
+                                        onClick = {
+                                            onNavigateToCardDetails(
+                                                cardDetails.code,
+                                                cardDetails.tabooSetId
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -470,12 +474,13 @@ fun DeckCreationScreen(
                                     cardListItem = cardDetails.toListItem(),
                                     rowHeight = cardRowHeight,
                                     isFavorite = cardDetails.isFavorite,
-                                ) {
-                                    onNavigateToCardDetails(
-                                        cardDetails.code,
-                                        cardDetails.tabooSetId
-                                    )
-                                }
+                                    onClick = {
+                                        onNavigateToCardDetails(
+                                            cardDetails.code,
+                                            cardDetails.tabooSetId
+                                        )
+                                    }
+                                )
                             }
                         }
                     }

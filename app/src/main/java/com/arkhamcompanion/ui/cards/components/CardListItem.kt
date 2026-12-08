@@ -54,9 +54,10 @@ fun CardListItem(
     cardListItem: CardListItem,
     rowHeight: Dp,
     isFavorite: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     invalid: Boolean = false,
-    onClick: () -> Unit,
+    deckControls: @Composable (RowScope.() -> Unit)? = null
 ) {
     val factionColor = factionColor(
         if (cardListItem.faction2 != null) Faction.Dual
@@ -104,6 +105,15 @@ fun CardListItem(
                     }
 
                     CardListItemName(cardListItem, factionColor, invalid)
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (deckControls != null) {
+                            deckControls()
+                        }
+                    }
                 }
 
                 if (isFavorite) {

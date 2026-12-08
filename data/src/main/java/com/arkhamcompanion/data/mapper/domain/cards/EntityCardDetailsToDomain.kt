@@ -119,6 +119,7 @@ internal fun CardDetailsEntity.toDomain(
     realBackText = realBackText,
     realCustomizationText = realCustomizationText?.split("\n")
         ?.filter(String::isNotBlank)?.toImmutableList(),
+    attachments = attachments?.jsonObject?.toAttachments(code, name)
 )
 
 internal fun List<CardDetailsEntity>.toDetailsWithPackInfo(): Map<String, CardDetailsWithPackInfo> {
