@@ -1,5 +1,6 @@
 package com.arkhamcompanion.ui.deck
 
+import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.AttachmentIcon
 import com.arkhamcompanion.domain.model.cards.CardListItem
 import kotlinx.collections.immutable.ImmutableList
@@ -14,4 +15,13 @@ data class DeckCardItem(
 data class AttachmentInfo(
     val icon: AttachmentIcon,
     val count: Int
+)
+
+data class AttachmentSlots(
+    val name: String,
+    val faction: Faction,
+    val targetSize: Int,
+    val totalCount: Int,
+    val icon: AttachmentIcon,
+    val cards: ImmutableList<Pair<CardListItem, Int>>
 )

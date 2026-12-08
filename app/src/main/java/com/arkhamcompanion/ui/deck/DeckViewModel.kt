@@ -2,6 +2,7 @@ package com.arkhamcompanion.ui.deck
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.uuidOrCode
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.model.decks.Selection
@@ -279,6 +280,52 @@ class DeckViewModel @AssistedInject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = null
+    )
+
+    val groupedAttachments = resolvedDeck.mapLatest { deck ->
+        val attachments = deck?.deck?.meta?.attachments ?: return@mapLatest persistentListOf()
+
+        attachments.mapNotNull { (key, attachedCards) ->
+            val code = key.removePrefix("attachments_")
+
+            val attachmentCard = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+                ?: deck.cards[code]
+                ?: deck.investigator.card.details.cardDetails.takeIf { it.code == code }?.toListItem()
+                ?: return@mapNotNull null
+
+            val attachment = attachmentCard.attachments ?: return@mapNotNull null
+
+            AttachmentSlots(
+                name = attachment.name,
+                faction = attachmentCard.run {
+                    when {
+                        faction2 != null -> Faction.Dual
+                        faction == Faction.Mythos -> Faction.Neutral
+                        else -> faction
+                    }
+                },
+                targetSize = attachment.targetSize,
+                totalCount = attachedCards.values.sum(),
+                icon = attachment.icon,
+                cards = attachedCards.map { (code, quantity) ->
+                    val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+                        ?: deck.cards[code]
+                        ?: return@mapNotNull null
+
+                    val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
+
+                    if (customizations.isNotEmpty()) {
+                        card.applyCustomizations(customizations)
+                    } else {
+                        card
+                    } to quantity
+                }.toImmutableList()
+            )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
     )
 
     private val _comparator = deckCardsSortOrder.mapLatest { order ->

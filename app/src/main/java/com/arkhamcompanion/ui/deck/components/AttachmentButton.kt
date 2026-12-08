@@ -20,7 +20,7 @@ import com.arkhamcompanion.domain.model.cards.AttachmentIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
 
 @Composable
-fun AttachmentRoundButton(
+fun AttachmentButton(
     icon: AttachmentIcon,
     modifier: Modifier = Modifier,
     count: Int = 0,
@@ -47,7 +47,10 @@ fun AttachmentRoundButton(
 }
 
 @Composable
-private fun AttachmentIcon(icon: AttachmentIcon) {
+internal fun AttachmentIcon(
+    icon: AttachmentIcon,
+    color: Color? = null
+) {
     when (icon) {
         is AttachmentIcon.Link -> {
             AsyncImage(
@@ -56,7 +59,7 @@ private fun AttachmentIcon(icon: AttachmentIcon) {
                 contentScale = ContentScale.Fit,
                 error = painterResource(R.drawable.file_question_mark),
                 modifier = Modifier.size(24.dp),
-                colorFilter = ColorFilter.tint(CustomTheme.colors.d30)
+                colorFilter = ColorFilter.tint(color ?: CustomTheme.colors.d30)
             )
         }
 
@@ -70,7 +73,7 @@ private fun AttachmentIcon(icon: AttachmentIcon) {
                     AttachmentIcon.Wand -> R.drawable.wand
                 }),
                 contentDescription = null,
-                tint = CustomTheme.colors.d30,
+                tint = color ?: CustomTheme.colors.d30,
                 modifier = Modifier.size(24.dp)
             )
         }

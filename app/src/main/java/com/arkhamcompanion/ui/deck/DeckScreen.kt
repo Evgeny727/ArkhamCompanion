@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,10 +21,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.arkhamcompanion.R
+import com.arkhamcompanion.domain.model.cards.AttachmentIcon
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.utils.EnvironmentClassifier
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.LOST_HOMUNCULUS
@@ -34,7 +42,9 @@ import com.arkhamcompanion.ui.components.ArkhamSurfaceButton
 import com.arkhamcompanion.ui.components.ArkhamSurfaceButtonGroup
 import com.arkhamcompanion.ui.components.ArkhamTabooSetButton
 import com.arkhamcompanion.ui.components.CardPoolSurfaceButton
-import com.arkhamcompanion.ui.deck.components.AttachmentRoundButton
+import com.arkhamcompanion.ui.components.factionColor
+import com.arkhamcompanion.ui.deck.components.AttachmentButton
+import com.arkhamcompanion.ui.deck.components.AttachmentIcon
 import com.arkhamcompanion.ui.deck.components.DeckSlotsHeader
 import com.arkhamcompanion.ui.decks.components.DeckOptionSelectionSurfaceButton
 import com.arkhamcompanion.ui.decks.components.ParallelSelectionSurfaceButton
@@ -46,6 +56,7 @@ import com.arkhamcompanion.ui.theme.FactionColors
 import com.arkhamcompanion.ui.utils.CardTextStyleResolver
 import com.arkhamcompanion.ui.utils.applyNavigationBarInsets
 import com.arkhamcompanion.ui.utils.getCardRowHeight
+import com.arkhamcompanion.ui.utils.getLocalizedAttachmentName
 
 @Composable
 fun DeckScreen(
@@ -57,6 +68,7 @@ fun DeckScreen(
     val slots by deckViewModel.groupedSlots.collectAsState()
     val sideSlots by deckViewModel.groupedSideSlots.collectAsState()
     val extraSlots by deckViewModel.groupedExtraSlots.collectAsState()
+    val attachmentSlots by deckViewModel.groupedAttachments.collectAsState()
     val tabooSetsList by deckViewModel.tabooSetIds.collectAsState()
     val deckbuildingPacks by deckViewModel.deckbuildingPacks.collectAsState()
     val collection by deckViewModel.collection.collectAsState()
@@ -294,29 +306,23 @@ fun DeckScreen(
             key = { (card, _) -> "slots_${card.id}" },
             contentType = { "card" }
         ) { (card, quantity, attachments) ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            CardListItem(
+                cardListItem = card,
+                rowHeight = cardRowHeight,
+                isFavorite = false,
+                onClick = {},
             ) {
-                CardListItem(
-                    cardListItem = card,
-                    rowHeight = cardRowHeight,
-                    isFavorite = false,
-                    onClick = {},
-                    modifier = Modifier.weight(1f)
-                ) {
-                    attachments.forEach { attachmentInfo ->
-                        AttachmentRoundButton(
-                            icon = attachmentInfo.icon,
-                            count = attachmentInfo.count
-                        )
-                    }
-
-                    Text(
-                        text = "×$quantity",
-                        style = CustomTheme.typography.text
+                attachments.forEach { attachmentInfo ->
+                    AttachmentButton(
+                        icon = attachmentInfo.icon,
+                        count = attachmentInfo.count
                     )
                 }
+
+                Text(
+                    text = "×$quantity",
+                    style = CustomTheme.typography.text
+                )
             }
         }
 
@@ -333,22 +339,16 @@ fun DeckScreen(
                 key = { (card, _) -> "extra_slots_${card.id}" },
                 contentType = { "card" }
             ) { (card, quantity, _) ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                CardListItem(
+                    cardListItem = card,
+                    rowHeight = cardRowHeight,
+                    isFavorite = false,
+                    onClick = {},
                 ) {
-                    CardListItem(
-                        cardListItem = card,
-                        rowHeight = cardRowHeight,
-                        isFavorite = false,
-                        onClick = {},
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = "×$quantity",
-                            style = CustomTheme.typography.text
-                        )
-                    }
+                    Text(
+                        text = "×$quantity",
+                        style = CustomTheme.typography.text
+                    )
                 }
             }
         }
@@ -366,22 +366,71 @@ fun DeckScreen(
                 key = { (card, _) -> "side_slots_${card.id}" },
                 contentType = { "card" }
             ) { (card, quantity, _) ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                CardListItem(
+                    cardListItem = card,
+                    rowHeight = cardRowHeight,
+                    isFavorite = false,
+                    onClick = {},
                 ) {
-                    CardListItem(
-                        cardListItem = card,
-                        rowHeight = cardRowHeight,
-                        isFavorite = false,
-                        onClick = {},
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = "×$quantity",
-                            style = CustomTheme.typography.text
-                        )
+                    Text(
+                        text = "×$quantity",
+                        style = CustomTheme.typography.text
+                    )
+                }
+            }
+        }
+
+        attachmentSlots.forEach { attachmentSlot ->
+            item(attachmentSlot.name, "header") {
+                val attachmentName = getLocalizedAttachmentName(attachmentSlot.name)?.let {
+                    stringResource(it)
+                } ?: attachmentSlot.name
+
+                DeckSlotsHeader(
+                    title = buildAnnotatedString {
+                        if (attachmentSlot.icon !is AttachmentIcon.Link) {
+                            appendInlineContent("attachment_icon")
+                        }
+                        append(" ")
+                        append(attachmentName)
+                        append(" ")
+                        append("(${attachmentSlot.totalCount} / ${attachmentSlot.targetSize})")
+                    },
+                    factionColor = factionColor(attachmentSlot.faction),
+                    inlineContent = attachmentSlot.icon.takeIf {
+                        it !is AttachmentIcon.Link
+                    }?.let { icon ->
+                        "attachment_icon" to InlineTextContent(
+                            placeholder = Placeholder(
+                                width = 24.sp,
+                                height = 24.sp,
+                                placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                            )
+                        ) {
+                            AttachmentIcon(
+                                icon = icon,
+                                color = Color.White
+                            )
+                        }
                     }
+                )
+            }
+
+            items(
+                items = attachmentSlot.cards,
+                key = { (card, _) -> "${attachmentSlot.name}_${card.id}" },
+                contentType = { "card" }
+            ) { (card, quantity) ->
+                CardListItem(
+                    cardListItem = card,
+                    rowHeight = cardRowHeight,
+                    isFavorite = false,
+                    onClick = {},
+                ) {
+                    Text(
+                        text = "×$quantity",
+                        style = CustomTheme.typography.text
+                    )
                 }
             }
         }

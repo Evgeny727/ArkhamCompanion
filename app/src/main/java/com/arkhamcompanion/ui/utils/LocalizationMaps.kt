@@ -608,6 +608,13 @@ fun getLocalizedOptionSelectionValue(value: String?) =
         else -> null
     }
 
+fun getLocalizedAttachmentName(value: String) =
+    when (value) {
+        "Hunch deck" -> R.string.hunch_deck
+        "Market deck" -> R.string.market_deck
+        else -> null
+    }
+
 @ReadOnlyComposable
 @Composable
 fun QueryError.localizedMessage(): String =
