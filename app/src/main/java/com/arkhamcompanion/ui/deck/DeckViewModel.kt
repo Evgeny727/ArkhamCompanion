@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.uuidOrCode
+import com.arkhamcompanion.domain.model.decks.AttachmentInfo
+import com.arkhamcompanion.domain.model.decks.AttachmentSlots
+import com.arkhamcompanion.domain.model.decks.DeckCardItem
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.settings.ArkhamCollection
@@ -18,6 +21,7 @@ import com.arkhamcompanion.domain.utils.countsTowardDeckSize
 import com.arkhamcompanion.domain.utils.orEmpty
 import com.arkhamcompanion.domain.utils.toCardListItem
 import com.arkhamcompanion.domain.utils.toListItem
+import com.arkhamcompanion.domain.utils.withCategoryHeaders
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -367,7 +371,9 @@ class DeckViewModel @AssistedInject constructor(
         _slots,
         _comparator
     ) { slots, comparator -> slots to comparator }.mapLatest { (slots, comparator) ->
-        slots.sortedWith(comparator).toPersistentList()
+        slots.sortedWith(comparator)
+            .withCategoryHeaders(deckCardsSortOrder.value)
+            .toPersistentList()
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -378,7 +384,9 @@ class DeckViewModel @AssistedInject constructor(
         _sideSlots,
         _comparator
     ) { slots, comparator -> slots to comparator }.mapLatest { (slots, comparator) ->
-        slots.sortedWith(comparator).toPersistentList()
+        slots.sortedWith(comparator)
+            .withCategoryHeaders(deckCardsSortOrder.value, countXp = true)
+            .toPersistentList()
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -389,7 +397,9 @@ class DeckViewModel @AssistedInject constructor(
         _extraSlots,
         _comparator
     ) { slots, comparator -> slots to comparator }.mapLatest { (slots, comparator) ->
-        slots.sortedWith(comparator).toPersistentList()
+        slots.sortedWith(comparator)
+            .withCategoryHeaders(deckCardsSortOrder.value)
+            .toPersistentList()
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

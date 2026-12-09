@@ -38,6 +38,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.arkhamcompanion.R
+import com.arkhamcompanion.domain.model.cards.CardListItem
 import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
 import com.arkhamcompanion.domain.model.cards.CardSearchResultItem
 import com.arkhamcompanion.ui.cards.components.CardListItem
@@ -52,7 +53,7 @@ import kotlinx.collections.immutable.ImmutableSet
 @Composable
 fun LazyCardListWithStickyHeaders(
     searchQuery: String,
-    searchResults: LazyPagingItems<CardListItemUiModel>,
+    searchResults: LazyPagingItems<CardListItemUiModel<CardListItem>>,
     searchResultCodes: ImmutableList<CardSearchResultItem>,
     favoriteCodes: ImmutableSet<String>,
     listState: LazyListState,
@@ -97,7 +98,7 @@ fun LazyCardListWithStickyHeaders(
             listState.layoutInfo.visibleItemsInfo.firstNotNullOfOrNull { itemInfo ->
                 searchResults.peekOrNull(itemInfo.index)?.let { item ->
                     item as? CardListItemUiModel.CardItem
-                }?.card?.code
+                }?.item?.code
             }
         }
     }
@@ -236,7 +237,7 @@ fun LazyCardListWithStickyHeaders(
                 count = searchResults.itemCount,
                 key = searchResults.itemKey { when (it) {
                     is CardListItemUiModel.CategoryHeader -> it.key
-                    is CardListItemUiModel.CardItem -> it.card.id
+                    is CardListItemUiModel.CardItem -> it.item.id
                 } },
                 contentType = searchResults.itemContentType { when (it) {
                     is CardListItemUiModel.CategoryHeader -> "header"
@@ -255,14 +256,14 @@ fun LazyCardListWithStickyHeaders(
 
                     is CardListItemUiModel.CardItem -> {
                         CardListItem(
-                            cardListItem = item.card,
+                            cardListItem = item.item,
                             rowHeight = rowHeight,
-                            isFavorite = item.card.code in favoriteCodes,
+                            isFavorite = item.item.code in favoriteCodes,
                             onClick = {
                                 onCardClick(
-                                    item.card.code,
-                                    item.card.alternateOfCode,
-                                    item.card.parallel,
+                                    item.item.code,
+                                    item.item.alternateOfCode,
+                                    item.item.parallel,
                                 )
                             }
                         )
@@ -318,7 +319,7 @@ private data class SectionBoundary(
 
 @Composable
 private fun rememberSectionBoundaries(
-    searchResults: LazyPagingItems<CardListItemUiModel>
+    searchResults: LazyPagingItems<CardListItemUiModel<CardListItem>>
 ): State<List<CardListItemUiModel.CategoryHeader>> {
     return remember {
         derivedStateOf {

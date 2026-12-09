@@ -358,7 +358,7 @@ class CardsRepositoryImpl @Inject constructor(
     override fun searchPaginatedCardsFlow(
         ids: List<String>,
         searchConfig: CardSearchConfig
-    ): Flow<PagingData<CardListItemUiModel>> {
+    ): Flow<PagingData<CardListItemUiModel<CardListItem>>> {
 
         val values = ids.mapIndexed { index, id ->
             "('$id', $index)"
@@ -385,7 +385,9 @@ class CardsRepositoryImpl @Inject constructor(
                     analyticsRepository = analyticsRepository
                 )
             }
-        ).flow.withCategoryHeaders(
+        ).flow.map {
+            it.map { card -> card.toDomain() }
+        }.withCategoryHeaders(
             with(searchConfig) {
                 when {
                     searchTarget == CardsSearchTarget.DeckInvestigators -> {
@@ -397,7 +399,8 @@ class CardsRepositoryImpl @Inject constructor(
                     else -> preferences.playerSortOrder
                 }
             },
-            searchConfig.spoiler
+            searchConfig.spoiler,
+            getCard = { it }
         )
     }
 

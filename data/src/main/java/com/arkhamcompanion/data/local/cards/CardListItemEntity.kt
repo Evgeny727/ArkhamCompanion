@@ -111,4 +111,5 @@ data class CardListItemEntity(
     @ColumnInfo(name = "real_customization_change")
     val realCustomizationChange: String?,
     val quantity: Int,
+    val exceptional: Boolean
 )

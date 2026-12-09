@@ -31,11 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.model.cards.AttachmentIcon
+import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.utils.EnvironmentClassifier
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.LOST_HOMUNCULUS
 import com.arkhamcompanion.domain.utils.orZero
 import com.arkhamcompanion.ui.cards.components.CardListItem
+import com.arkhamcompanion.ui.cards.components.buildHeaderTitle
 import com.arkhamcompanion.ui.cards.components.details.rememberCardTextStyles
 import com.arkhamcompanion.ui.components.ArkhamIconText
 import com.arkhamcompanion.ui.components.ArkhamSurfaceButton
@@ -45,6 +47,7 @@ import com.arkhamcompanion.ui.components.CardPoolSurfaceButton
 import com.arkhamcompanion.ui.components.factionColor
 import com.arkhamcompanion.ui.deck.components.AttachmentButton
 import com.arkhamcompanion.ui.deck.components.AttachmentIcon
+import com.arkhamcompanion.ui.deck.components.DeckSlotsGroupHeader
 import com.arkhamcompanion.ui.deck.components.DeckSlotsHeader
 import com.arkhamcompanion.ui.decks.components.DeckOptionSelectionSurfaceButton
 import com.arkhamcompanion.ui.decks.components.ParallelSelectionSurfaceButton
@@ -144,7 +147,9 @@ fun DeckScreen(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
             ) {
                 Box(
                     modifier = Modifier.size(32.dp),
@@ -204,7 +209,9 @@ fun DeckScreen(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth().padding(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp),
                 ) {
                     Box(
                         modifier = Modifier.size(32.dp),
@@ -317,27 +324,46 @@ fun DeckScreen(
 
         items(
             items = slots,
-            key = { (card, _) -> "slots_${card.id}" },
+            key = {
+                when (it) {
+                    is CardListItemUiModel.CategoryHeader -> "slots_${it.key}"
+                    is CardListItemUiModel.CardItem -> "slots_${it.item.card.id}"
+                }
+            },
             contentType = { "card" }
-        ) { (card, quantity, attachments) ->
-            CardListItem(
-                cardListItem = card,
-                rowHeight = cardRowHeight,
-                isFavorite = false,
-                isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
-                onClick = {},
-            ) {
-                attachments.forEach { attachmentInfo ->
-                    AttachmentButton(
-                        icon = attachmentInfo.icon,
-                        count = attachmentInfo.count
+        ) { cardItem ->
+            when (cardItem) {
+                is CardListItemUiModel.CategoryHeader -> {
+                    DeckSlotsGroupHeader(
+                        title = buildHeaderTitle(cardItem.category, cardItem.value),
+                        cardsCount = cardItem.cardCount,
+                        totalXp = cardItem.totalXp,
                     )
                 }
 
-                Text(
-                    text = "×$quantity",
-                    style = CustomTheme.typography.text
-                )
+                is CardListItemUiModel.CardItem -> {
+                    val card = cardItem.item.card
+
+                    CardListItem(
+                        cardListItem = card,
+                        rowHeight = cardRowHeight,
+                        isFavorite = false,
+                        isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
+                        onClick = {},
+                    ) {
+                        cardItem.item.attachments.forEach { attachmentInfo ->
+                            AttachmentButton(
+                                icon = attachmentInfo.icon,
+                                count = attachmentInfo.count
+                            )
+                        }
+
+                        Text(
+                            text = "×${cardItem.item.quantity}",
+                            style = CustomTheme.typography.text
+                        )
+                    }
+                }
             }
         }
 
@@ -351,20 +377,39 @@ fun DeckScreen(
 
             items(
                 items = extraSlots,
-                key = { (card, _) -> "extra_slots_${card.id}" },
+                key = {
+                    when (it) {
+                        is CardListItemUiModel.CategoryHeader -> "extra_slots_${it.key}"
+                        is CardListItemUiModel.CardItem -> "extra_slots_${it.item.card.id}"
+                    }
+                },
                 contentType = { "card" }
-            ) { (card, quantity, _) ->
-                CardListItem(
-                    cardListItem = card,
-                    rowHeight = cardRowHeight,
-                    isFavorite = false,
-                    isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
-                    onClick = {},
-                ) {
-                    Text(
-                        text = "×$quantity",
-                        style = CustomTheme.typography.text
-                    )
+            ) { cardItem ->
+                when (cardItem) {
+                    is CardListItemUiModel.CategoryHeader -> {
+                        DeckSlotsGroupHeader(
+                            title = buildHeaderTitle(cardItem.category, cardItem.value),
+                            cardsCount = cardItem.cardCount,
+                            totalXp = cardItem.totalXp,
+                        )
+                    }
+
+                    is CardListItemUiModel.CardItem -> {
+                        val card = cardItem.item.card
+
+                        CardListItem(
+                            cardListItem = card,
+                            rowHeight = cardRowHeight,
+                            isFavorite = false,
+                            isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
+                            onClick = {},
+                        ) {
+                            Text(
+                                text = "×${cardItem.item.quantity}",
+                                style = CustomTheme.typography.text
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -406,20 +451,39 @@ fun DeckScreen(
 
             items(
                 items = sideSlots,
-                key = { (card, _) -> "side_slots_${card.id}" },
+                key = {
+                    when (it) {
+                        is CardListItemUiModel.CategoryHeader -> "side_slots_${it.key}"
+                        is CardListItemUiModel.CardItem -> "side_slots_${it.item.card.id}"
+                    }
+                },
                 contentType = { "card" }
-            ) { (card, quantity, _) ->
-                CardListItem(
-                    cardListItem = card,
-                    rowHeight = cardRowHeight,
-                    isFavorite = false,
-                    isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
-                    onClick = {},
-                ) {
-                    Text(
-                        text = "×$quantity",
-                        style = CustomTheme.typography.text
-                    )
+            ) { cardItem ->
+                when (cardItem) {
+                    is CardListItemUiModel.CategoryHeader -> {
+                        DeckSlotsGroupHeader(
+                            title = buildHeaderTitle(cardItem.category, cardItem.value),
+                            cardsCount = cardItem.cardCount,
+                            totalXp = cardItem.totalXp,
+                        )
+                    }
+
+                    is CardListItemUiModel.CardItem -> {
+                        val card = cardItem.item.card
+
+                        CardListItem(
+                            cardListItem = card,
+                            rowHeight = cardRowHeight,
+                            isFavorite = false,
+                            isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
+                            onClick = {},
+                        ) {
+                            Text(
+                                text = "×${cardItem.item.quantity}",
+                                style = CustomTheme.typography.text
+                            )
+                        }
+                    }
                 }
             }
         }

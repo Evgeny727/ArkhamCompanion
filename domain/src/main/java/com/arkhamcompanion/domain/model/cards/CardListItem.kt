@@ -86,4 +86,5 @@ data class CardListItem(
     val tags: ImmutableSet<String>,
     val realCustomizationChange: ImmutableList<String>?,
     val quantity: Int,
+    val exceptional: Boolean,
 ) : CardInvestigatorAccessFields

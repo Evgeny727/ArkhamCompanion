@@ -88,6 +88,7 @@ internal fun buildCardsListItemsQuery(requested: String) =
             c.tags,
             c.real_customization_change,
             c.quantity,
+            c.exceptional,
             
             c.sort_by_type,
             c.sort_by_faction,

@@ -1,13 +1,16 @@
 package com.arkhamcompanion.domain.model.cards
 
-sealed interface CardListItemUiModel {
-    data class CardItem(val card: CardListItem) : CardListItemUiModel
+sealed interface CardListItemUiModel<out T> {
+    data class CardItem<T>(val item: T) : CardListItemUiModel<T>
+
     data class CategoryHeader(
         val key: String,
         val firstCardCode: String,
         val category: CardsHeaderType?,
-        val value: Any?
-    ) : CardListItemUiModel
+        val value: Any?,
+        val cardCount: Int = 0,
+        val totalXp: Int? = null
+    ) : CardListItemUiModel<Nothing>
 }
 
 enum class CardsHeaderType {

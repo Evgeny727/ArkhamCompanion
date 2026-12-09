@@ -69,6 +69,7 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
     tags = persistentSetOf(),
     realCustomizationChange = null,
     quantity = quantity,
+    exceptional = exceptional
 )
 
 fun FullFanMadeCard.toCardWithRelations(
@@ -182,7 +183,8 @@ private fun FullFanMadeCard.toCardDetails(): CardDetails = CardDetails(
     realText = realText,
     realBackText = realBackText,
     realCustomizationText = realCustomizationText,
-    attachments = attachments
+    attachments = attachments,
+    exceptional = exceptional,
 )
 
 fun FullFanMadeCard.toCardListItem(): CardListItem = CardListItem(
@@ -244,4 +246,5 @@ fun FullFanMadeCard.toCardListItem(): CardListItem = CardListItem(
     tags = tags,
     realCustomizationChange = realCustomizationChange,
     quantity = quantity,
+    exceptional = exceptional,
 )

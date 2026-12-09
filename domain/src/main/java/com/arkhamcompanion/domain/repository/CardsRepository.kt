@@ -33,7 +33,7 @@ interface CardsRepository {
     fun searchPaginatedCardsFlow(
         ids: List<String>,
         searchConfig: CardSearchConfig
-    ): Flow<PagingData<CardListItemUiModel>>
+    ): Flow<PagingData<CardListItemUiModel<CardListItem>>>
 
     fun searchCardCodesFlow(
         searchConfig: CardSearchConfig

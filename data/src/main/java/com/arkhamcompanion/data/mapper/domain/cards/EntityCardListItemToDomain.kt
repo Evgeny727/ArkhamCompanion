@@ -9,7 +9,7 @@ import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardListItem
 import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
-import com.arkhamcompanion.domain.model.cards.CardsHeaderType
+import com.arkhamcompanion.domain.utils.createCategoryHeader
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.Flow
@@ -80,6 +80,7 @@ fun CardListItemEntity.toDomain() = CardListItem(
     realCustomizationChange = realCustomizationChange?.split("\n")
         ?.filter(String::isNotBlank)?.toImmutableList(),
     quantity = quantity,
+    exceptional = exceptional,
 )
 
 internal fun Int?.realCardCost(typeCode: String?, permanent: Boolean): String? {
@@ -89,125 +90,22 @@ internal fun Int?.realCardCost(typeCode: String?, permanent: Boolean): String? {
     return this.toString()
 }
 
-internal fun Flow<PagingData<CardListItemEntity>>.withCategoryHeaders(
-    sortOrder: List<String>,
-    spoiler: Boolean
-): Flow<PagingData<CardListItemUiModel>> = map { pagingData ->
-    pagingData.map { item ->
-        CardListItemUiModel.CardItem(item.toDomain())
-    }
-    .insertSeparators { before, after ->
-        val beforeItem = before?.card
-        val afterItem = after?.card ?: return@insertSeparators null
-
-        val headerOptions = getHeaderOptions(
-            sortOrder = sortOrder,
-            spoiler = spoiler,
-            previousItem = beforeItem,
-            nextItem = afterItem
-        )
-
-        if (headerOptions.first) {
-            val value = with(afterItem) {
-                //Show all cycles made just for data integrity as packs, not cycles
-                val resolvedPackName = if (cyclePosition != 13 && cyclePosition < 50) cycleName else packName
-
-                when(headerOptions.second) {
-                    CardsHeaderType.TYPE -> subType?.code ?: type.code
-                    CardsHeaderType.TYPE_SLOT -> (subType?.code ?: type.code) to
-                            (if (slotNumber in 1..100) {
-                                if (slotNumber in 16..98) slot else slotNumber
-                            } else null)
-                    CardsHeaderType.SLOT -> if (slotNumber in 16..98) slot else slotNumber
-                    CardsHeaderType.FACTION -> factionNumber
-                    CardsHeaderType.FACTION_PACK -> factionNumber to resolvedPackName
-                    CardsHeaderType.FACTION_LEVEL -> factionNumber to xp
-                    CardsHeaderType.COST -> cost
-                    CardsHeaderType.LEVEL -> xp
-                    CardsHeaderType.CYCLE -> cycleName
-                    CardsHeaderType.PACK -> resolvedPackName
-                    CardsHeaderType.PACK_ENCOUNTER_SET -> "$resolvedPackName:$encounterName"
-                    CardsHeaderType.POSITION -> resolvedPackName
-                    CardsHeaderType.ENCOUNTER_SET -> encounterName
-                    else -> null
-                }
-            }
-            CardListItemUiModel.CategoryHeader(
-                key = "header_${headerOptions.second?.name ?: "all_cards"}_${value}_${afterItem.id}",
-                firstCardCode = afterItem.code,
-                category = headerOptions.second,
-                value = value
-            )
-        }
-        else null
-    }
-}
-
-//Null type is 'All cards' header
-private fun getHeaderOptions(
+internal fun <T : Any> Flow<PagingData<T>>.withCategoryHeaders(
     sortOrder: List<String>,
     spoiler: Boolean,
-    previousItem: CardListItem?,
-    nextItem: CardListItem
-): Pair<Boolean, CardsHeaderType?> {
-    return when(sortOrder.first()) {
-        "type" -> {
-            val showType = previousItem?.typeNumber != nextItem.typeNumber
+    getCard: (T) -> CardListItem
+): Flow<PagingData<CardListItemUiModel<T>>> = map { pagingData ->
+    pagingData
+        .map { CardListItemUiModel.CardItem(it) }
+        .insertSeparators { before, after ->
+            val next = after?.item ?: return@insertSeparators null
 
-            if (sortOrder.getOrNull(1) == "slot") {
-                (showType || previousItem.slotNumber != nextItem.slotNumber) to CardsHeaderType.TYPE_SLOT
-            }
-            else showType to CardsHeaderType.TYPE
+            createCategoryHeader(
+                previous = before?.item,
+                next = next,
+                sortOrder = sortOrder,
+                spoiler = spoiler,
+                getCard = getCard
+            )
         }
-        "slot" -> {
-            (previousItem?.slotNumber != nextItem.slotNumber) to CardsHeaderType.SLOT
-        }
-        "faction" -> {
-            val showFaction = previousItem?.factionNumber != nextItem.factionNumber
-
-            if (sortOrder.getOrNull(1) == "pack") {
-                val showPack = (if (nextItem.reprintPackCode != null)
-                    previousItem?.reprintPackCode != nextItem.reprintPackCode
-                else previousItem?.packCode != nextItem.packCode)
-
-                (showFaction || showPack) to CardsHeaderType.FACTION_PACK
-            }
-            else if (sortOrder.getOrNull(1) == "level") {
-                (showFaction || previousItem.xp != nextItem.xp) to CardsHeaderType.FACTION_LEVEL
-            }
-            else showFaction to CardsHeaderType.FACTION
-        }
-        "cost" -> {
-            (previousItem?.cost != nextItem.cost) to CardsHeaderType.COST
-        }
-        "level" -> {
-            (previousItem?.xp != nextItem.xp) to CardsHeaderType.LEVEL
-        }
-        "cycle" -> {
-            (previousItem?.cycleCode != nextItem.cycleCode) to CardsHeaderType.CYCLE
-        }
-        "pack" -> {
-            val showPack = (if (nextItem.reprintPackCode != null)
-                    previousItem?.reprintPackCode != nextItem.reprintPackCode
-                else previousItem?.packCode != nextItem.packCode)
-
-            if (spoiler) {
-                (showPack || previousItem?.encounterCode != nextItem.encounterCode) to CardsHeaderType.PACK_ENCOUNTER_SET
-            }
-            else showPack to CardsHeaderType.PACK
-        }
-        "name" -> {
-            (previousItem == null) to null
-        }
-        "position" -> {
-            (if (nextItem.reprintPackCode != null)
-                    previousItem?.reprintPackCode != nextItem.reprintPackCode
-                else previousItem?.packCode != nextItem.packCode
-            ) to CardsHeaderType.POSITION
-        }
-        "encounter" -> {
-            (previousItem?.encounterCode != nextItem.encounterCode) to CardsHeaderType.ENCOUNTER_SET
-        }
-        else -> false to null
-    }
 }

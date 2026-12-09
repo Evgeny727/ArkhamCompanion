@@ -37,7 +37,7 @@ fun CardSectionHeader(
             .background(color = if (isSubTitle) CustomTheme.colors.l10 else CustomTheme.colors.l20),
     ) {
         Row(
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,

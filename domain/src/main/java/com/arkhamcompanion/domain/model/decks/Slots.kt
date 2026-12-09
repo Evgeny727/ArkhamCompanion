@@ -1,4 +1,4 @@
-package com.arkhamcompanion.ui.deck
+package com.arkhamcompanion.domain.model.decks
 
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.AttachmentIcon
