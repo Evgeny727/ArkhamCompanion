@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,9 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.BaselineShift
@@ -26,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.enums.CardSubType
 import com.arkhamcompanion.domain.enums.CardType
@@ -143,6 +150,7 @@ fun CardDetailsHeader(
                         name = name,
                         packCode = firstPackInCollection?.code ?: cardDetails.reprintPackCode ?: cardDetails.packCode,
                         packPosition = firstPackInCollection?.position ?: cardDetails.packPosition,
+                        packIconUrl = cardDetails.packIconUrl,
                         subname = if (isBack) cardDetails.subname else cardDetails.subname
                     )
 
@@ -154,6 +162,7 @@ fun CardDetailsHeader(
                         faction2 = cardDetails.faction2,
                         faction3 = cardDetails.faction3,
                         encounterCode = cardDetails.encounterCode,
+                        encounterIconUrl = cardDetails.encounterIconUrl,
                         iconScaleFactor = iconScaleFactor
                     )
                 }
@@ -170,6 +179,7 @@ fun CardDetailsFactionIcons(
     faction2: Faction?,
     faction3: Faction?,
     encounterCode: String?,
+    encounterIconUrl: String?,
     iconScaleFactor: Float
 ) {
     if (subType == CardSubType.BasicWeakness || subType == CardSubType.Weakness) {
@@ -179,11 +189,20 @@ fun CardDetailsFactionIcons(
             color = Color.White,
         )
     } else if (encounterCode != null && !isWithCost) {
-        EncounterIcon(
-            iconCode = encounterCode,
-            iconSize = 28.appSp(iconScaleFactor),
-            iconColor = Color.White,
-        )
+        if (encounterIconUrl != null) {
+            AsyncImage(
+                model = encounterIconUrl,
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(Color.White),
+                modifier = Modifier.size(28.dp)
+            )
+        } else {
+            EncounterIcon(
+                iconCode = encounterCode,
+                iconSize = 28.appSp(iconScaleFactor),
+                iconColor = Color.White,
+            )
+        }
     } else {
         val factionIcon = factionIcon(faction)
         ArkhamScalableIconText(
@@ -225,6 +244,7 @@ private fun RowScope.CardDetailsNameRow(
     name: String,
     packCode: String,
     packPosition: Int,
+    packIconUrl: String?,
     subname: String?,
 ) {
     Column(modifier = Modifier.weight(1f)) {
@@ -260,18 +280,24 @@ private fun RowScope.CardDetailsNameRow(
                 append(name.iconize(iconSize = 16.sp, color = Color.White))
 
                 if (packPosition != 1000) {
-                    val packIcon = PackIcon.fromPackCode(packCode)!!
-
                     append(" ")
 
-                    withStyle(
-                        style = SpanStyle(
-                            fontFamily = packIcon.fontFamily,
-                            fontSize = iconSize,
-                            baselineShift = BaselineShift(-0.1f)
-                        )
+                    if (
+                        packIconUrl != null &&
+                        PackIcon.fromPackCode(packCode, returnDefaultCore = false) == null
                     ) {
-                        append(packIcon.glyph)
+                        appendInlineContent("pack_icon")
+                    } else {
+                        val packIcon = PackIcon.fromPackCode(packCode)!!
+                        withStyle(
+                            style = SpanStyle(
+                                fontFamily = packIcon.fontFamily,
+                                fontSize = iconSize,
+                                baselineShift = BaselineShift(-0.1f)
+                            )
+                        ) {
+                            append(packIcon.glyph)
+                        }
                     }
 
                     append('\u00A0')
@@ -286,6 +312,24 @@ private fun RowScope.CardDetailsNameRow(
                     }
                 }
             }
+            val inlineContent = packIconUrl?.let {
+                mapOf(
+                    "pack_icon" to InlineTextContent(
+                        placeholder = Placeholder(
+                            width = iconSize,
+                            height = iconSize,
+                            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                        )
+                    ) {
+                        AsyncImage(
+                            model = packIconUrl,
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(Color.White),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                )
+            } ?: emptyMap()
 
             Text(
                 text = nameString,
@@ -293,6 +337,7 @@ private fun RowScope.CardDetailsNameRow(
                 color = Color.White,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
+                inlineContent = inlineContent
             )
         }
 

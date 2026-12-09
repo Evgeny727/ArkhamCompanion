@@ -4,15 +4,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithPackInfo
 import com.arkhamcompanion.ui.components.ArkhamScalableIconText
 import com.arkhamcompanion.ui.icons.AppIcon
@@ -25,6 +29,8 @@ fun CardDetailsPackInfoBlock(
     cardDetailsWithPackInfo: CardDetailsWithPackInfo,
     modifier: Modifier = Modifier,
     firstPackInCollection: String? = null,
+    encounterIconUrl: String? = null,
+    packIconUrl: String? = null,
     onlyIllustrator: Boolean = false
 ) {
     HorizontalDivider(color = CustomTheme.colors.l10)
@@ -59,7 +65,6 @@ fun CardDetailsPackInfoBlock(
                     horizontalAlignment = Alignment.End
                 ) {
                     encounterCode?.let {
-                        val icon = PackIcon.fromPackCode(it)!!
                         val quantityText = encounterPosition?.let { position ->
                             if (quantity > 1) "$encounterPosition - ${position + quantity - 1}"
                             else position.toString()
@@ -76,11 +81,24 @@ fun CardDetailsPackInfoBlock(
                                 modifier = Modifier.weight(1f, fill = false)
                             )
 
-                            ArkhamScalableIconText(
-                                iconGlyph = icon,
-                                size = 14.appSp(CustomTheme.typography.scaleFactor),
-                                color = CustomTheme.colors.darkText
-                            )
+                            if (
+                                encounterIconUrl != null &&
+                                PackIcon.fromPackCode(it, returnDefaultCore = false) == null
+                            ) {
+                                AsyncImage(
+                                    model = encounterIconUrl,
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(Color.White),
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            } else {
+                                val icon = PackIcon.fromPackCode(it)!!
+                                ArkhamScalableIconText(
+                                    iconGlyph = icon,
+                                    size = 14.appSp(CustomTheme.typography.scaleFactor),
+                                    color = CustomTheme.colors.darkText
+                                )
+                            }
 
                             quantityText?.let {
                                 Text(
@@ -92,7 +110,6 @@ fun CardDetailsPackInfoBlock(
                     }
 
                     cardDetailsWithPackInfo.allPacks.forEach { pack ->
-                        val icon = PackIcon.fromPackCode(pack.code)!!
                         val firstPack = firstPackInCollection == pack.code
 
                         Row(
@@ -110,11 +127,24 @@ fun CardDetailsPackInfoBlock(
 
                             Spacer(modifier = Modifier.width(0.dp))
 
-                            ArkhamScalableIconText(
-                                iconGlyph = icon,
-                                size = 14.appSp(CustomTheme.typography.scaleFactor),
-                                color = CustomTheme.colors.darkText
-                            )
+                            if (
+                                packIconUrl != null &&
+                                PackIcon.fromPackCode(pack.code, returnDefaultCore = false) == null
+                            ) {
+                                AsyncImage(
+                                    model = packIconUrl,
+                                    contentDescription = null,
+                                    colorFilter = ColorFilter.tint(Color.White),
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            } else {
+                                val icon = PackIcon.fromPackCode(pack.code)!!
+                                ArkhamScalableIconText(
+                                    iconGlyph = icon,
+                                    size = 14.appSp(CustomTheme.typography.scaleFactor),
+                                    color = CustomTheme.colors.darkText
+                                )
+                            }
 
                             Spacer(modifier = Modifier.width(0.dp))
 

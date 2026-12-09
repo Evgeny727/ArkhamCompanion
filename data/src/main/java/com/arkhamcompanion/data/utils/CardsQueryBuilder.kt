@@ -42,6 +42,7 @@ internal fun buildCardsListItemsQuery(requested: String) =
         
             c.pack_code,
             p.name AS packName,
+            p.icon_url AS packIconUrl,
             c.pack_position,
         
             c.encounter_code,

@@ -62,6 +62,7 @@ data class CardDetailsEntity(
     @ColumnInfo("encounter_position")
     val encounterPosition: Int?,
     val encounterName: String?,
+    val encounterIconUrl: String?,
     @ColumnInfo("enemy_damage")
     val enemyDamage: Int?,
     @ColumnInfo("enemy_horror")
@@ -93,6 +94,7 @@ data class CardDetailsEntity(
     val packName: String,
     @ColumnInfo("pack_position")
     val packPosition: Int,
+    val packIconUrl: String?,
     val parallel: Boolean,
     val permanent: Boolean,
     @ColumnInfo("reprint_pack_code")

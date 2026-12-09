@@ -42,6 +42,7 @@ data class CardListItem(
     val packCode: String,
     val packPosition: Int,
     val packName: String,
+    val packIconUrl: String?,
     val cycleCode: String,
     val cycleName: String,
     val cyclePosition: Int,

@@ -43,6 +43,7 @@ fun CardListItemEntity.toDomain() = CardListItem(
     packCode = packCode,
     packPosition = packPosition,
     packName = packName,
+    packIconUrl = packIconUrl,
     cycleCode = cycleCode,
     cycleName = cycleName,
     cyclePosition = cyclePosition,

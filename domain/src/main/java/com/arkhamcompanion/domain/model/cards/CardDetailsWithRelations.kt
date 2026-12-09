@@ -68,6 +68,7 @@ data class CardPack(
     val name: String,
     val quantity: Int,
     val position: Int,
+    val iconUrl: String?,
 )
 
 private fun MutableList<CardPack>.addCard(card: CardDetails) {
@@ -78,6 +79,7 @@ private fun MutableList<CardPack>.addCard(card: CardDetails) {
                 name = card.reprintPackName!!,
                 quantity = card.quantity,
                 position = card.packPosition,
+                iconUrl = null,
             )
         )
     }
@@ -88,6 +90,7 @@ private fun MutableList<CardPack>.addCard(card: CardDetails) {
             name = card.packName,
             quantity = card.quantity,
             position = card.packPosition,
+            iconUrl = card.packIconUrl,
         )
     )
 }
@@ -100,6 +103,7 @@ private fun MutableList<CardPack>.addPackInfo(info: CardPackInfo) {
                 name = info.reprintName!!,
                 quantity = info.quantity,
                 position = info.position,
+                iconUrl = null,
             )
         )
     }
@@ -110,6 +114,7 @@ private fun MutableList<CardPack>.addPackInfo(info: CardPackInfo) {
             name = info.name,
             quantity = info.quantity,
             position = info.position,
+            iconUrl = info.iconUrl,
         )
     )
 }

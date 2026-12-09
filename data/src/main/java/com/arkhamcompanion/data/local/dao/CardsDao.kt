@@ -57,7 +57,8 @@ interface CardsDao {
             END AS id
         )
         
-        SELECT c.*, p.name AS packName, rp.name AS reprintPackName, e.name AS encounterName, 
+        SELECT c.*, p.name AS packName, p.icon_url AS packIconUrl, rp.name AS reprintPackName, 
+            e.name AS encounterName, e.icon_url AS encounterIconUrl,
             CASE WHEN fc.code IS NULL THEN 0 ELSE 1 END AS isFavorite 
             FROM card c 
         JOIN pack p ON c.pack_code = p.code
@@ -284,6 +285,7 @@ interface CardsDao {
             SELECT c.*,
                 f.name AS factionName,
                 p.name AS packName,
+                p.icon_url AS packIconUrl,
                 e.name AS encounterName,
                 cy.name AS cycleName,
                 cy.position as cyclePosition

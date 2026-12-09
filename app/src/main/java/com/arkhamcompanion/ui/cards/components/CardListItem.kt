@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -174,6 +175,7 @@ fun RowScope.CardListItemName(
             packCode = cardListItem.packCode,
             packPosition = cardListItem.packPosition,
             reprintPackCode = cardListItem.reprintPackCode,
+            packIconUrl = cardListItem.packIconUrl,
             factionColor = factionColor,
             invalid = invalid,
             isInLimitedSlots = isInLimitedSlots
@@ -189,6 +191,7 @@ fun CardListItemNameRow(
     packCode: String,
     packPosition: Int,
     reprintPackCode: String?,
+    packIconUrl: String?,
     factionColor: FactionColors,
     invalid: Boolean,
     isInLimitedSlots: Boolean
@@ -222,13 +225,26 @@ fun CardListItemNameRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                val packIcon = PackIcon.fromPackCode(reprintPackCode ?: packCode)!!
-                ArkhamScalableIconText(
-                    iconGlyph = packIcon,
-                    size = 16.appSp(CustomTheme.typography.scaleFactor),
-                    color = CustomTheme.colors.lightText,
-                    textDecoration = if (invalid) TextDecoration.LineThrough else null,
-                )
+                if (
+                    packIconUrl != null &&
+                    PackIcon.fromPackCode(reprintPackCode ?: packCode, returnDefaultCore = false) == null
+                ) {
+                    AsyncImage(
+                        model = packIconUrl,
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(CustomTheme.colors.lightText),
+                        modifier = Modifier.size(16.dp)
+                    )
+                } else {
+                    val packIcon = PackIcon.fromPackCode(reprintPackCode ?: packCode)!!
+                    ArkhamScalableIconText(
+                        iconGlyph = packIcon,
+                        size = 16.appSp(CustomTheme.typography.scaleFactor),
+                        color = CustomTheme.colors.lightText,
+                        textDecoration = if (invalid) TextDecoration.LineThrough else null,
+                    )
+                }
+
                 Text(
                     text = packPosition.toString(),
                     style = CustomTheme.typography.run { cardTraits + regular },

@@ -50,6 +50,7 @@ internal fun CardDetailsEntity.toDomain(
     encounterCode = encounterCode,
     encounterPosition = encounterPosition,
     encounterName = encounterName,
+    encounterIconUrl = encounterIconUrl,
     enemyDamage = enemyDamage,
     enemyHorror = enemyHorror,
     enemyFight = enemyFight,
@@ -68,6 +69,7 @@ internal fun CardDetailsEntity.toDomain(
     packCode = packCode,
     packName = packName,
     packPosition = packPosition,
+    packIconUrl = packIconUrl,
     parallel = parallel,
     permanent = permanent,
     reprintPackCode = reprintPackCode,
@@ -193,5 +195,6 @@ internal fun CardDetailsEntity.toPackInfoDomain() = CardPackInfo(
     name = packName,
     reprintName = reprintPackName,
     quantity = quantity,
-    position = packPosition
+    position = packPosition,
+    iconUrl = packIconUrl
 )

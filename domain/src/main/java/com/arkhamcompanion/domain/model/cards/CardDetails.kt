@@ -33,6 +33,7 @@ data class CardDetails(
     override val encounterCode: String?,
     val encounterPosition: Int?,
     val encounterName: String?,
+    val encounterIconUrl: String?,
     val enemyDamage: Int?,
     val enemyHorror: Int?,
     val enemyFight: Int?,
@@ -51,6 +52,7 @@ data class CardDetails(
     val packCode: String,
     val packName: String,
     val packPosition: Int,
+    val packIconUrl: String?,
     val parallel: Boolean,
     override val permanent: Boolean,
     val reprintPackCode: String?,
@@ -119,6 +121,7 @@ data class CardPackInfo(
     val reprintName: String?,
     val quantity: Int,
     val position: Int,
+    val iconUrl: String?,
 )
 
 data class CardBackInfo(

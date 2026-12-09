@@ -48,6 +48,7 @@ data class CardListItemEntity(
     val packName: String,
     @ColumnInfo(name = "pack_position")
     val packPosition: Int,
+    val packIconUrl: String?,
     @ColumnInfo(name = "encounter_code")
     val encounterCode: String?,
     val encounterName: String?,
