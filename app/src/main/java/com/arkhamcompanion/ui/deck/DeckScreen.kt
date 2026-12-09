@@ -324,6 +324,7 @@ fun DeckScreen(
                 cardListItem = card,
                 rowHeight = cardRowHeight,
                 isFavorite = false,
+                isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
                 onClick = {},
             ) {
                 attachments.forEach { attachmentInfo ->
@@ -357,6 +358,7 @@ fun DeckScreen(
                     cardListItem = card,
                     rowHeight = cardRowHeight,
                     isFavorite = false,
+                    isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
                     onClick = {},
                 ) {
                     Text(
@@ -411,6 +413,7 @@ fun DeckScreen(
                     cardListItem = card,
                     rowHeight = cardRowHeight,
                     isFavorite = false,
+                    isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
                     onClick = {},
                 ) {
                     Text(

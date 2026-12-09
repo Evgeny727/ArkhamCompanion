@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardListItem
@@ -57,6 +61,7 @@ fun CardListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     invalid: Boolean = false,
+    isInLimitedSlots: Boolean = false,
     deckControls: @Composable (RowScope.() -> Unit)? = null
 ) {
     val factionColor = factionColor(
@@ -104,7 +109,7 @@ fun CardListItem(
                         )
                     }
 
-                    CardListItemName(cardListItem, factionColor, invalid)
+                    CardListItemName(cardListItem, factionColor, invalid, isInLimitedSlots)
 
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -159,7 +164,8 @@ fun CardListItemThumbnail(
 fun RowScope.CardListItemName(
     cardListItem: CardListItem,
     factionColor: FactionColors,
-    invalid: Boolean
+    invalid: Boolean,
+    isInLimitedSlots: Boolean
 ) {
     Column(modifier = Modifier.weight(1f)) {
         CardListItemNameRow(
@@ -169,7 +175,8 @@ fun RowScope.CardListItemName(
             packPosition = cardListItem.packPosition,
             reprintPackCode = cardListItem.reprintPackCode,
             factionColor = factionColor,
-            invalid = invalid
+            invalid = invalid,
+            isInLimitedSlots = isInLimitedSlots
         )
         CardListItemSubname(cardListItem)
     }
@@ -183,7 +190,8 @@ fun CardListItemNameRow(
     packPosition: Int,
     reprintPackCode: String?,
     factionColor: FactionColors,
-    invalid: Boolean
+    invalid: Boolean,
+    isInLimitedSlots: Boolean
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -201,7 +209,7 @@ fun CardListItemNameRow(
         Text(
             text = name.iconize(iconSize = 16.sp, color = CustomTheme.colors.darkText),
             style = CustomTheme.typography.cardName,
-            color = factionColor.text,
+            color = if (invalid) CustomTheme.colors.m else factionColor.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDecoration = if (invalid) TextDecoration.LineThrough else null,
@@ -227,6 +235,15 @@ fun CardListItemNameRow(
                     textDecoration = if (invalid) TextDecoration.LineThrough else null,
                 )
             }
+        }
+
+        if (isInLimitedSlots) {
+            Icon(
+                painter = painterResource(R.drawable.star),
+                contentDescription = null,
+                tint = CustomTheme.colors.m,
+                modifier = Modifier.size(24.dp)
+            )
         }
     }
 }
