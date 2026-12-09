@@ -155,8 +155,8 @@ private fun getSlotBySortNumber(slotNumber: String): String {
         13 -> R.string.body_arcane
         14 -> R.string.body_hand_x2
         15 -> R.string.tarot
-        99 -> R.string.permanent
-        100 -> R.string.other
+        99 -> R.string.other
+        100 -> R.string.permanent
         else -> R.string.unknown
     })
 }
