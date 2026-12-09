@@ -251,6 +251,34 @@ interface CardsDao {
     """)
     suspend fun getDeckCardsByCodes(codes: Collection<String>, tabooSetId: Int?): List<CardListItemEntity>
 
+    @RewriteQueriesToDropUnusedColumns
+    @Query("""
+        $BASE_CARD_LIST_QUERY 
+        WHERE c.code IN (:codes) AND (
+            -- No taboo selected -> originals only
+            (:tabooSetId IS NULL AND c.taboo_set_id IS NULL)
+    
+            OR
+            
+            (:tabooSetId IS NOT NULL AND 
+                (
+                    -- Selected taboo version
+                    c.taboo_set_id = :tabooSetId
+    
+                    OR
+    
+                    -- Original version if no taboo override exists
+                    (c.taboo_set_id IS NULL
+                        AND NOT EXISTS (
+                            SELECT 1 FROM card t WHERE t.taboo_set_id = :tabooSetId AND t.code = c.code
+                        )
+                    )
+                )
+            )
+        )
+    """)
+    fun getBondedCardsByCodes(codes: Collection<String>, tabooSetId: Int?): Flow<List<CardListItemEntity>>
+
     companion object {
         const val BASE_CARD_LIST_QUERY = """
             SELECT c.*,

@@ -66,7 +66,8 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
     deckLimit = null,
     realSlot = null,
     tags = persistentSetOf(),
-    realCustomizationChange = null
+    realCustomizationChange = null,
+    quantity = quantity,
 )
 
 fun FullFanMadeCard.toCardWithRelations(
@@ -237,5 +238,6 @@ fun FullFanMadeCard.toCardListItem(): CardListItem = CardListItem(
     deckLimit = deckLimit,
     realSlot = realSlot,
     tags = tags,
-    realCustomizationChange = realCustomizationChange
+    realCustomizationChange = realCustomizationChange,
+    quantity = quantity,
 )

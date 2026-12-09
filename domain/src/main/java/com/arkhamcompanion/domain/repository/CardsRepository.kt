@@ -69,4 +69,6 @@ interface CardsRepository {
     ): Flow<ImmutableList<CardListItem>>
 
     suspend fun getDeckCardsByCodes(codes: Collection<String>, tabooSetId: Int?): List<CardListItem>
+
+    fun getAllBondedCardsForCodes(codes: Collection<String>, tabooSetId: Int?): Flow<ImmutableList<CardListItem>>
 }

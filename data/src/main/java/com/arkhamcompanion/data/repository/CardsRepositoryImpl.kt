@@ -691,4 +691,19 @@ class CardsRepositoryImpl @Inject constructor(
 
     override suspend fun getDeckCardsByCodes(codes: Collection<String>, tabooSetId: Int?): List<CardListItem> =
         cardsDao.getDeckCardsByCodes(codes, tabooSetId).map { it.toDomain() }
+
+    override fun getAllBondedCardsForCodes(
+        codes: Collection<String>,
+        tabooSetId: Int?
+    ): Flow<ImmutableList<CardListItem>> {
+        val bondedCodes = buildSet {
+            codes.forEach { code ->
+                addAll(CardCache.bound[code].orEmpty())
+            }
+        }
+
+        return cardsDao.getBondedCardsByCodes(bondedCodes, tabooSetId).map { list ->
+            list.map { it.toDomain() }.toImmutableList()
+        }
+    }
 }

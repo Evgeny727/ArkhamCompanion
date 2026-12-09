@@ -86,6 +86,7 @@ internal fun buildCardsListItemsQuery(requested: String) =
             c.real_slot,
             c.tags,
             c.real_customization_change,
+            c.quantity,
             
             c.sort_by_type,
             c.sort_by_faction,

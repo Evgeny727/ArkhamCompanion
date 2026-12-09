@@ -69,12 +69,15 @@ fun DeckScreen(
     val sideSlots by deckViewModel.groupedSideSlots.collectAsState()
     val extraSlots by deckViewModel.groupedExtraSlots.collectAsState()
     val attachmentSlots by deckViewModel.groupedAttachments.collectAsState()
+    val bondedSlots by deckViewModel.bondedSlots.collectAsState()
     val tabooSetsList by deckViewModel.tabooSetIds.collectAsState()
     val deckbuildingPacks by deckViewModel.deckbuildingPacks.collectAsState()
     val collection by deckViewModel.collection.collectAsState()
     val deckOptions by deckViewModel.deckOptionsWithSelection.collectAsState()
     val cardsCount by deckViewModel.cardsCount.collectAsState()
     val totalCardsCount by deckViewModel.totalCardsCount.collectAsState()
+
+    val bondedCount = remember(bondedSlots) { bondedSlots.sumOf { it.quantity } }
 
     val unspentXpString = resolvedDeck.deck.xp?.let {
         val availableXp = it + (resolvedDeck.deck.xpAdjustment ?: 0)
@@ -166,7 +169,6 @@ fun DeckScreen(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        //TODO: count bonded
                         Text(
                             text = pluralStringResource(
                                 R.plurals.card_count_total_count,
@@ -176,6 +178,18 @@ fun DeckScreen(
                             color = CustomTheme.colors.d30,
                             style = CustomTheme.typography.large,
                         )
+
+                        if (bondedCount > 0) {
+                            Text(
+                                text = " · ${pluralStringResource(
+                                    R.plurals.bonded_card_count,
+                                    bondedCount,
+                                    bondedCount
+                                )}",
+                                color = CustomTheme.colors.m,
+                                style = CustomTheme.typography.small,
+                            )
+                        }
                     }
                 }
             }
@@ -347,6 +361,33 @@ fun DeckScreen(
                 ) {
                     Text(
                         text = "×$quantity",
+                        style = CustomTheme.typography.text
+                    )
+                }
+            }
+        }
+
+        if (bondedCount > 0) {
+            item("bonded_slots_header", "header") {
+                DeckSlotsHeader(
+                    title = stringResource(R.string.bonded_cards_count, bondedCount),
+                    factionColor = factionColor,
+                )
+            }
+
+            items(
+                items = bondedSlots,
+                key = { "bonded_slots_${it.id}" },
+                contentType = { "card" }
+            ) { card ->
+                CardListItem(
+                    cardListItem = card,
+                    rowHeight = cardRowHeight,
+                    isFavorite = false,
+                    onClick = {},
+                ) {
+                    Text(
+                        text = "×${card.quantity}",
                         style = CustomTheme.typography.text
                     )
                 }

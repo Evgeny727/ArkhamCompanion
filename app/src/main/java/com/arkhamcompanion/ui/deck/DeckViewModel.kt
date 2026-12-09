@@ -7,6 +7,7 @@ import com.arkhamcompanion.domain.model.cards.uuidOrCode
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.settings.ArkhamCollection
+import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.DEFAULT_PLAYER_SORT_ORDER
 import com.arkhamcompanion.domain.repository.MetaRepository
 import com.arkhamcompanion.domain.repository.UserPreferencesRepository
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,7 +43,8 @@ class DeckViewModel @AssistedInject constructor(
     getResolvedDeckByIdFlowUseCase: GetResolvedDeckByIdFlowUseCase,
     getDeckbuildingPacksFlowUseCase: GetDeckbuildingPacksFlowUseCase,
     private val metaRepository: MetaRepository,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val cardsRepository: CardsRepository
 ) : ViewModel() {
 
     val resolvedDeck: StateFlow<ResolvedDeck?> = getResolvedDeckByIdFlowUseCase(deckId).stateIn(
@@ -322,6 +325,17 @@ class DeckViewModel @AssistedInject constructor(
                 }.toImmutableList()
             )
         }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
+    val bondedSlots = resolvedDeck.flatMapLatest { deck ->
+        val allCodes = listOfNotNull(deck?.investigator?.card?.details?.cardDetails?.code) +
+                deck?.deck?.slots?.keys.orEmpty() + deck?.deck?.meta?.extraDeck?.keys.orEmpty()
+
+        cardsRepository.getAllBondedCardsForCodes(allCodes, deck?.deck?.tabooId)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

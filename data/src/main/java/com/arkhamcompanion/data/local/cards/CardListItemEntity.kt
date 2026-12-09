@@ -109,4 +109,5 @@ data class CardListItemEntity(
     val tags: JsonElement?,
     @ColumnInfo(name = "real_customization_change")
     val realCustomizationChange: String?,
+    val quantity: Int,
 )

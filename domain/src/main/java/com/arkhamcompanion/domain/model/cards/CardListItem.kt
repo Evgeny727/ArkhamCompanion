@@ -83,5 +83,6 @@ data class CardListItem(
     val deckLimit: Int?,
     val realSlot: String?,
     val tags: ImmutableSet<String>,
-    val realCustomizationChange: ImmutableList<String>?
+    val realCustomizationChange: ImmutableList<String>?,
+    val quantity: Int,
 ) : CardInvestigatorAccessFields

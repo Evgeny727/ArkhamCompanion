@@ -77,7 +77,8 @@ fun CardListItemEntity.toDomain() = CardListItem(
     realSlot = realSlot,
     tags = tags?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty().toImmutableSet(),
     realCustomizationChange = realCustomizationChange?.split("\n")
-        ?.filter(String::isNotBlank)?.toImmutableList()
+        ?.filter(String::isNotBlank)?.toImmutableList(),
+    quantity = quantity,
 )
 
 internal fun Int?.realCardCost(typeCode: String?, permanent: Boolean): String? {
