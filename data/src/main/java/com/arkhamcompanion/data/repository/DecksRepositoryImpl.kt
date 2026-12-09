@@ -20,12 +20,14 @@ import com.arkhamcompanion.data.remote.oauth.AccessTokenProvider
 import com.arkhamcompanion.data.utils.buildDecksListItemsQuery
 import com.arkhamcompanion.data.utils.putAlternateBack
 import com.arkhamcompanion.data.utils.putAlternateFront
+import com.arkhamcompanion.data.utils.putAttachments
 import com.arkhamcompanion.data.utils.putCardPool
 import com.arkhamcompanion.data.utils.putExtraDeck
 import com.arkhamcompanion.data.utils.putLocalFanMadeContent
 import com.arkhamcompanion.data.utils.putSelections
 import com.arkhamcompanion.data.utils.putSlots
 import com.arkhamcompanion.domain.enums.Faction
+import com.arkhamcompanion.domain.model.cards.Attachments
 import com.arkhamcompanion.domain.model.decks.DeckDetails
 import com.arkhamcompanion.domain.model.decks.DeckFilters
 import com.arkhamcompanion.domain.model.decks.DeckListItem
@@ -180,6 +182,7 @@ class DecksRepositoryImpl @Inject constructor(
         slots: DeckSlots,
         tabooSetId: Int?,
         faction: Faction,
+        attachments: List<Attachments>,
         fanMadeCodes: List<String>
     ): Result<String> = runCatchingWithoutCE {
         val fanMadeCards = cardsDao.getFanMadeCardsByCodes(fanMadeCodes)
@@ -200,6 +203,8 @@ class DecksRepositoryImpl @Inject constructor(
             putSelections(selections)
 
             if (extraSlots.isNotEmpty()) putExtraDeck(extraSlots)
+
+            if (attachments.isNotEmpty()) putAttachments(attachments)
 
             if (fanMadeCards.isNotEmpty()) putLocalFanMadeContent(fanMadeCards)
         }

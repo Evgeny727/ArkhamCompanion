@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arkhamcompanion.UiErrorState
 import com.arkhamcompanion.domain.enums.Faction
+import com.arkhamcompanion.domain.model.cards.Attachments
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.decks.Selections
 import com.arkhamcompanion.domain.model.meta.Pack
@@ -279,6 +280,7 @@ class DecksCreationViewModel @AssistedInject constructor(
         viewModelScope.launch {
             _deckCreationState.value = DeckCreationUiState.Loading
 
+            val attachmentsList = mutableListOf<Attachments>()
             val fanMadeCodes = mutableSetOf<String>()
 
             val investigator = investigatorFlow.value ?: return@launch
@@ -286,6 +288,8 @@ class DecksCreationViewModel @AssistedInject constructor(
                 if (!official) {
                     fanMadeCodes.add(uuid ?: code)
                 }
+
+                attachments?.let { attachmentsList.add(it) }
             }
 
             val tabooId = when (tabooSetId.value) {
@@ -315,10 +319,11 @@ class DecksCreationViewModel @AssistedInject constructor(
                 investigator.cardRelations
             }
 
-            val extraDeck = investigatorRelations?.sideDeckRequiredCards.orEmpty().map {
-                val code = it.details.cardDetails.uuid ?: it.details.cardDetails.code
+            val extraDeck = investigatorRelations?.sideDeckRequiredCards.orEmpty().map { card ->
+                val code = card.details.cardDetails.uuid ?: card.details.cardDetails.code
 
-                if (!it.details.cardDetails.official) fanMadeCodes.add(code)
+                if (!card.details.cardDetails.official) fanMadeCodes.add(code)
+                card.details.cardDetails.attachments?.let { attachmentsList.add(it) }
 
                 code
             }
@@ -350,6 +355,8 @@ class DecksCreationViewModel @AssistedInject constructor(
 
                                 put(code, quantity)
                             } else {
+                                it.details.cardDetails.attachments?.let { a -> attachmentsList.add(a) }
+
                                 put(code, it.details.cardDetails.quantity)
                             }
                         }
@@ -364,6 +371,8 @@ class DecksCreationViewModel @AssistedInject constructor(
 
                             if (!it.details.cardDetails.official) fanMadeCodes.add(code)
 
+                            it.details.cardDetails.attachments?.let { a -> attachmentsList.add(a) }
+
                             put(code, it.details.cardDetails.quantity)
                         }
                     }
@@ -377,6 +386,8 @@ class DecksCreationViewModel @AssistedInject constructor(
 
                             if (!it.details.cardDetails.official) fanMadeCodes.add(code)
 
+                            it.details.cardDetails.attachments?.let { a -> attachmentsList.add(a) }
+
                             put(code, it.details.cardDetails.quantity)
                         }
                     }
@@ -389,6 +400,8 @@ class DecksCreationViewModel @AssistedInject constructor(
                             val code = it.details.cardDetails.run { uuid ?: code }
 
                             if (!it.details.cardDetails.official) fanMadeCodes.add(code)
+
+                            it.details.cardDetails.attachments?.let { a -> attachmentsList.add(a) }
 
                             put(code, it.details.cardDetails.quantity)
                         }
@@ -412,6 +425,7 @@ class DecksCreationViewModel @AssistedInject constructor(
                 slots = slots,
                 tabooSetId = tabooId,
                 faction = faction,
+                attachments = attachmentsList,
                 fanMadeCodes = fanMadeCodes.toList()
             ).fold(
                 onSuccess = {

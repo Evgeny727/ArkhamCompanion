@@ -2,6 +2,7 @@ package com.arkhamcompanion.domain.repository
 
 import androidx.paging.PagingData
 import com.arkhamcompanion.domain.enums.Faction
+import com.arkhamcompanion.domain.model.cards.Attachments
 import com.arkhamcompanion.domain.model.decks.DeckDetails
 import com.arkhamcompanion.domain.model.decks.DeckFilters
 import com.arkhamcompanion.domain.model.decks.DeckListItem
@@ -41,6 +42,7 @@ interface DecksRepository {
         slots: DeckSlots,
         tabooSetId: Int?,
         faction: Faction,
+        attachments: List<Attachments>,
         fanMadeCodes: List<String>
     ): Result<String>
 

@@ -5,6 +5,7 @@ import com.arkhamcompanion.data.local.meta.CycleEntity
 import com.arkhamcompanion.data.local.meta.EncounterSetEntity
 import com.arkhamcompanion.data.local.meta.PackEntity
 import com.arkhamcompanion.domain.enums.MulliganAttribute
+import com.arkhamcompanion.domain.model.cards.Attachments
 import com.arkhamcompanion.domain.model.decks.DeckSlots
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.decks.Selections
@@ -35,6 +36,13 @@ fun JsonObjectBuilder.putSelections(selections: Selections) = selections.forEach
 
 fun JsonObjectBuilder.putExtraDeck(extraDeck: List<String>) =
     put("extra_deck", extraDeck.joinToString(","))
+
+fun JsonObjectBuilder.putAttachments(attachments: List<Attachments>) =
+    attachments.forEach { attachment ->
+        put("attachments_${attachment.code}", attachment.requiredCards.flatMap { (key, value) ->
+            List(value) { key }
+        }.joinToString(","))
+    }
 
 fun JsonObjectBuilder.putTransformInto(code: String) = put("transform_into", code)
 
