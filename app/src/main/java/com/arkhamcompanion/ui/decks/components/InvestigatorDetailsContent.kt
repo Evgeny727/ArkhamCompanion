@@ -20,7 +20,7 @@ fun LazyListScope.investigatorDetailsFront(
     modifier: Modifier = Modifier
 ) {
     cardDetailsWithPackInfo.run {
-        val firstPackInCollection = firstPackIn(collection)
+        val firstPackInCollection = firstPackInWithoutReprints(collection)
 
         item(
             key = "front_${cardDetails.id}",

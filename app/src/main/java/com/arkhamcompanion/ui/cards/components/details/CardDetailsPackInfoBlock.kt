@@ -110,7 +110,11 @@ fun CardDetailsPackInfoBlock(
                     }
 
                     cardDetailsWithPackInfo.allPacks.forEach { pack ->
-                        val firstPack = firstPackInCollection == pack.code
+                        val firstPack = firstPackInCollection == pack.code ||
+                                (
+                                    firstPackInCollection == null &&
+                                    pack == cardDetailsWithPackInfo.allPacks.firstOrNull()
+                                )
 
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(2.dp),

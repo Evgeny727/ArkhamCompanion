@@ -33,7 +33,7 @@ fun LazyListScope.doubleSidedCardDetails(
     onFaqNavigation: (String,  String, Int?) -> Unit = { _, _, _ -> },
 ) {
     cardDetailsWithPackInfo.run {
-        val firstPackInCollection = firstPackIn(collection)
+        val firstPackInCollection = firstPackInWithoutReprints(collection)
         val isBackFirst = cardDetails.isBackFirst()
         val noBackHeader = cardDetails.type == CardType.Investigator
 

@@ -56,9 +56,6 @@ data class CardDetailsWithPackInfo(
         }.toImmutableList()
     }
 
-    fun firstPackIn(collection: ArkhamCollection): CardPack? =
-        allPacks.firstOrNull { it.code in collection.packs || it.code in collection.reprintPacks }
-
     fun firstPackInWithoutReprints(collection: ArkhamCollection): CardPack? =
         packsWithoutReprints.firstOrNull { it.code in collection.packs || it.code in collection.reprintPacks }
 }
