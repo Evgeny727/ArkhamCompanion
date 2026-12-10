@@ -1,5 +1,6 @@
 package com.arkhamcompanion.ui.deck
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +67,7 @@ fun DeckScreen(
     resolvedDeck: ResolvedDeck,
     factionColor: FactionColors,
     deckViewModel: DeckViewModel,
+    onInvestigatorClick: (String, Int?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val slots by deckViewModel.groupedSlots.collectAsState()
@@ -115,28 +117,36 @@ fun DeckScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         resolvedDeck.investigator.run {
+            val frontDetails = if (resolvedDeck.deck.meta.alternateFrontCode != null) {
+                cardRelations.parallel?.details ?: return@run
+            } else {
+                card.details
+            }
+
             investigatorDetailsFront(
-                cardDetailsWithPackInfo = if (resolvedDeck.deck.meta.alternateFrontCode != null) {
-                    cardRelations.parallel?.details ?: return@run
-                } else {
-                    card.details
-                },
+                cardDetailsWithPackInfo = frontDetails,
                 collection = collection,
                 styleResolver = styleResolver,
                 flavorStyleResolver = flavorStyleResolver,
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 8.dp).clickable {
+                    onInvestigatorClick(frontDetails.cardDetails.code, frontDetails.cardDetails.tabooSetId)
+                }
             )
 
             if (card.details.cardDetails.code != LOST_HOMUNCULUS) {
+                val backDetails = if (resolvedDeck.deck.meta.alternateBackCode != null) {
+                    cardRelations.parallel?.details ?: return@run
+                } else {
+                    card.details
+                }
+
                 investigatorDetailsBack(
-                    cardDetailsWithPackInfo = if (resolvedDeck.deck.meta.alternateBackCode != null) {
-                        cardRelations.parallel?.details ?: return@run
-                    } else {
-                        card.details
-                    },
+                    cardDetailsWithPackInfo = backDetails,
                     styleResolver = styleResolver,
                     flavorStyleResolver = flavorStyleResolver,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.clickable {
+                        onInvestigatorClick(backDetails.cardDetails.code, backDetails.cardDetails.tabooSetId)
+                    }.padding(bottom = 8.dp)
                 )
             }
         }

@@ -417,7 +417,12 @@ fun EntryProviderScope<NavKey>.decksEntries(
             DeckScreen(
                 resolvedDeck = it,
                 factionColor = factionColor ?: CustomTheme.colors.faction.neutral,
-                deckViewModel = deckViewModel
+                deckViewModel = deckViewModel,
+                onInvestigatorClick = { code, tabooId ->
+                    navigator.navigateSingleTop(
+                        StandaloneCardDetailsScreen(code, tabooId)
+                    )
+                }
             )
         }
 

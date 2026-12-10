@@ -31,6 +31,7 @@ import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.model.cards.CardRelations
 import com.arkhamcompanion.domain.model.cards.CardSearchResultItem
 import com.arkhamcompanion.domain.model.settings.ArkhamCollection
+import com.arkhamcompanion.domain.utils.SpecialCardCodes.LOST_HOMUNCULUS
 import com.arkhamcompanion.ui.cards.components.details.cardDetailsDeckbuildingSection
 import com.arkhamcompanion.ui.cards.components.details.cardDetailsRelationSection
 import com.arkhamcompanion.ui.cards.components.details.cardDetailsRelationSectionSingle
@@ -188,7 +189,7 @@ fun CardDetailsScreen(
                     )
                 ) {
                     val isInvestigator = cardDetailsWithRelations?.card?.details?.cardDetails?.run {
-                        type == CardType.Investigator && encounterCode == null
+                        type == CardType.Investigator && encounterCode == null && code != LOST_HOMUNCULUS
                     } ?: false
 
                     val isParallel = cardDetailsWithRelations?.cardRelations?.parallel != null

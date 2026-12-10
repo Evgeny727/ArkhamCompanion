@@ -115,6 +115,10 @@ object CardRelationResolver {
             cardsMap[it]
         }
 
+        val front = CardCache.fronts[rootCode]?.let {
+            cardsMap[it]
+        }
+
 
         var restrictedTo: ImmutableList<RelatedCard> = persistentListOf()
         var parallel: RelatedCard? = null
@@ -191,7 +195,7 @@ object CardRelationResolver {
         return CardDetailsWithRelations(
             card = RelatedCard(
                 details = root,
-                backDetails = back,
+                backDetails = back ?: front,
             ),
             cardRelations = CardRelations(
                 bound = bound,
