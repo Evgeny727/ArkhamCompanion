@@ -4,8 +4,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -14,11 +16,19 @@ import androidx.navigation3.runtime.NavKey
 import com.arkhamcompanion.AppViewModel
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.enums.Faction
+import com.arkhamcompanion.domain.model.cards.CardSearchResultItem
 import com.arkhamcompanion.domain.repository.DEFAULT_PLAYER_SORT_ORDER
+import com.arkhamcompanion.domain.utils.orEmpty
+import com.arkhamcompanion.ui.cards.CardDetailsScreen
+import com.arkhamcompanion.ui.cards.CardDetailsViewModel
+import com.arkhamcompanion.ui.cards.CardFaqScreen
+import com.arkhamcompanion.ui.cards.CardTabooHistoryScreen
 import com.arkhamcompanion.ui.cards.CardsSortDialog
 import com.arkhamcompanion.ui.cards.StandaloneCardDetailsScreen
 import com.arkhamcompanion.ui.components.CardPoolSelectionScreen
 import com.arkhamcompanion.ui.components.factionColor
+import com.arkhamcompanion.ui.deck.DeckCardDetailsScreen
+import com.arkhamcompanion.ui.deck.DeckCardType
 import com.arkhamcompanion.ui.deck.DeckScreen
 import com.arkhamcompanion.ui.deck.DeckViewModel
 import com.arkhamcompanion.ui.decks.DeckCreationScreen
@@ -38,6 +48,9 @@ import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.navigation.cards.CardsGraphState
 import com.arkhamcompanion.ui.objects.CardsSortOptions.getSortOptions
 import com.arkhamcompanion.ui.theme.CustomTheme
+import com.arkhamcompanion.ui.utils.applyNavigationBarInsets
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 
 fun EntryProviderScope<NavKey>.decksEntries(
     navigator: Navigator,
@@ -418,9 +431,14 @@ fun EntryProviderScope<NavKey>.decksEntries(
                 resolvedDeck = it,
                 factionColor = factionColor ?: CustomTheme.colors.faction.neutral,
                 deckViewModel = deckViewModel,
-                onInvestigatorClick = { code, tabooId ->
+                onCardClick = { code, tabooId, slotsType ->
                     navigator.navigateSingleTop(
-                        StandaloneCardDetailsScreen(code, tabooId)
+                        DeckCardDetailsScreen(
+                            backStackEntry.id,
+                            code,
+                            tabooId,
+                            slotsType
+                        )
                     )
                 }
             )
@@ -462,6 +480,127 @@ fun EntryProviderScope<NavKey>.decksEntries(
                     iconGlyph = AppIcon.ArrowBack,
                 )
             },
+            hideBottomBar = true
+        )
+    }
+
+    entry<DeckCardDetailsScreen>(
+        metadata = { key -> SharedViewModelStoreNavEntryDecorator.parent(
+            DeckDestination(key.deckId).toContentKey()
+        )}
+    ) { backStackEntry ->
+        val topAppBarState = LocalTopAppBarState.current
+
+        val deckViewModel = hiltAssistedViewModel<DeckViewModel, DeckViewModel.Factory, String>(
+            backStackEntry.deckId,
+            LocalSharedViewModelStoreOwner.current
+        ) { create(it) }
+
+        val resolvedDeck by deckViewModel.resolvedDeck.collectAsState()
+        val factionColor = resolvedDeck?.investigator?.card?.details?.cardDetails?.run {
+            factionColor(when {
+                faction2 != null -> Faction.Dual
+
+                faction == Faction.Mythos -> Faction.Neutral
+
+                else -> faction
+            })
+        }
+
+        val slots by deckViewModel.sortedSlots.collectAsState()
+        val sideSlots by deckViewModel.sortedSideSlots.collectAsState()
+        val extraSlots by deckViewModel.sortedExtraSlots.collectAsState()
+        val attachmentSlots by deckViewModel.groupedAttachments.collectAsState()
+        val bondedSlots by deckViewModel.bondedSlots.collectAsState()
+
+        val isInvestigator = backStackEntry.cardType is DeckCardType.Investigator
+
+        val cards = remember(
+            backStackEntry.cardType,
+            attachmentSlots,
+            bondedSlots,
+            extraSlots,
+            sideSlots,
+            slots
+        ) {
+            when (val type = backStackEntry.cardType) {
+                is DeckCardType.AttachmentSlots -> attachmentSlots.getOrNull(type.index)?.cards.orEmpty()
+                DeckCardType.Bonded -> bondedSlots
+                DeckCardType.ExtraSlots -> extraSlots
+                DeckCardType.SideSlots -> sideSlots
+                DeckCardType.Slots -> slots
+                else -> persistentListOf()
+            }
+        }
+
+        val cardDetailsViewModel: CardDetailsViewModel = hiltViewModel()
+        val codes = remember(cards, backStackEntry) {
+            if (isInvestigator) {
+                persistentListOf(
+                    CardSearchResultItem(
+                        backStackEntry.code,
+                        backStackEntry.code,
+                        backStackEntry.tabooSetId
+                    )
+                )
+            } else {
+                cards.map { card ->
+                    CardSearchResultItem(
+                        card.card.code,
+                        card.card.code,
+                        backStackEntry.tabooSetId
+                    )
+                }.toImmutableList()
+            }
+        }
+
+        CardDetailsScreen(
+            cardCode = backStackEntry.code,
+            cardCodes = codes,
+            filteredCollection = null,
+            cardDetailsViewModel = cardDetailsViewModel,
+            getCardFlow = deckViewModel::getCardDetailsWithRelations,
+            onCurrentCardCodeChanged = { _ -> },
+            onFaqNavigation = { code, name, tabooSetId ->
+                navigator.navigateSingleTop(
+                    CardFaqScreen(code, name, tabooSetId)
+                )
+            },
+            onTabooNavigation = { code, name ->
+                navigator.navigateSingleTop(
+                    CardTabooHistoryScreen( code, name)
+                )
+            },
+            onShowInvestigatorCardpool = { _, _ -> },
+            onShowWhoCanTakeCard = { _ -> },
+            onCreateNewDeckNavigation = { _, _ -> },
+            modifier = Modifier.applyNavigationBarInsets(),
+            isDeckView = true,
+            deckCardsInfo = cards
+        )
+
+        topAppBarState.update(
+            entryKey = backStackEntry,
+            activeEntryKey = LocalTopAppBarActiveEntry.current,
+            title = when (val type = backStackEntry.cardType) {
+                is DeckCardType.AttachmentSlots -> attachmentSlots.getOrNull(type.index)?.name.orEmpty()
+                DeckCardType.Bonded -> stringResource(R.string.bonded)
+                DeckCardType.ExtraSlots -> stringResource(R.string.extra_deck)
+                DeckCardType.SideSlots -> stringResource(R.string.side_deck)
+                DeckCardType.Slots -> stringResource(R.string.deck_cards)
+                DeckCardType.Investigator -> stringResource(R.string.investigator)
+            },
+            subtitle = null,
+            color = factionColor?.background,
+            contentColor = Color.White,
+            leftAction = { color ->
+                ArkhamAppBarAction(
+                    contentColor = color,
+                    onClick = navigator::goBack,
+                    iconGlyph = AppIcon.ArrowBack,
+                )
+            },
+            rightActions = null,
             hideBottomBar = true
         )
     }

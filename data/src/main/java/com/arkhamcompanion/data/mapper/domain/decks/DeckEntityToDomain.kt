@@ -196,7 +196,7 @@ private fun JsonObject.toFanMadeContent(): ImmutableMap<String, FullFanMadeCard>
     val encounterSets = get("encounter_sets")?.jsonObject?.mapValues { (_, value) -> value.jsonObject }.orEmpty()
 
     return cards.mapNotNull { (key, value) ->
-        val doubleSided = value["back_name"]?.jsonPrimitive?.booleanOrNull ?: false
+        val doubleSided = value["double_sided"]?.jsonPrimitive?.booleanOrNull ?: false
         val backLinkId = value["back_link_id"]?.jsonPrimitive?.contentOrNull
         val factionCode = value["faction_code"]?.jsonPrimitive?.contentOrNull!!
         val encounterCode = value["encounter_code"]?.jsonPrimitive?.contentOrNull

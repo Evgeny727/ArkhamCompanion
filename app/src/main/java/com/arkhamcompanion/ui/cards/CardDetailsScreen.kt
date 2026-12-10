@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,8 +31,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.enums.CardType
+import com.arkhamcompanion.domain.model.cards.CardDetailsWithRelations
 import com.arkhamcompanion.domain.model.cards.CardRelations
 import com.arkhamcompanion.domain.model.cards.CardSearchResultItem
+import com.arkhamcompanion.domain.model.decks.DeckCardItem
 import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.LOST_HOMUNCULUS
 import com.arkhamcompanion.ui.cards.components.details.cardDetailsDeckbuildingSection
@@ -40,10 +45,13 @@ import com.arkhamcompanion.ui.cards.components.details.rememberCardTextStyles
 import com.arkhamcompanion.ui.cards.components.details.shouldShow
 import com.arkhamcompanion.ui.components.ArkhamButton
 import com.arkhamcompanion.ui.components.ArkhamIconText
+import com.arkhamcompanion.ui.deck.components.AttachmentButton
 import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.CardTextStyleResolver
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun CardDetailsScreen(
@@ -51,6 +59,7 @@ fun CardDetailsScreen(
     cardCodes: ImmutableList<CardSearchResultItem>,
     filteredCollection: ArkhamCollection?,
     cardDetailsViewModel: CardDetailsViewModel,
+    getCardFlow: (String, Int?) -> Flow<CardDetailsWithRelations>,
     onCurrentCardCodeChanged: (String?) -> Unit,
     onFaqNavigation: (String,  String, Int?) -> Unit,
     onTabooNavigation: (String,  String) -> Unit,
@@ -63,6 +72,8 @@ fun CardDetailsScreen(
     modifier: Modifier = Modifier,
     showFanmadeOverride: Boolean = false,
     ignoreCollectionOverride: Boolean = false,
+    isDeckView: Boolean = false,
+    deckCardsInfo: ImmutableList<DeckCardItem> = persistentListOf()
 ) {
     val collectionState by cardDetailsViewModel.collectionFlow.collectAsState()
     val ignoreCollectionState by cardDetailsViewModel.ignoreCollectionFlow.collectAsState()
@@ -149,10 +160,8 @@ fun CardDetailsScreen(
         beyondViewportPageCount = 1
     ) { page ->
         val item = cardCodes[page]
-        val cardDetailsWithRelations by cardDetailsViewModel.getCardDetailsWithRelations(
-            item.code,
-            item.tabooSetId
-        ).collectAsState(null)
+        val cardDetailsWithRelations by getCardFlow(item.code, item.tabooSetId)
+            .collectAsState(null)
 
         val hiddenCount = if (showAllRelations) 0 else {
             cardDetailsWithRelations?.cardRelations?.hiddenCount(
@@ -161,6 +170,8 @@ fun CardDetailsScreen(
                 showFanmade
             ) ?: 0
         }
+
+        val deckCardInfo = deckCardsInfo.getOrNull(page)
 
         Box(modifier = Modifier.fillMaxSize()) {
             AnimatedVisibility(visible = !pagerReady || cardDetailsWithRelations == null) {
@@ -185,7 +196,7 @@ fun CardDetailsScreen(
                         start = 8.dp,
                         end = 8.dp,
                         top = 8.dp,
-                        bottom = 32.dp
+                        bottom = 100.dp
                     )
                 ) {
                     val isInvestigator = cardDetailsWithRelations?.card?.details?.cardDetails?.run {
@@ -228,7 +239,7 @@ fun CardDetailsScreen(
                                     toggleFavorite = cardDetailsViewModel::toggleFavorite,
                                     onTabooNavigation = onTabooNavigation,
                                     onFaqNavigation = onFaqNavigation,
-                            showAll = showAllRelations
+                                    showAll = showAllRelations
                                 )
                             }
                         }
@@ -247,7 +258,7 @@ fun CardDetailsScreen(
                                     toggleFavorite = cardDetailsViewModel::toggleFavorite,
                                     onTabooNavigation = onTabooNavigation,
                                     onFaqNavigation = onFaqNavigation,
-                            showAll = showAllRelations
+                                    showAll = showAllRelations
                                 )
                             }
                         }
@@ -267,12 +278,12 @@ fun CardDetailsScreen(
                                 toggleFavorite = cardDetailsViewModel::toggleFavorite,
                                 onTabooNavigation = onTabooNavigation,
                                 onFaqNavigation = onFaqNavigation,
-                            showAll = showAllRelations
+                                showAll = showAllRelations
                             )
                         }
                     }
 
-                    if (isInvestigator || isAvailableForDecks) {
+                    if (!isDeckView && (isInvestigator || isAvailableForDecks)) {
                         cardDetailsDeckbuildingSection(
                             onShowBaseInvestigatorCards = {
                                 if (!isBase) {
@@ -530,6 +541,49 @@ fun CardDetailsScreen(
                             }
                         }
                     }
+                }
+            }
+
+            deckCardInfo?.let {
+                CardDeckInfo(it, modifier = Modifier.align(Alignment.BottomEnd))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardDeckInfo(
+    deckCardInfo: DeckCardItem,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = CustomTheme.colors.d30,
+        shape = CustomTheme.shapes.circle,
+        modifier = modifier.padding(8.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(16.dp)
+        ) {
+            deckCardInfo.attachments.forEach { attachment ->
+                AttachmentButton(
+                    icon = attachment.icon,
+                    count = attachment.count,
+                    reverseColor = true
+                )
+            }
+
+            if (deckCardInfo.quantity > 0) {
+                Surface(
+                    color = CustomTheme.colors.l30,
+                    shape = CustomTheme.shapes.small,
+                ) {
+                    Text(
+                        text = "×${deckCardInfo.quantity}",
+                        style = CustomTheme.typography.text,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                    )
                 }
             }
         }

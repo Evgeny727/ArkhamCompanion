@@ -67,7 +67,7 @@ fun DeckScreen(
     resolvedDeck: ResolvedDeck,
     factionColor: FactionColors,
     deckViewModel: DeckViewModel,
-    onInvestigatorClick: (String, Int?) -> Unit,
+    onCardClick: (String, Int?, DeckCardType) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val slots by deckViewModel.groupedSlots.collectAsState()
@@ -129,7 +129,11 @@ fun DeckScreen(
                 styleResolver = styleResolver,
                 flavorStyleResolver = flavorStyleResolver,
                 modifier = Modifier.padding(bottom = 8.dp).clickable {
-                    onInvestigatorClick(frontDetails.cardDetails.code, frontDetails.cardDetails.tabooSetId)
+                    onCardClick(
+                        frontDetails.cardDetails.code,
+                        frontDetails.cardDetails.tabooSetId,
+                        DeckCardType.Investigator
+                    )
                 }
             )
 
@@ -145,7 +149,11 @@ fun DeckScreen(
                     styleResolver = styleResolver,
                     flavorStyleResolver = flavorStyleResolver,
                     modifier = Modifier.clickable {
-                        onInvestigatorClick(backDetails.cardDetails.code, backDetails.cardDetails.tabooSetId)
+                        onCardClick(
+                            backDetails.cardDetails.code,
+                            backDetails.cardDetails.tabooSetId,
+                            DeckCardType.Investigator
+                        )
                     }.padding(bottom = 8.dp)
                 )
             }
@@ -359,7 +367,13 @@ fun DeckScreen(
                         rowHeight = cardRowHeight,
                         isFavorite = false,
                         isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
-                        onClick = {},
+                        onClick = {
+                            onCardClick(
+                                card.code,
+                                resolvedDeck.deck.tabooId,
+                                DeckCardType.Slots
+                            )
+                        },
                     ) {
                         cardItem.item.attachments.forEach { attachmentInfo ->
                             AttachmentButton(
@@ -412,7 +426,13 @@ fun DeckScreen(
                             rowHeight = cardRowHeight,
                             isFavorite = false,
                             isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
-                            onClick = {},
+                            onClick = {
+                                onCardClick(
+                                    card.code,
+                                    resolvedDeck.deck.tabooId,
+                                    DeckCardType.ExtraSlots
+                                )
+                            },
                         ) {
                             Text(
                                 text = "×${cardItem.item.quantity}",
@@ -434,14 +454,20 @@ fun DeckScreen(
 
             items(
                 items = bondedSlots,
-                key = { "bonded_slots_${it.id}" },
+                key = { "bonded_slots_${it.card.id}" },
                 contentType = { "card" }
-            ) { card ->
+            ) { (card, _, _) ->
                 CardListItem(
                     cardListItem = card,
                     rowHeight = cardRowHeight,
                     isFavorite = false,
-                    onClick = {},
+                    onClick = {
+                        onCardClick(
+                            card.code,
+                            resolvedDeck.deck.tabooId,
+                            DeckCardType.Bonded
+                        )
+                    },
                 ) {
                     Text(
                         text = "×${card.quantity}",
@@ -486,7 +512,13 @@ fun DeckScreen(
                             rowHeight = cardRowHeight,
                             isFavorite = false,
                             isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
-                            onClick = {},
+                            onClick = {
+                                onCardClick(
+                                    card.code,
+                                    resolvedDeck.deck.tabooId,
+                                    DeckCardType.SideSlots
+                                )
+                            },
                         ) {
                             Text(
                                 text = "×${cardItem.item.quantity}",
@@ -498,7 +530,7 @@ fun DeckScreen(
             }
         }
 
-        attachmentSlots.forEach { attachmentSlot ->
+        attachmentSlots.forEachIndexed { index, attachmentSlot ->
             item(attachmentSlot.name, "header") {
                 val attachmentName = getLocalizedAttachmentName(attachmentSlot.name)?.let {
                     stringResource(it)
@@ -536,14 +568,20 @@ fun DeckScreen(
 
             items(
                 items = attachmentSlot.cards,
-                key = { (card, _) -> "${attachmentSlot.name}_${card.id}" },
+                key = { (card, _, _) -> "${attachmentSlot.name}_${card.id}" },
                 contentType = { "card" }
-            ) { (card, quantity) ->
+            ) { (card, quantity, _) ->
                 CardListItem(
                     cardListItem = card,
                     rowHeight = cardRowHeight,
                     isFavorite = false,
-                    onClick = {},
+                    onClick = {
+                        onCardClick(
+                            card.code,
+                            resolvedDeck.deck.tabooId,
+                            DeckCardType.AttachmentSlots(index)
+                        )
+                    },
                 ) {
                     Text(
                         text = "×$quantity",

@@ -73,7 +73,7 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
 )
 
 fun FullFanMadeCard.toCardWithRelations(
-    parallelInvestigator: FullFanMadeCard?,
+    parallelInvestigator: FullFanMadeCard? = null,
     findCardByCode: (String) -> FullFanMadeCard?
 ): CardDetailsWithRelations =
     CardDetailsWithRelations(

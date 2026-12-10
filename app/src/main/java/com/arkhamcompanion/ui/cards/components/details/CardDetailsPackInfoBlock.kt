@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -29,8 +28,6 @@ fun CardDetailsPackInfoBlock(
     cardDetailsWithPackInfo: CardDetailsWithPackInfo,
     modifier: Modifier = Modifier,
     firstPackInCollection: String? = null,
-    encounterIconUrl: String? = null,
-    packIconUrl: String? = null,
     onlyIllustrator: Boolean = false
 ) {
     HorizontalDivider(color = CustomTheme.colors.l10)
@@ -88,7 +85,7 @@ fun CardDetailsPackInfoBlock(
                                 AsyncImage(
                                     model = encounterIconUrl,
                                     contentDescription = null,
-                                    colorFilter = ColorFilter.tint(Color.White),
+                                    colorFilter = ColorFilter.tint(CustomTheme.colors.darkText),
                                     modifier = Modifier.size(14.dp)
                                 )
                             } else {
@@ -138,7 +135,7 @@ fun CardDetailsPackInfoBlock(
                                 AsyncImage(
                                     model = packIconUrl,
                                     contentDescription = null,
-                                    colorFilter = ColorFilter.tint(Color.White),
+                                    colorFilter = ColorFilter.tint(CustomTheme.colors.darkText),
                                     modifier = Modifier.size(14.dp)
                                 )
                             } else {

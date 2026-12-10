@@ -1005,6 +1005,7 @@ fun EntryProviderScope<NavKey>.cardsEntries(navigator: Navigator) {
             cardCodes = cardsLazyCodes,
             filteredCollection = filters.packs.takeIf { it.isNotEmpty() },
             cardDetailsViewModel = cardDetailsViewModel,
+            getCardFlow = cardDetailsViewModel::getCardDetailsWithRelations,
             onCurrentCardCodeChanged = { currentCardCode = it },
             onFaqNavigation = { code, name, tabooSetId ->
                 navigator.navigateSingleTop(
@@ -1149,6 +1150,7 @@ fun EntryProviderScope<NavKey>.cardsEntries(navigator: Navigator) {
             cardCodes = codes,
             filteredCollection = null,
             cardDetailsViewModel = cardDetailsViewModel,
+            getCardFlow = cardDetailsViewModel::getCardDetailsWithRelations,
             onCurrentCardCodeChanged = {},
             onFaqNavigation = { code, name, tabooSetId ->
                 navigator.navigateSingleTop(

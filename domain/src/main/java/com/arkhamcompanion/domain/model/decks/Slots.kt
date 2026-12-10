@@ -23,5 +23,5 @@ data class AttachmentSlots(
     val targetSize: Int,
     val totalCount: Int,
     val icon: AttachmentIcon,
-    val cards: ImmutableList<Pair<CardListItem, Int>>
+    val cards: ImmutableList<DeckCardItem>
 )

@@ -56,7 +56,6 @@ fun LazyListScope.investigatorDetailsBack(
     modifier: Modifier = Modifier
 ) {
     cardDetailsWithPackInfo.run {
-
         item(
             key = "back_${cardDetails.id}",
             contentType = "card_details"
