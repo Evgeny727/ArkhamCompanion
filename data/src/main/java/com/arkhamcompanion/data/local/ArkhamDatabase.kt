@@ -5,6 +5,7 @@ import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
+import androidx.room3.withWriteTransaction
 import com.arkhamcompanion.data.local.cards.CardEntity
 import com.arkhamcompanion.data.local.cards.CardSubtypeEntity
 import com.arkhamcompanion.data.local.cards.CardTypeEntity
@@ -32,4 +33,12 @@ abstract class ArkhamDatabase : RoomDatabase() {
     abstract fun cardsDao(): CardsDao
     abstract fun metaDao(): MetaDao
     abstract fun decksDao(): DecksDao
+}
+
+suspend fun <R> RoomDatabase.runNetworkDecksTransaction(
+    decksDao: DecksDao,
+    block: suspend () -> R
+): R = withWriteTransaction {
+    decksDao.deleteAllDecksManifests()
+    block()
 }

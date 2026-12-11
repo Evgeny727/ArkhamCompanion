@@ -6,9 +6,11 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.RawQuery
 import androidx.room3.RewriteQueriesToDropUnusedColumns
+import androidx.room3.RoomDatabase
 import androidx.room3.RoomRawQuery
 import androidx.room3.Transaction
 import androidx.room3.Upsert
+import androidx.room3.withWriteTransaction
 import com.arkhamcompanion.data.local.cards.CardEntity
 import com.arkhamcompanion.data.local.decks.DeckDetailsEntity
 import com.arkhamcompanion.data.local.decks.DeckEntity

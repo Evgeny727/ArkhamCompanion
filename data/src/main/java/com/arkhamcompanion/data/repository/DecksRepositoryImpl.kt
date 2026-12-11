@@ -10,6 +10,7 @@ import com.arkhamcompanion.data.local.ArkhamDatabase
 import com.arkhamcompanion.data.local.LoggingPagingSource
 import com.arkhamcompanion.data.local.decks.DeckEntity
 import com.arkhamcompanion.data.local.decks.starterDecks
+import com.arkhamcompanion.data.local.runNetworkDecksTransaction
 import com.arkhamcompanion.data.mapper.db.toEntity
 import com.arkhamcompanion.data.mapper.domain.decks.toDomain
 import com.arkhamcompanion.data.remote.datasources.DecksRemoteDataSource
@@ -263,7 +264,9 @@ class DecksRepositoryImpl @Inject constructor(
 
         val createdDeck = decksRemoteDataSource.createDeck(accessToken, requestDeck)
 
-        decksDao.upsertDeck(createdDeck.toEntity())
+        db.runNetworkDecksTransaction(decksDao) {
+            decksDao.upsertDeck(createdDeck.toEntity())
+        }
 
         return createdDeck.id
     }
