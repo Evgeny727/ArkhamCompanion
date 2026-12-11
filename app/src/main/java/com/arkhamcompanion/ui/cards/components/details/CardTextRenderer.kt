@@ -1,5 +1,6 @@
 package com.arkhamcompanion.ui.cards.components.details
 
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -25,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.model.cards.CardText
 import com.arkhamcompanion.domain.model.cards.CardTextLink
 import com.arkhamcompanion.domain.model.cards.CardTextParagraph
@@ -34,6 +37,7 @@ import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.icons.PackIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.CardTextStyleResolver
+import com.arkhamcompanion.ui.utils.getLocalizedTrait
 
 @Composable
 fun ParsedCardText(
@@ -83,8 +87,10 @@ fun ParsedParagraphText(
     baseTextStyleOverride: TextStyle? = null,
     onLinkClick: (CardTextLink) -> Unit = {},
 ) {
+    val resources = LocalResources.current
+
     val paragraphText = remember(text, paragraph, styleResolver) {
-        paragraph.toAnnotatedString(text, styleResolver, onLinkClick)
+        paragraph.toAnnotatedString(text, styleResolver, onLinkClick, resources)
     }
 
     Row(
@@ -149,7 +155,8 @@ internal fun rememberCardTextStyles(flavorText: Boolean): CardTextStyles {
 internal fun CardTextParagraph.toAnnotatedString(
     text: String,
     styleResolver: CardTextStyleResolver,
-    onLinkClick: (CardTextLink) -> Unit = {}
+    onLinkClick: (CardTextLink) -> Unit = {},
+    resources: Resources
 ): AnnotatedString {
     return buildAnnotatedString {
         segments.forEach { segment ->
@@ -174,11 +181,15 @@ internal fun CardTextParagraph.toAnnotatedString(
                                     segment.end,
                                 )
                             }
-                        } ?: append(
-                            text,
-                            segment.start,
-                            segment.end,
-                        )
+                        } ?: if (segment.traitsToTranslate) {
+                            append(text.substring(segment.start, segment.end).translateTraits(resources))
+                        } else {
+                            append(
+                                text,
+                                segment.start,
+                                segment.end,
+                            )
+                        }
                     }
                 }
 
@@ -187,6 +198,17 @@ internal fun CardTextParagraph.toAnnotatedString(
         }
     }
 }
+
+private fun String.translateTraits(resources: Resources): String =
+    split(", ").joinToString(", ") { trait ->
+        val resourceId = getLocalizedTrait(trait)
+
+        if (resourceId != R.string.unknown) {
+            resources.getString(resourceId)
+        } else {
+            trait
+        }
+    }
 
 internal fun AnnotatedString.Builder.resolveTextSegmentWithoutStyles(
     text: String,

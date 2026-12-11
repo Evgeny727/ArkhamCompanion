@@ -155,4 +155,8 @@ data class CardDetailsEntity(
 
     val attachments: JsonElement?,
     val exceptional: Boolean,
+    @ColumnInfo("real_customization_change")
+    val realCustomizationChange: String?,
+    @ColumnInfo("customization_change")
+    val customizationChange: String?,
 )

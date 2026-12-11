@@ -23,6 +23,7 @@ sealed interface CardTextSegment {
         val end: Int,
         val styleFlags: CardTextStyleFlags = CardTextStyleFlags(0),
         val link: CardTextLink? = null,
+        val traitsToTranslate: Boolean = false,
     ) : CardTextSegment
 
     data class Icon(

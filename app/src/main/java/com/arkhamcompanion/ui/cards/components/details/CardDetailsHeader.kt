@@ -127,7 +127,7 @@ fun CardDetailsHeader(
                                 faction = cardDetails.faction,
                                 faction2 = cardDetails.faction2,
                                 factionColor = CustomTheme.colors.faction.neutral,
-                                cost = cardDetails.cost,
+                                cost = cardDetails.realCost,
                                 inverted = true,
                                 iconScaleFactor = iconScaleFactor
                             )

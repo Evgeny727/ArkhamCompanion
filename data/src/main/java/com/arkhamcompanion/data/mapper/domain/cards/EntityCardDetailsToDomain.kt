@@ -11,6 +11,7 @@ import com.arkhamcompanion.domain.model.cards.CardDetails
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithPackInfo
 import com.arkhamcompanion.domain.model.cards.CardPackInfo
 import com.arkhamcompanion.domain.objects.CardTextParser
+import com.arkhamcompanion.domain.utils.realCardCost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.json.jsonArray
@@ -38,7 +39,7 @@ internal fun CardDetailsEntity.toDomain(
     backType = CardBackType.byType(backType),
     clues = clues,
     cluesFixed = cluesFixed,
-    cost = cost.realCardCost(typeCode, permanent),
+    realCost = cost.realCardCost(typeCode, permanent),
     customizationOptions = customizationOptions?.jsonArray?.toCustomizationOptions(),
     doom = doom,
     doomPerInvestigator = doomPerInvestigator,
@@ -123,6 +124,9 @@ internal fun CardDetailsEntity.toDomain(
         ?.filter(String::isNotBlank)?.toImmutableList(),
     attachments = attachments?.jsonObject?.toAttachments(code, name),
     exceptional = exceptional,
+    realCustomizationChange = realCustomizationChange?.split("\n")?.toImmutableList(),
+    customizationChange = customizationChange?.split("\n")?.toImmutableList(),
+    cost = cost,
 )
 
 internal fun List<CardDetailsEntity>.toDetailsWithPackInfo(): Map<String, CardDetailsWithPackInfo> {

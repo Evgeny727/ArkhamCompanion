@@ -58,471 +58,468 @@ fun getLocalizedAction(code: String) =
         else -> R.string.unknown
     }
 
-fun getLocalizedTrait(code: String) =
-    when (code) {
-        "???" -> R.string.trait_question_marks
-        "Abandoned" -> R.string.trait_abandoned
-        "Abomination" -> R.string.trait_abomination
-        "Abyss" -> R.string.trait_abyss
-        "Access" -> R.string.trait_access
-        "Accursed" -> R.string.trait_accursed
-        "Act 1" -> R.string.trait_act_1
-        "Act 2" -> R.string.trait_act_2
-        "Adrift" -> R.string.trait_adrift
-        "Agency" -> R.string.trait_agency
-        "AI" -> R.string.trait_ai
-        "Alchemy" -> R.string.trait_alchemy
-        "Alexandria" -> R.string.trait_alexandria
-        "Allied" -> R.string.trait_allied
-        "Ally" -> R.string.trait_ally
-        "Ally? Creature" -> R.string.trait_ally_question
-        "Altered" -> R.string.trait_altered
-        "Ancient" -> R.string.trait_ancient
-        "Ancient One" -> R.string.trait_ancient_one
-        "Ancient One?" -> R.string.trait_ancient_one_question
-        "Apiary" -> R.string.trait_apiary
-        "Apparel" -> R.string.trait_apparel
-        "Arkham" -> R.string.trait_arkham
-        "Arkham Asylum" -> R.string.trait_arkham_asylum
-        "Arkham?" -> R.string.trait_arkham_question
-        "Armor" -> R.string.trait_armor
-        "Artifact" -> R.string.trait_artifact
-        "Artist" -> R.string.trait_artist
-        "Assistant" -> R.string.trait_assistant
-        "Attack" -> R.string.trait_attack
-        "Augury" -> R.string.trait_augury
-        "Avatar" -> R.string.trait_avatar
-        "Basement" -> R.string.trait_basement
-        "Bane" -> R.string.trait_bane
-        "Bayou" -> R.string.trait_bayou
-        "Bazaar" -> R.string.trait_bazaar
-        "Believer" -> R.string.trait_believer
-        "Blessed" -> R.string.trait_blessed
-        "Blessed?" -> R.string.trait_blessed_question
-        "Blight" -> R.string.trait_blight
-        "Blunder" -> R.string.trait_blunder
-        "Boat" -> R.string.trait_boat
-        "Bog" -> R.string.trait_bog
-        "Bokor" -> R.string.trait_bokor
-        "Bold" -> R.string.trait_bold
-        "Book" -> R.string.trait_book
-        "Boon" -> R.string.trait_boon
-        "Brand" -> R.string.trait_brand
-        "Bridge" -> R.string.trait_bridge
-        "Broken" -> R.string.trait_broken
-        "Brotherhood" -> R.string.trait_brotherhood
-        "Buenos Aires" -> R.string.trait_buenos_aires
-        "Byakhee" -> R.string.trait_byakhee
-        "Bystander" -> R.string.trait_bystander
-        "Cairo" -> R.string.trait_cairo
-        "Camp" -> R.string.trait_camp
-        "Campsite" -> R.string.trait_campsite
-        "Card" -> R.string.trait_card
-        "Carnevale" -> R.string.trait_carnevale
-        "Cart" -> R.string.trait_cart
-        "Case" -> R.string.trait_case
-        "Casino" -> R.string.trait_casino
-        "Castle" -> R.string.trait_castle
-        "Cave" -> R.string.trait_cave
-        "Central" -> R.string.trait_central
-        "Chair" -> R.string.trait_chair
-        "Charm" -> R.string.trait_charm
-        "Chess" -> R.string.trait_chess
-        "Chosen" -> R.string.trait_chosen
-        "Circle" -> R.string.trait_circle
-        "Circus Train" -> R.string.trait_circus_train
-        "City" -> R.string.trait_city
-        "Civic" -> R.string.trait_civic
-        "Civilian" -> R.string.trait_civilian
-        "Clairvoyant" -> R.string.trait_clairvoyant
-        "Classy" -> R.string.trait_classy
-        "Clearing" -> R.string.trait_clearing
-        "Clothing" -> R.string.trait_clothing
-        "Clover Club" -> R.string.trait_clover_club
-        "Coastal" -> R.string.trait_coastal
-        "Collector" -> R.string.trait_collector
-        "Colour" -> R.string.trait_colour
-        "Completed" -> R.string.trait_completed
-        "Composure" -> R.string.trait_composure
-        "Condition" -> R.string.trait_condition
-        "Connection" -> R.string.trait_connection
-        "Consort" -> R.string.trait_consort
-        "Conspirator" -> R.string.trait_conspirator
-        "Construct" -> R.string.trait_construct
-        "Corruption" -> R.string.trait_corruption
-        "Corpse" -> R.string.trait_corpse
-        "Cosmos" -> R.string.trait_cosmos
-        "Coterie" -> R.string.trait_coterie
-        "Covenant" -> R.string.trait_covenant
-        "Creature" -> R.string.trait_creature
-        "Cretaceous" -> R.string.trait_cretaceous
-        "Crew" -> R.string.trait_crew
-        "Crime Scene" -> R.string.trait_crime_scene
-        "Criminal" -> R.string.trait_criminal
-        "Cthulhu" -> R.string.trait_cthulhu
-        "Cultist" -> R.string.trait_cultist
-        "Curse" -> R.string.trait_curse
-        "Cursed" -> R.string.trait_cursed
-        "Dark" -> R.string.trait_dark
-        "Dark Young" -> R.string.trait_dark_young
-        "Darkness" -> R.string.trait_darkness
-        "Deep One" -> R.string.trait_deep_one
-        "Delta" -> R.string.trait_delta
-        "Desert" -> R.string.trait_desert
-        "Depths" -> R.string.trait_depths
-        "Desperate" -> R.string.trait_desperate
-        "Detective" -> R.string.trait_detective
-        "Developed" -> R.string.trait_developed
-        "Device" -> R.string.trait_device
-        "Dhole" -> R.string.trait_dhole
-        "Dilemma" -> R.string.trait_dilemma
-        "Dinosaur" -> R.string.trait_dinosaur
-        "Distortion" -> R.string.trait_distortion
-        "Dormant" -> R.string.trait_dormant
-        "Double" -> R.string.trait_double
-        "Downtown" -> R.string.trait_downtown
-        "Dreamer" -> R.string.trait_dreamer
-        "Dreamlands" -> R.string.trait_dreamlands
-        "Drifter" -> R.string.trait_drifter
-        "Dunwich" -> R.string.trait_dunwich
-        "Eidolon" -> R.string.trait_eidolon
-        "Elder Thing" -> R.string.trait_elder_thing
-        "Eldritch" -> R.string.trait_eldritch
-        "Elite" -> R.string.trait_elite
-        "Emissary" -> R.string.trait_emissary
-        "Endtimes" -> R.string.trait_endtimes
-        "Enclave" -> R.string.trait_enclave
-        "Enigma" -> R.string.trait_enigma
-        "Enraged" -> R.string.trait_enraged
-        "Entrance" -> R.string.trait_entrance
-        "Entrepreneur" -> R.string.trait_entrepreneur
-        "Evidence" -> R.string.trait_evidence
-        "Egypt" -> R.string.trait_egypt
-        "Exhibit" -> R.string.trait_exhibit
-        "Expedition" -> R.string.trait_expedition
-        "Expert" -> R.string.trait_expert
-        "Extradimensional" -> R.string.trait_extradimensional
-        "Extraterrestrial" -> R.string.trait_extraterrestrial
-        "Eztli" -> R.string.trait_eztli
-        "Fairy" -> R.string.trait_fairy
-        "Falcon Point" -> R.string.trait_falcon_point
-        "Familiar" -> R.string.trait_familiar
-        "Farm" -> R.string.trait_farm
-        "Fated" -> R.string.trait_fated
-        "Favor" -> R.string.trait_favor
-        "Fellow Dogs" -> R.string.trait_fellow_dogs
-        "Field" -> R.string.trait_field
-        "Firearm" -> R.string.trait_firearm
-        "Flaw" -> R.string.trait_flaw
-        "Flora" -> R.string.trait_flora
-        "Footwear" -> R.string.trait_footwear
-        "Footwear, but not really" -> R.string.trait_footwear_but_not_really
-        "Forbidden" -> R.string.trait_forbidden
-        "Forest" -> R.string.trait_forest
-        "Forgotten" -> R.string.trait_forgotten
-        "Fortune" -> R.string.trait_fortune
-        "France" -> R.string.trait_france
-        "Freight Car" -> R.string.trait_freight_car
-        "Front" -> R.string.trait_front
-        "Future" -> R.string.trait_future
-        "Gambit" -> R.string.trait_gambit
-        "Game" -> R.string.trait_game
-        "Geist" -> R.string.trait_geist
-        "Ghast" -> R.string.trait_ghast
-        "Ghoul" -> R.string.trait_ghoul
-        "Glacier" -> R.string.trait_glacier
-        "Glyph" -> R.string.trait_glyph
-        "Government" -> R.string.trait_government
-        "Grant" -> R.string.trait_grant
-        "Graveyard" -> R.string.trait_graveyard
-        "Ground Floor" -> R.string.trait_ground_floor
-        "Gug" -> R.string.trait_gug
-        "Guest" -> R.string.trait_guest
-        "Hall" -> R.string.trait_hall
-        "Hardship" -> R.string.trait_hardship
-        "Haunted" -> R.string.trait_haunted
-        "Havana" -> R.string.trait_havana
-        "Hazard" -> R.string.trait_hazard
-        "Headgear" -> R.string.trait_headgear
-        "Headwear" -> R.string.trait_headwear
-        "Hemlock Vale" -> R.string.trait_hemlock_vale
-        "Hex" -> R.string.trait_hex
-        "Historical Society" -> R.string.trait_historical_society
-        "Hideout" -> R.string.trait_hideout
-        "Human" -> R.string.trait_human
-        "Humanoid" -> R.string.trait_humanoid
-        "Hunter" -> R.string.trait_hunter
-        "Hybrid" -> R.string.trait_hybrid
-        "Illicit" -> R.string.trait_illicit
-        "Improvised" -> R.string.trait_improvised
-        "Incomplete" -> R.string.trait_incomplete
-        "Inconspicuous" -> R.string.trait_inconspicuous
-        "Infection" -> R.string.trait_infection
-        "Injury" -> R.string.trait_injury
-        "Innate" -> R.string.trait_innate
-        "Innocent" -> R.string.trait_innocent
-        "Innsmouth" -> R.string.trait_innsmouth
-        "Insect" -> R.string.trait_insect
-        "Insight" -> R.string.trait_insight
-        "Instrument" -> R.string.trait_instrument
-        "Item" -> R.string.trait_item
-        "Island" -> R.string.trait_island
-        "Istanbul" -> R.string.trait_istanbul
-        "Job" -> R.string.trait_job
-        "Jungle" -> R.string.trait_jungle
-        "Kadath" -> R.string.trait_kadath
-        "Keeper" -> R.string.trait_keeper
-        "Key" -> R.string.trait_key
-        "Kingsport" -> R.string.trait_kingsport
-        "Kuala Lumpur" -> R.string.trait_kuala_lumpur
-        "Lair" -> R.string.trait_lair
-        "Lantern Club" -> R.string.trait_lantern_club
-        "Leader" -> R.string.trait_leader
-        "Lead" -> R.string.trait_lead
-        "Leng" -> R.string.trait_leng
-        "Liber Pater" -> R.string.trait_liber_pater
-        "Lift" -> R.string.trait_lift
-        "Lit" -> R.string.trait_lit
-        "Local" -> R.string.trait_local
-        "Locus Site" -> R.string.trait_locus_site
-        "Lodge" -> R.string.trait_lodge
-        "London" -> R.string.trait_london
-        "Loyal" -> R.string.trait_loyal
-        "Lunatic" -> R.string.trait_lunatic
-        "Machination" -> R.string.trait_machination
-        "Machine" -> R.string.trait_machine
-        "Madness" -> R.string.trait_madness
-        "Madness?" -> R.string.trait_madness_question
-        "Mainland" -> R.string.trait_mainland
-        "Manor" -> R.string.trait_manor
-        "Manifold" -> R.string.trait_manifold
-        "Marrakesh" -> R.string.trait_marrakesh
-        "Mask" -> R.string.trait_mask
-        "Medical" -> R.string.trait_medical
-        "Medic" -> R.string.trait_medic
-        "Melee" -> R.string.trait_melee
-        "Mexico City" -> R.string.trait_mexico_city
-        "Miasma" -> R.string.trait_miasma
-        "Midtown" -> R.string.trait_midtown
-        "Mi-Go" -> R.string.trait_mi_go
-        "Mirage" -> R.string.trait_mirage
-        "Miskatonic" -> R.string.trait_miskatonic
-        "Misfortune" -> R.string.trait_misfortune
-        "Mnar" -> R.string.trait_mnar
-        "Monster" -> R.string.trait_monster
-        "Monsters" -> R.string.trait_monsters
-        "Montréal" -> R.string.trait_montreal
-        "Mountain" -> R.string.trait_mountain
-        "Mountains" -> R.string.trait_mountains
-        "Music" -> R.string.trait_music
-        "Musician" -> R.string.trait_musician
-        "Mutated" -> R.string.trait_mutated
-        "Mutation" -> R.string.trait_mutation
-        "Mystery" -> R.string.trait_mystery
-        "Nest" -> R.string.trait_nest
-        "New Moon Circus" -> R.string.trait_new_moon_circus
-        "New Orleans" -> R.string.trait_new_orleans
-        "New York City" -> R.string.trait_new_york_city
-        "Nightgaunt" -> R.string.trait_nightgaunt
-        "Northside" -> R.string.trait_northside
-        "Nostalgia II" -> R.string.trait_nostalgia_ii
-        "Obstacle" -> R.string.trait_obstacle
-        "Occult" -> R.string.trait_occult
-        "Ocean" -> R.string.trait_ocean
-        "Omen" -> R.string.trait_omen
-        "Ooze" -> R.string.trait_ooze
-        "Oozified" -> R.string.trait_oozified
-        "Ooth-Nargai" -> R.string.trait_ooth_nargai
-        "Oriab" -> R.string.trait_oriab
-        "Otherworld" -> R.string.trait_otherworld
-        "Outsider" -> R.string.trait_outsider
-        "Oz" -> R.string.trait_oz
-        "Pact" -> R.string.trait_pact
-        "Paradox" -> R.string.trait_paradox
-        "Parasitic" -> R.string.trait_parasitic
-        "Paris" -> R.string.trait_paris
-        "Part 1" -> R.string.trait_part_1
-        "Part 2" -> R.string.trait_part_2
-        "Passageway" -> R.string.trait_passageway
-        "Past" -> R.string.trait_past
-        "Path" -> R.string.trait_path
-        "Patron" -> R.string.trait_patron
-        "Performer" -> R.string.trait_performer
-        "Pnakotus" -> R.string.trait_pnakotus
-        "Poison" -> R.string.trait_poison
-        "Police" -> R.string.trait_police
-        "Port" -> R.string.trait_port
-        "Portal" -> R.string.trait_portal
-        "Possessed" -> R.string.trait_possessed
-        "Posture" -> R.string.trait_posture
-        "Power" -> R.string.trait_power
-        "Plains" -> R.string.trait_plains
-        "Plot" -> R.string.trait_plot
-        "Practiced" -> R.string.trait_practiced
-        "Present" -> R.string.trait_present
-        "Present-Day" -> R.string.trait_present_day
-        "Prop" -> R.string.trait_prop
-        "Priestess" -> R.string.trait_priestess
-        "Prison" -> R.string.trait_prison
-        "Private" -> R.string.trait_private
-        "Profession" -> R.string.trait_profession
-        "Prosthesis" -> R.string.trait_prosthesis
-        "Providence" -> R.string.trait_providence
-        "Public" -> R.string.trait_public
-        "Pup" -> R.string.trait_pup
-        "R'lyeh" -> R.string.trait_r_lyeh
-        "Rail" -> R.string.trait_rail
-        "Ranged" -> R.string.trait_ranged
-        "Relic" -> R.string.trait_relic
-        "Reporter" -> R.string.trait_reporter
-        "Research" -> R.string.trait_research
-        "Resident" -> R.string.trait_resident
-        "Resolute" -> R.string.trait_resolute
-        "Resonant" -> R.string.trait_resonant
-        "Restricted" -> R.string.trait_restricted
-        "Retired" -> R.string.trait_retired
-        "Return" -> R.string.trait_return
-        "Rise" -> R.string.trait_rise
-        "Risen" -> R.string.trait_risen
-        "Ritual" -> R.string.trait_ritual
-        "Ritual Site" -> R.string.trait_ritual_site
-        "Rival" -> R.string.trait_rival
-        "River" -> R.string.trait_river
-        "Riverside" -> R.string.trait_riverside
-        "Road" -> R.string.trait_road
-        "Role" -> R.string.trait_role
-        "Rome" -> R.string.trait_rome
-        "Room" -> R.string.trait_room
-        "Rooftop" -> R.string.trait_rooftop
-        "Rot" -> R.string.trait_rot
-        "Row" -> R.string.trait_row
-        "Ruin" -> R.string.trait_ruin
-        "Ruined" -> R.string.trait_ruined
-        "Ruins" -> R.string.trait_ruins
-        "Royalty" -> R.string.trait_royalty
-        "Satellite" -> R.string.trait_satellite
-        "Saturnite" -> R.string.trait_saturnite
-        "Saga" -> R.string.trait_saga
-        "Sailor" -> R.string.trait_sailor
-        "Salem" -> R.string.trait_salem
-        "Sanctum" -> R.string.trait_sanctum
-        "Scheme" -> R.string.trait_scheme
-        "Scholar" -> R.string.trait_scholar
-        "Science" -> R.string.trait_science
-        "Scientist" -> R.string.trait_scientist
-        "Scion" -> R.string.trait_scion
-        "Script" -> R.string.trait_script
-        "Seafloor" -> R.string.trait_seafloor
-        "Second Floor" -> R.string.trait_second_floor
-        "Sentinel Hill" -> R.string.trait_sentinel_hill
-        "Serpent" -> R.string.trait_serpent
-        "Service" -> R.string.trait_service
-        "Servitor" -> R.string.trait_servitor
-        "Set" -> R.string.trait_set
-        "Sewer" -> R.string.trait_sewer
-        "Shantak" -> R.string.trait_shantak
-        "Shapeshifter" -> R.string.trait_shapeshifter
-        "Shattered" -> R.string.trait_shattered
-        "Shadow" -> R.string.trait_shadow
-        "Sheldon Gang" -> R.string.trait_sheldon_gang
-        "Ship" -> R.string.trait_ship
-        "Shoggoth" -> R.string.trait_shoggoth
-        "Silver Twilight" -> R.string.trait_silver_twilight
-        "Sister" -> R.string.trait_sister
-        "Skai" -> R.string.trait_skai
-        "Slope" -> R.string.trait_slope
-        "Socialite" -> R.string.trait_socialite
-        "Soldier" -> R.string.trait_soldier
-        "Song" -> R.string.trait_song
-        "Sorcerer" -> R.string.trait_sorcerer
-        "Special Car" -> R.string.trait_special_car
-        "Spectral" -> R.string.trait_spectral
-        "Spell" -> R.string.trait_spell
-        "Spider" -> R.string.trait_spider
-        "Spirit" -> R.string.trait_spirit
-        "Staff" -> R.string.trait_staff
-        "Stable" -> R.string.trait_stable
-        "Star Spawn" -> R.string.trait_star_spawn
-        "Station" -> R.string.trait_station
-        "Steps" -> R.string.trait_steps
-        "Stowaway" -> R.string.trait_stowaway
-        "St Mary's" -> R.string.trait_st_marys
-        "Student" -> R.string.trait_student
-        "Sub-Level" -> R.string.trait_sub_level
-        "Summon" -> R.string.trait_summon
-        "Summit" -> R.string.trait_summit
-        "Sunken" -> R.string.trait_sunken
-        "Supply" -> R.string.trait_supply
-        "Surface" -> R.string.trait_surface
-        "Suspect" -> R.string.trait_suspect
-        "Symbiote" -> R.string.trait_symbiote
-        "Synergy" -> R.string.trait_synergy
-        "Syndicate" -> R.string.trait_syndicate
-        "Table" -> R.string.trait_table
-        "Tactic" -> R.string.trait_tactic
-        "Talent" -> R.string.trait_talent
-        "Tandem" -> R.string.trait_tandem
-        "Tarot" -> R.string.trait_tarot
-        "Task" -> R.string.trait_task
-        "Tatterdemalion" -> R.string.trait_tatterdemalion
-        "Tainted" -> R.string.trait_tainted
-        "Temple" -> R.string.trait_temple
-        "Tenochtitlán" -> R.string.trait_tenochtitlan
-        "Tentacle" -> R.string.trait_tentacle
-        "Terror" -> R.string.trait_terror
-        "Third Floor" -> R.string.trait_third_floor
-        "Tindalos" -> R.string.trait_tindalos
-        "Tome" -> R.string.trait_tome
-        "Tool" -> R.string.trait_tool
-        "Town" -> R.string.trait_town
-        "Tower" -> R.string.trait_tower
-        "Train" -> R.string.trait_train
-        "Traitor" -> R.string.trait_traitor
-        "Trap" -> R.string.trait_trap
-        "Trick" -> R.string.trait_trick
-        "Tulgey Wood" -> R.string.trait_tulgey_wood
-        "Unbroken" -> R.string.trait_unbroken
-        "Uncharted" -> R.string.trait_uncharted
-        "Underground" -> R.string.trait_underground
-        "Unhallowed" -> R.string.trait_unhallowed
-        "Unpracticed" -> R.string.trait_unpracticed
-        "Unstable" -> R.string.trait_unstable
-        "Upgrade" -> R.string.trait_upgrade
-        "Upper Floor" -> R.string.trait_upper_floor
-        "Unlit" -> R.string.trait_unlit
-        "Vale" -> R.string.trait_vale
-        "Vault" -> R.string.trait_vault
-        "Vehicle" -> R.string.trait_vehicle
-        "Venice" -> R.string.trait_venice
-        "Veteran" -> R.string.trait_veteran
-        "Virtual" -> R.string.trait_virtual
-        "Void" -> R.string.trait_void
-        "Walkway" -> R.string.trait_walkway
-        "Warden" -> R.string.trait_warden
-        "Wastes" -> R.string.trait_wastes
-        "Wayfarer" -> R.string.trait_wayfarer
-        "Weapon" -> R.string.trait_weapon
-        "Weather" -> R.string.trait_weather
+private val traits = mapOf(
+    "???" to R.string.trait_question_marks,
+    "abandoned" to R.string.trait_abandoned,
+    "abomination" to R.string.trait_abomination,
+    "abyss" to R.string.trait_abyss,
+    "access" to R.string.trait_access,
+    "accursed" to R.string.trait_accursed,
+    "act 1" to R.string.trait_act_1,
+    "act 2" to R.string.trait_act_2,
+    "adrift" to R.string.trait_adrift,
+    "agency" to R.string.trait_agency,
+    "ai" to R.string.trait_ai,
+    "alchemy" to R.string.trait_alchemy,
+    "alexandria" to R.string.trait_alexandria,
+    "allied" to R.string.trait_allied,
+    "ally" to R.string.trait_ally,
+    "ally? creature" to R.string.trait_ally_question,
+    "altered" to R.string.trait_altered,
+    "ancient" to R.string.trait_ancient,
+    "ancient one" to R.string.trait_ancient_one,
+    "ancient one?" to R.string.trait_ancient_one_question,
+    "apiary" to R.string.trait_apiary,
+    "apparel" to R.string.trait_apparel,
+    "arkham" to R.string.trait_arkham,
+    "arkham asylum" to R.string.trait_arkham_asylum,
+    "arkham?" to R.string.trait_arkham_question,
+    "armor" to R.string.trait_armor,
+    "artifact" to R.string.trait_artifact,
+    "artist" to R.string.trait_artist,
+    "assistant" to R.string.trait_assistant,
+    "attack" to R.string.trait_attack,
+    "augury" to R.string.trait_augury,
+    "avatar" to R.string.trait_avatar,
+    "basement" to R.string.trait_basement,
+    "bane" to R.string.trait_bane,
+    "bayou" to R.string.trait_bayou,
+    "bazaar" to R.string.trait_bazaar,
+    "believer" to R.string.trait_believer,
+    "blessed" to R.string.trait_blessed,
+    "blessed?" to R.string.trait_blessed_question,
+    "blight" to R.string.trait_blight,
+    "blunder" to R.string.trait_blunder,
+    "boat" to R.string.trait_boat,
+    "bog" to R.string.trait_bog,
+    "bokor" to R.string.trait_bokor,
+    "bold" to R.string.trait_bold,
+    "book" to R.string.trait_book,
+    "boon" to R.string.trait_boon,
+    "brand" to R.string.trait_brand,
+    "bridge" to R.string.trait_bridge,
+    "broken" to R.string.trait_broken,
+    "brotherhood" to R.string.trait_brotherhood,
+    "buenos aires" to R.string.trait_buenos_aires,
+    "byakhee" to R.string.trait_byakhee,
+    "bystander" to R.string.trait_bystander,
+    "cairo" to R.string.trait_cairo,
+    "camp" to R.string.trait_camp,
+    "campsite" to R.string.trait_campsite,
+    "card" to R.string.trait_card,
+    "carnevale" to R.string.trait_carnevale,
+    "cart" to R.string.trait_cart,
+    "case" to R.string.trait_case,
+    "casino" to R.string.trait_casino,
+    "castle" to R.string.trait_castle,
+    "cave" to R.string.trait_cave,
+    "central" to R.string.trait_central,
+    "chair" to R.string.trait_chair,
+    "charm" to R.string.trait_charm,
+    "chess" to R.string.trait_chess,
+    "chosen" to R.string.trait_chosen,
+    "circle" to R.string.trait_circle,
+    "circus train" to R.string.trait_circus_train,
+    "city" to R.string.trait_city,
+    "civic" to R.string.trait_civic,
+    "civilian" to R.string.trait_civilian,
+    "clairvoyant" to R.string.trait_clairvoyant,
+    "classy" to R.string.trait_classy,
+    "clearing" to R.string.trait_clearing,
+    "clothing" to R.string.trait_clothing,
+    "clover club" to R.string.trait_clover_club,
+    "coastal" to R.string.trait_coastal,
+    "collector" to R.string.trait_collector,
+    "colour" to R.string.trait_colour,
+    "completed" to R.string.trait_completed,
+    "composure" to R.string.trait_composure,
+    "condition" to R.string.trait_condition,
+    "connection" to R.string.trait_connection,
+    "consort" to R.string.trait_consort,
+    "conspirator" to R.string.trait_conspirator,
+    "construct" to R.string.trait_construct,
+    "corruption" to R.string.trait_corruption,
+    "corpse" to R.string.trait_corpse,
+    "cosmos" to R.string.trait_cosmos,
+    "coterie" to R.string.trait_coterie,
+    "covenant" to R.string.trait_covenant,
+    "creature" to R.string.trait_creature,
+    "cretaceous" to R.string.trait_cretaceous,
+    "crew" to R.string.trait_crew,
+    "crime scene" to R.string.trait_crime_scene,
+    "criminal" to R.string.trait_criminal,
+    "cthulhu" to R.string.trait_cthulhu,
+    "cultist" to R.string.trait_cultist,
+    "curse" to R.string.trait_curse,
+    "cursed" to R.string.trait_cursed,
+    "dark" to R.string.trait_dark,
+    "dark young" to R.string.trait_dark_young,
+    "darkness" to R.string.trait_darkness,
+    "deep one" to R.string.trait_deep_one,
+    "delta" to R.string.trait_delta,
+    "desert" to R.string.trait_desert,
+    "depths" to R.string.trait_depths,
+    "desperate" to R.string.trait_desperate,
+    "detective" to R.string.trait_detective,
+    "developed" to R.string.trait_developed,
+    "device" to R.string.trait_device,
+    "dhole" to R.string.trait_dhole,
+    "dilemma" to R.string.trait_dilemma,
+    "dinosaur" to R.string.trait_dinosaur,
+    "distortion" to R.string.trait_distortion,
+    "dormant" to R.string.trait_dormant,
+    "double" to R.string.trait_double,
+    "downtown" to R.string.trait_downtown,
+    "dreamer" to R.string.trait_dreamer,
+    "dreamlands" to R.string.trait_dreamlands,
+    "drifter" to R.string.trait_drifter,
+    "dunwich" to R.string.trait_dunwich,
+    "eidolon" to R.string.trait_eidolon,
+    "elder thing" to R.string.trait_elder_thing,
+    "eldritch" to R.string.trait_eldritch,
+    "elite" to R.string.trait_elite,
+    "emissary" to R.string.trait_emissary,
+    "endtimes" to R.string.trait_endtimes,
+    "enclave" to R.string.trait_enclave,
+    "enigma" to R.string.trait_enigma,
+    "enraged" to R.string.trait_enraged,
+    "entrance" to R.string.trait_entrance,
+    "entrepreneur" to R.string.trait_entrepreneur,
+    "evidence" to R.string.trait_evidence,
+    "egypt" to R.string.trait_egypt,
+    "exhibit" to R.string.trait_exhibit,
+    "expedition" to R.string.trait_expedition,
+    "expert" to R.string.trait_expert,
+    "extradimensional" to R.string.trait_extradimensional,
+    "extraterrestrial" to R.string.trait_extraterrestrial,
+    "eztli" to R.string.trait_eztli,
+    "fairy" to R.string.trait_fairy,
+    "falcon point" to R.string.trait_falcon_point,
+    "familiar" to R.string.trait_familiar,
+    "farm" to R.string.trait_farm,
+    "fated" to R.string.trait_fated,
+    "favor" to R.string.trait_favor,
+    "fellow dogs" to R.string.trait_fellow_dogs,
+    "field" to R.string.trait_field,
+    "firearm" to R.string.trait_firearm,
+    "flaw" to R.string.trait_flaw,
+    "flora" to R.string.trait_flora,
+    "footwear" to R.string.trait_footwear,
+    "footwear, but not really" to R.string.trait_footwear_but_not_really,
+    "forbidden" to R.string.trait_forbidden,
+    "forest" to R.string.trait_forest,
+    "forgotten" to R.string.trait_forgotten,
+    "fortune" to R.string.trait_fortune,
+    "france" to R.string.trait_france,
+    "freight car" to R.string.trait_freight_car,
+    "front" to R.string.trait_front,
+    "future" to R.string.trait_future,
+    "gambit" to R.string.trait_gambit,
+    "game" to R.string.trait_game,
+    "geist" to R.string.trait_geist,
+    "ghast" to R.string.trait_ghast,
+    "ghoul" to R.string.trait_ghoul,
+    "glacier" to R.string.trait_glacier,
+    "glyph" to R.string.trait_glyph,
+    "government" to R.string.trait_government,
+    "grant" to R.string.trait_grant,
+    "graveyard" to R.string.trait_graveyard,
+    "ground floor" to R.string.trait_ground_floor,
+    "gug" to R.string.trait_gug,
+    "guest" to R.string.trait_guest,
+    "hall" to R.string.trait_hall,
+    "hardship" to R.string.trait_hardship,
+    "haunted" to R.string.trait_haunted,
+    "havana" to R.string.trait_havana,
+    "hazard" to R.string.trait_hazard,
+    "headgear" to R.string.trait_headgear,
+    "headwear" to R.string.trait_headwear,
+    "hemlock vale" to R.string.trait_hemlock_vale,
+    "hex" to R.string.trait_hex,
+    "historical society" to R.string.trait_historical_society,
+    "hideout" to R.string.trait_hideout,
+    "human" to R.string.trait_human,
+    "humanoid" to R.string.trait_humanoid,
+    "hunter" to R.string.trait_hunter,
+    "hybrid" to R.string.trait_hybrid,
+    "illicit" to R.string.trait_illicit,
+    "improvised" to R.string.trait_improvised,
+    "incomplete" to R.string.trait_incomplete,
+    "inconspicuous" to R.string.trait_inconspicuous,
+    "infection" to R.string.trait_infection,
+    "injury" to R.string.trait_injury,
+    "innate" to R.string.trait_innate,
+    "innocent" to R.string.trait_innocent,
+    "innsmouth" to R.string.trait_innsmouth,
+    "insect" to R.string.trait_insect,
+    "insight" to R.string.trait_insight,
+    "instrument" to R.string.trait_instrument,
+    "item" to R.string.trait_item,
+    "island" to R.string.trait_island,
+    "istanbul" to R.string.trait_istanbul,
+    "job" to R.string.trait_job,
+    "jungle" to R.string.trait_jungle,
+    "kadath" to R.string.trait_kadath,
+    "keeper" to R.string.trait_keeper,
+    "key" to R.string.trait_key,
+    "kingsport" to R.string.trait_kingsport,
+    "kuala lumpur" to R.string.trait_kuala_lumpur,
+    "lair" to R.string.trait_lair,
+    "lantern club" to R.string.trait_lantern_club,
+    "leader" to R.string.trait_leader,
+    "lead" to R.string.trait_lead,
+    "leng" to R.string.trait_leng,
+    "liber pater" to R.string.trait_liber_pater,
+    "lift" to R.string.trait_lift,
+    "lit" to R.string.trait_lit,
+    "local" to R.string.trait_local,
+    "locus site" to R.string.trait_locus_site,
+    "lodge" to R.string.trait_lodge,
+    "london" to R.string.trait_london,
+    "loyal" to R.string.trait_loyal,
+    "lunatic" to R.string.trait_lunatic,
+    "machination" to R.string.trait_machination,
+    "machine" to R.string.trait_machine,
+    "madness" to R.string.trait_madness,
+    "madness?" to R.string.trait_madness_question,
+    "mainland" to R.string.trait_mainland,
+    "manor" to R.string.trait_manor,
+    "manifold" to R.string.trait_manifold,
+    "marrakesh" to R.string.trait_marrakesh,
+    "mask" to R.string.trait_mask,
+    "medical" to R.string.trait_medical,
+    "medic" to R.string.trait_medic,
+    "melee" to R.string.trait_melee,
+    "mexico city" to R.string.trait_mexico_city,
+    "miasma" to R.string.trait_miasma,
+    "midtown" to R.string.trait_midtown,
+    "mi-go" to R.string.trait_mi_go,
+    "mirage" to R.string.trait_mirage,
+    "miskatonic" to R.string.trait_miskatonic,
+    "misfortune" to R.string.trait_misfortune,
+    "mnar" to R.string.trait_mnar,
+    "monster" to R.string.trait_monster,
+    "monsters" to R.string.trait_monsters,
+    "montréal" to R.string.trait_montreal,
+    "mountain" to R.string.trait_mountain,
+    "mountains" to R.string.trait_mountains,
+    "music" to R.string.trait_music,
+    "musician" to R.string.trait_musician,
+    "mutated" to R.string.trait_mutated,
+    "mutation" to R.string.trait_mutation,
+    "mystery" to R.string.trait_mystery,
+    "nest" to R.string.trait_nest,
+    "new moon circus" to R.string.trait_new_moon_circus,
+    "new orleans" to R.string.trait_new_orleans,
+    "new york city" to R.string.trait_new_york_city,
+    "nightgaunt" to R.string.trait_nightgaunt,
+    "northside" to R.string.trait_northside,
+    "nostalgia ii" to R.string.trait_nostalgia_ii,
+    "obstacle" to R.string.trait_obstacle,
+    "occult" to R.string.trait_occult,
+    "ocean" to R.string.trait_ocean,
+    "omen" to R.string.trait_omen,
+    "ooze" to R.string.trait_ooze,
+    "oozified" to R.string.trait_oozified,
+    "ooth-nargai" to R.string.trait_ooth_nargai,
+    "oriab" to R.string.trait_oriab,
+    "otherworld" to R.string.trait_otherworld,
+    "outsider" to R.string.trait_outsider,
+    "oz" to R.string.trait_oz,
+    "pact" to R.string.trait_pact,
+    "paradox" to R.string.trait_paradox,
+    "parasitic" to R.string.trait_parasitic,
+    "paris" to R.string.trait_paris,
+    "part 1" to R.string.trait_part_1,
+    "part 2" to R.string.trait_part_2,
+    "passageway" to R.string.trait_passageway,
+    "past" to R.string.trait_past,
+    "path" to R.string.trait_path,
+    "patron" to R.string.trait_patron,
+    "performer" to R.string.trait_performer,
+    "pnakotus" to R.string.trait_pnakotus,
+    "poison" to R.string.trait_poison,
+    "police" to R.string.trait_police,
+    "port" to R.string.trait_port,
+    "portal" to R.string.trait_portal,
+    "possessed" to R.string.trait_possessed,
+    "posture" to R.string.trait_posture,
+    "power" to R.string.trait_power,
+    "plains" to R.string.trait_plains,
+    "plot" to R.string.trait_plot,
+    "practiced" to R.string.trait_practiced,
+    "present" to R.string.trait_present,
+    "present-day" to R.string.trait_present_day,
+    "prop" to R.string.trait_prop,
+    "priestess" to R.string.trait_priestess,
+    "prison" to R.string.trait_prison,
+    "private" to R.string.trait_private,
+    "profession" to R.string.trait_profession,
+    "prosthesis" to R.string.trait_prosthesis,
+    "providence" to R.string.trait_providence,
+    "public" to R.string.trait_public,
+    "pup" to R.string.trait_pup,
+    "r'lyeh" to R.string.trait_r_lyeh,
+    "rail" to R.string.trait_rail,
+    "ranged" to R.string.trait_ranged,
+    "relic" to R.string.trait_relic,
+    "reporter" to R.string.trait_reporter,
+    "research" to R.string.trait_research,
+    "resident" to R.string.trait_resident,
+    "resolute" to R.string.trait_resolute,
+    "resonant" to R.string.trait_resonant,
+    "restricted" to R.string.trait_restricted,
+    "retired" to R.string.trait_retired,
+    "return" to R.string.trait_return,
+    "rise" to R.string.trait_rise,
+    "risen" to R.string.trait_risen,
+    "ritual" to R.string.trait_ritual,
+    "ritual site" to R.string.trait_ritual_site,
+    "rival" to R.string.trait_rival,
+    "river" to R.string.trait_river,
+    "riverside" to R.string.trait_riverside,
+    "road" to R.string.trait_road,
+    "role" to R.string.trait_role,
+    "rome" to R.string.trait_rome,
+    "room" to R.string.trait_room,
+    "rooftop" to R.string.trait_rooftop,
+    "rot" to R.string.trait_rot,
+    "row" to R.string.trait_row,
+    "ruin" to R.string.trait_ruin,
+    "ruined" to R.string.trait_ruined,
+    "ruins" to R.string.trait_ruins,
+    "royalty" to R.string.trait_royalty,
+    "satellite" to R.string.trait_satellite,
+    "saturnite" to R.string.trait_saturnite,
+    "saga" to R.string.trait_saga,
+    "sailor" to R.string.trait_sailor,
+    "salem" to R.string.trait_salem,
+    "sanctum" to R.string.trait_sanctum,
+    "scheme" to R.string.trait_scheme,
+    "scholar" to R.string.trait_scholar,
+    "science" to R.string.trait_science,
+    "scientist" to R.string.trait_scientist,
+    "scion" to R.string.trait_scion,
+    "script" to R.string.trait_script,
+    "seafloor" to R.string.trait_seafloor,
+    "second floor" to R.string.trait_second_floor,
+    "sentinel hill" to R.string.trait_sentinel_hill,
+    "serpent" to R.string.trait_serpent,
+    "service" to R.string.trait_service,
+    "servitor" to R.string.trait_servitor,
+    "set" to R.string.trait_set,
+    "sewer" to R.string.trait_sewer,
+    "shantak" to R.string.trait_shantak,
+    "shapeshifter" to R.string.trait_shapeshifter,
+    "shattered" to R.string.trait_shattered,
+    "shadow" to R.string.trait_shadow,
+    "sheldon gang" to R.string.trait_sheldon_gang,
+    "ship" to R.string.trait_ship,
+    "shoggoth" to R.string.trait_shoggoth,
+    "silver twilight" to R.string.trait_silver_twilight,
+    "sister" to R.string.trait_sister,
+    "skai" to R.string.trait_skai,
+    "slope" to R.string.trait_slope,
+    "socialite" to R.string.trait_socialite,
+    "soldier" to R.string.trait_soldier,
+    "song" to R.string.trait_song,
+    "sorcerer" to R.string.trait_sorcerer,
+    "special car" to R.string.trait_special_car,
+    "spectral" to R.string.trait_spectral,
+    "spell" to R.string.trait_spell,
+    "spider" to R.string.trait_spider,
+    "spirit" to R.string.trait_spirit,
+    "staff" to R.string.trait_staff,
+    "stable" to R.string.trait_stable,
+    "star spawn" to R.string.trait_star_spawn,
+    "station" to R.string.trait_station,
+    "steps" to R.string.trait_steps,
+    "stowaway" to R.string.trait_stowaway,
+    "st mary's" to R.string.trait_st_marys,
+    "student" to R.string.trait_student,
+    "sub-level" to R.string.trait_sub_level,
+    "summon" to R.string.trait_summon,
+    "summit" to R.string.trait_summit,
+    "sunken" to R.string.trait_sunken,
+    "supply" to R.string.trait_supply,
+    "surface" to R.string.trait_surface,
+    "suspect" to R.string.trait_suspect,
+    "symbiote" to R.string.trait_symbiote,
+    "synergy" to R.string.trait_synergy,
+    "syndicate" to R.string.trait_syndicate,
+    "table" to R.string.trait_table,
+    "tactic" to R.string.trait_tactic,
+    "talent" to R.string.trait_talent,
+    "tandem" to R.string.trait_tandem,
+    "tarot" to R.string.trait_tarot,
+    "task" to R.string.trait_task,
+    "tatterdemalion" to R.string.trait_tatterdemalion,
+    "tainted" to R.string.trait_tainted,
+    "temple" to R.string.trait_temple,
+    "tenochtitlán" to R.string.trait_tenochtitlan,
+    "tentacle" to R.string.trait_tentacle,
+    "terror" to R.string.trait_terror,
+    "third floor" to R.string.trait_third_floor,
+    "tindalos" to R.string.trait_tindalos,
+    "tome" to R.string.trait_tome,
+    "tool" to R.string.trait_tool,
+    "town" to R.string.trait_town,
+    "tower" to R.string.trait_tower,
+    "train" to R.string.trait_train,
+    "traitor" to R.string.trait_traitor,
+    "trap" to R.string.trait_trap,
+    "trick" to R.string.trait_trick,
+    "tulgey wood" to R.string.trait_tulgey_wood,
+    "unbroken" to R.string.trait_unbroken,
+    "uncharted" to R.string.trait_uncharted,
+    "underground" to R.string.trait_underground,
+    "unhallowed" to R.string.trait_unhallowed,
+    "unpracticed" to R.string.trait_unpracticed,
+    "unstable" to R.string.trait_unstable,
+    "upgrade" to R.string.trait_upgrade,
+    "upper floor" to R.string.trait_upper_floor,
+    "unlit" to R.string.trait_unlit,
+    "vale" to R.string.trait_vale,
+    "vault" to R.string.trait_vault,
+    "vehicle" to R.string.trait_vehicle,
+    "venice" to R.string.trait_venice,
+    "veteran" to R.string.trait_veteran,
+    "virtual" to R.string.trait_virtual,
+    "void" to R.string.trait_void,
+    "walkway" to R.string.trait_walkway,
+    "warden" to R.string.trait_warden,
+    "wastes" to R.string.trait_wastes,
+    "wayfarer" to R.string.trait_wayfarer,
+    "weapon" to R.string.trait_weapon,
+    "weather" to R.string.trait_weather,
+    "what? no" to R.string.trait_what_no,
+    "stop" to R.string.trait_stop,
+    "that's bad" to R.string.trait_thats_bad,
+    "bad dog" to R.string.trait_bad_dog,
+    "wilderness" to R.string.trait_wilderness,
+    "witch" to R.string.trait_witch,
+    "witch house" to R.string.trait_witch_house,
+    "wonderland" to R.string.trait_wonderland,
+    "woods" to R.string.trait_woods,
+    "worker" to R.string.trait_worker,
+    "y'ha-nthlei" to R.string.trait_y_ha_nthlei,
+    "yithian" to R.string.trait_yithian,
+    "yoth" to R.string.trait_yoth,
+    "yuggoth" to R.string.trait_yuggoth,
+    "zoog" to R.string.trait_zoog,
+)
 
-        "What? No" -> R.string.trait_what_no
-        "Stop" -> R.string.trait_stop
-        "That's bad" -> R.string.trait_thats_bad
-        "Bad dog" -> R.string.trait_bad_dog
-
-        "Wilderness" -> R.string.trait_wilderness
-        "Witch" -> R.string.trait_witch
-        "Witch House" -> R.string.trait_witch_house
-        "Wonderland" -> R.string.trait_wonderland
-        "Woods" -> R.string.trait_woods
-        "Worker" -> R.string.trait_worker
-        "Y'ha-nthlei" -> R.string.trait_y_ha_nthlei
-        "Yithian" -> R.string.trait_yithian
-        "Yoth" -> R.string.trait_yoth
-        "Yuggoth" -> R.string.trait_yuggoth
-        "Zoog" -> R.string.trait_zoog
-
-        else -> R.string.unknown
-    }
+fun getLocalizedTrait(code: String) = traits[code.lowercase()] ?: R.string.unknown
 
 fun getLocalizedSlot(code: String) =
     when (code) {

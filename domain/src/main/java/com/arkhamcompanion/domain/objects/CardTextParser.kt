@@ -374,6 +374,17 @@ object CardTextParser {
                         return closeParenthesis + 1
                     }
 
+                    target.startsWith("/translation") -> {
+                        paragraphs.appendText(
+                            start = labelStart,
+                            end = closeBracket,
+                            traitsToTranslate = true,
+                            styleFlags = styleFlags + CardTextStyleFlags.BOLD + CardTextStyleFlags.ITALIC,
+                        )
+
+                        return closeParenthesis + 1
+                    }
+
                     else -> Unit
                 }
             }

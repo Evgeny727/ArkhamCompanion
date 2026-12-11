@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithRelations
+import com.arkhamcompanion.domain.model.cards.FullFanMadeCard
 import com.arkhamcompanion.domain.model.cards.uuidOrCode
 import com.arkhamcompanion.domain.model.decks.AttachmentInfo
 import com.arkhamcompanion.domain.model.decks.AttachmentSlots
@@ -19,6 +20,7 @@ import com.arkhamcompanion.domain.usecase.GetDeckbuildingPacksFlowUseCase
 import com.arkhamcompanion.domain.usecase.GetResolvedDeckByIdFlowUseCase
 import com.arkhamcompanion.domain.utils.applyCustomizations
 import com.arkhamcompanion.domain.utils.countsTowardDeckSize
+import com.arkhamcompanion.domain.utils.getSelectedCardCodes
 import com.arkhamcompanion.domain.utils.orEmpty
 import com.arkhamcompanion.domain.utils.toCardListItem
 import com.arkhamcompanion.domain.utils.toCardWithRelations
@@ -41,6 +43,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -445,11 +448,46 @@ class DeckViewModel @AssistedInject constructor(
         resolvedDeck.flatMapLatest { deck ->
             val deck = deck ?: return@flatMapLatest emptyFlow()
 
-            deck.deck.meta.fanmadeContent[code]
-                ?.toCardWithRelations(findCardByCode = deck.deck.meta.fanmadeContent::get)
-                ?.let { flowOf(it) }
+            val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
+
+            val cardFlow = deck.deck.meta.fanmadeContent[code]
+                ?.toCardWithRelations(
+                    findCardByCode = deck.deck.meta.fanmadeContent::get
+                )
+                ?.let(::flowOf)
                 ?: cardsRepository.getCardWithRelationsByCodeFlow(code, tabooId)
+
+            cardFlow.flatMapLatest { card ->
+                if (customizations.isEmpty()) {
+                    flowOf(card)
+                } else {
+                    val selectedCodes = card.card.details.cardDetails.getSelectedCardCodes(customizations)
+
+                    getCardNamesByCodeFlow(selectedCodes, deck.deck.meta.fanmadeContent).map { cardNamesByCode ->
+                        card.applyCustomizations(
+                            customizations = customizations,
+                            cardNamesByCode = cardNamesByCode
+                        )
+                    }
+                }
+            }
         }
+
+    private fun getCardNamesByCodeFlow(
+        codes: List<String>,
+        fanmadeContent: Map<String, FullFanMadeCard>
+    ): Flow<Map<String, String>> {
+        if (codes.isEmpty()) return flowOf(emptyMap())
+
+        return _slots.map { slots ->
+            codes.mapNotNull { code ->
+                val name = fanmadeContent[code]?.name
+                    ?: slots.find { it.card.code == code }?.card?.name
+                    ?: return@mapNotNull null
+                code to name
+            }.toMap()
+        }
+    }
 
     @AssistedFactory
     interface Factory {

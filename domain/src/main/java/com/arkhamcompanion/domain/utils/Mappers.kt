@@ -10,12 +10,19 @@ import com.arkhamcompanion.domain.model.cards.RelatedCard
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 
+fun Int?.realCardCost(typeCode: String?, permanent: Boolean): String? {
+    if (typeCode != "asset" && typeCode != "event") return null
+    if (this == -2) return "X"
+    if (permanent || this == null) return "-"
+    return this.toString()
+}
+
 fun CardDetails.toListItem(): CardListItem = CardListItem(
     id = id,
     code = code,
     uuid = uuid,
     thumbnailUrl = thumbnailUrl,
-    realCost = cost,
+    realCost = realCost,
     cost = null,
     xp = xp,
     permanent = permanent,
@@ -108,7 +115,7 @@ private fun FullFanMadeCard.toCardDetails(): CardDetails = CardDetails(
     backType = backType,
     clues = clues,
     cluesFixed = cluesFixed,
-    cost = realCost,
+    realCost = realCost,
     doom = doom,
     doomPerInvestigator = doomPerInvestigator,
     doubleSided = doubleSided,
@@ -185,6 +192,9 @@ private fun FullFanMadeCard.toCardDetails(): CardDetails = CardDetails(
     realCustomizationText = realCustomizationText,
     attachments = attachments,
     exceptional = exceptional,
+    realCustomizationChange = realCustomizationChange,
+    customizationChange = customizationChange,
+    cost = cost,
 )
 
 fun FullFanMadeCard.toCardListItem(): CardListItem = CardListItem(

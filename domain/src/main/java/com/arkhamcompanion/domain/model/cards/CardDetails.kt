@@ -24,7 +24,7 @@ data class CardDetails(
     val backType: CardBackType,
     val clues: Int?,
     val cluesFixed: Boolean,
-    val cost: String?,
+    val realCost: String?,
     val doom: Int?,
     val doomPerInvestigator: Boolean,
     val doubleSided: Boolean,
@@ -112,6 +112,9 @@ data class CardDetails(
 
     val attachments: Attachments?,
     val exceptional: Boolean,
+    val realCustomizationChange: ImmutableList<String>?,
+    val customizationChange: ImmutableList<String>?,
+    val cost: Int?,
 ) : CardInvestigatorAccessFields
 
 data class CardPackInfo(

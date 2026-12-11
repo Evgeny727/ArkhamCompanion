@@ -29,6 +29,7 @@ import com.arkhamcompanion.ui.theme.AppIconsFont
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.appSp
 import com.arkhamcompanion.ui.utils.getLocalizedSubType
+import com.arkhamcompanion.ui.utils.getLocalizedTrait
 import com.arkhamcompanion.ui.utils.getLocalizedType
 
 @Composable
@@ -57,9 +58,20 @@ fun RowScope.CardDetailsMetaBlock(
                     )
                 }
             } else {
-                traits?.let { traits ->
+                if (traits != null) {
                     Text(
-                        text = traits,
+                        text = traits.toString(),
+                        style = CustomTheme.typography.run { small + boldItalic }
+                    )
+                } else if (realTraits.isNotEmpty()) {
+                    val localizedTraits = realTraits.map {
+                        val localized = getLocalizedTrait(it)
+                        if (localized != R.string.unknown) stringResource(localized)
+                        else it
+                    }
+
+                    Text(
+                        text = localizedTraits.joinToString(". "),
                         style = CustomTheme.typography.run { small + boldItalic }
                     )
                 }

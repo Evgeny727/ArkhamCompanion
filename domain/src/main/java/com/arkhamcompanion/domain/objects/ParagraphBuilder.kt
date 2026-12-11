@@ -28,6 +28,7 @@ internal class ParagraphBuilder {
         start: Int,
         end: Int,
         link: CardTextLink? = null,
+        traitsToTranslate: Boolean = false,
         styleFlags: CardTextStyleFlags,
     ) {
         if (start >= end) return
@@ -42,7 +43,8 @@ internal class ParagraphBuilder {
             previous is CardTextSegment.Text &&
             previous.end == start &&
             previous.styleFlags == styleFlags &&
-            previous.link == link
+            previous.link == link &&
+            previous.traitsToTranslate == traitsToTranslate
         ) {
             segments[segments.lastIndex] = previous.copy(
                 end = end,
@@ -52,6 +54,7 @@ internal class ParagraphBuilder {
                 start = start,
                 end = end,
                 link = link,
+                traitsToTranslate = traitsToTranslate,
                 styleFlags = styleFlags,
             )
         }

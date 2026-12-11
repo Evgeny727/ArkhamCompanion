@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextLinkStyles
@@ -54,6 +55,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
     }
     val styles = rememberCardTextStyles(flavorText = false)
     val styleResolver = remember(styles) { CardTextStyleResolver(styles) }
+    val resources = LocalResources.current
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -92,7 +94,11 @@ fun AboutScreen(modifier: Modifier = Modifier) {
 
             Column {
                 parsedText.paragraphs.forEach { paragraph ->
-                    val paragraphText = paragraph.toAnnotatedString(parsedText.text, styleResolver)
+                    val paragraphText = paragraph.toAnnotatedString(
+                        parsedText.text,
+                        styleResolver,
+                        resources = resources
+                    )
 
                     Text(
                         text = paragraphText,
@@ -111,7 +117,11 @@ fun AboutScreen(modifier: Modifier = Modifier) {
 
             Column {
                 parsedText.paragraphs.forEach { paragraph ->
-                    val paragraphText = paragraph.toAnnotatedString(parsedText.text, styleResolver)
+                    val paragraphText = paragraph.toAnnotatedString(
+                        parsedText.text,
+                        styleResolver,
+                        resources = resources
+                    )
 
                     Text(
                         text = paragraphText,
@@ -130,7 +140,11 @@ fun AboutScreen(modifier: Modifier = Modifier) {
 
             Column {
                 parsedText.paragraphs.forEach { paragraph ->
-                    val paragraphText = paragraph.toAnnotatedString(parsedText.text, styleResolver)
+                    val paragraphText = paragraph.toAnnotatedString(
+                        parsedText.text,
+                        styleResolver,
+                        resources = resources
+                    )
 
                     Text(
                         text = paragraphText,

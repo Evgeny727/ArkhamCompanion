@@ -10,6 +10,7 @@ import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardListItem
 import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
 import com.arkhamcompanion.domain.utils.createCategoryHeader
+import com.arkhamcompanion.domain.utils.realCardCost
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.Flow
@@ -82,13 +83,6 @@ fun CardListItemEntity.toDomain() = CardListItem(
     quantity = quantity,
     exceptional = exceptional,
 )
-
-internal fun Int?.realCardCost(typeCode: String?, permanent: Boolean): String? {
-    if (typeCode != "asset" && typeCode != "event") return null
-    if (this == -2) return "X"
-    if (permanent || this == null) return "-"
-    return this.toString()
-}
 
 internal fun <T : Any> Flow<PagingData<T>>.withCategoryHeaders(
     sortOrder: List<String>,

@@ -1,7 +1,6 @@
 package com.arkhamcompanion.data.mapper.domain.decks
 
 import com.arkhamcompanion.data.local.decks.DeckDetailsEntity
-import com.arkhamcompanion.data.mapper.domain.cards.realCardCost
 import com.arkhamcompanion.data.mapper.domain.cards.toAttachments
 import com.arkhamcompanion.data.mapper.domain.cards.toCustomizationOptions
 import com.arkhamcompanion.data.mapper.domain.cards.toDeckOptions
@@ -31,6 +30,7 @@ import com.arkhamcompanion.domain.objects.CardSortOrder.sortByTypeOrder
 import com.arkhamcompanion.domain.objects.CardTextParser
 import com.arkhamcompanion.domain.objects.splitToWords
 import com.arkhamcompanion.domain.utils.orEmpty
+import com.arkhamcompanion.domain.utils.realCardCost
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
