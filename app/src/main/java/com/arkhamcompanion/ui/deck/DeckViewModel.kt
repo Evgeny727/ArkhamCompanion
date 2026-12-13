@@ -322,7 +322,7 @@ class DeckViewModel @AssistedInject constructor(
                 targetSize = attachment.targetSize,
                 totalCount = attachedCards.values.sum(),
                 icon = attachment.icon,
-                cards = attachedCards.map { (code, quantity) ->
+                cards = attachedCards.mapNotNull { (code, quantity) ->
                     val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
                         ?: deck.cards[code]
                         ?: return@mapNotNull null
