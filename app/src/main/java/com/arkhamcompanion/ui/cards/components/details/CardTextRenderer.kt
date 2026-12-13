@@ -33,11 +33,14 @@ import com.arkhamcompanion.domain.model.cards.CardTextLink
 import com.arkhamcompanion.domain.model.cards.CardTextParagraph
 import com.arkhamcompanion.domain.model.cards.CardTextSegment
 import com.arkhamcompanion.domain.model.cards.ParagraphAlignment
+import com.arkhamcompanion.domain.model.decks.CustomizationUpgrade
+import com.arkhamcompanion.domain.utils.orZero
 import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.icons.PackIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.CardTextStyleResolver
 import com.arkhamcompanion.ui.utils.getLocalizedTrait
+import kotlinx.collections.immutable.ImmutableList
 
 @Composable
 fun ParsedCardText(
@@ -45,14 +48,13 @@ fun ParsedCardText(
     styleResolver: CardTextStyleResolver,
     modifier: Modifier = Modifier,
     isFlavor: Boolean = false,
-    isCustomizationText: Boolean = false,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min),
     ) {
-        if (!isFlavor && !isCustomizationText) {
+        if (!isFlavor) {
             VerticalDivider(thickness = 2.dp, color = CustomTheme.colors.m)
         }
 
@@ -60,7 +62,7 @@ fun ParsedCardText(
             modifier = Modifier
                 .weight(1f)
                 .padding(
-                    start = if (isFlavor || isCustomizationText) 0.dp else 8.dp,
+                    start = if (isFlavor) 0.dp else 8.dp,
                     end = 8.dp,
                     top = 4.dp,
                     bottom = 4.dp
@@ -72,6 +74,67 @@ fun ParsedCardText(
                     paragraph = paragraph,
                     styleResolver = styleResolver,
                 )
+            }
+
+        }
+    }
+}
+
+@Composable
+fun ParsedCustomizationText(
+    text: CardText,
+    styleResolver: CardTextStyleResolver,
+    customizationUpgrades: ImmutableList<CustomizationUpgrade>,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(
+                    top = 4.dp,
+                    bottom = 4.dp
+                ),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            text.paragraphs.forEachIndexed { index, paragraph ->
+                val upgrade = customizationUpgrades.getOrNull(index)
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        ParsedParagraphText(
+                            text = text.text,
+                            paragraph = paragraph,
+                            styleResolver = styleResolver,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        upgrade?.run {
+                            CustomizationCheckBoxRow(
+                                xp = xp,
+                                maxXp = maxXp,
+                            ) {}
+                        }
+                    }
+
+                    upgrade?.choiceValue?.let {
+                        CustomizationChoiceSurfaceButton(
+                            choiceValue = it,
+                            quantity = upgrade.choiceQuantity.orZero(),
+                            editable = false,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                        ) {}
+                    }
+                }
             }
 
         }

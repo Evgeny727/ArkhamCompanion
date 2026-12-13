@@ -240,6 +240,7 @@ enum class AppIcon(
     Multiclass("multiclass", 0xE9B6),
     ClassNeutral("class_neutral", 0xE9B7),
     SpecialCards("special_cards", 0xE9B8),
+    CheckBox("check-box", 0xE9B9),
     Addcard("addcard", 0xE9BA),
     Draft("draft", 0xE9BB),
     Draw("draw", 0xE9BC),

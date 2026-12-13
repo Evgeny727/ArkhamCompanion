@@ -4,7 +4,9 @@ import com.arkhamcompanion.domain.enums.CardBackType
 import com.arkhamcompanion.domain.enums.CardSubType
 import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.enums.Faction
+import com.arkhamcompanion.domain.model.decks.CustomizationUpgrade
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 data class CardDetails(
     val id: String,
@@ -115,6 +117,7 @@ data class CardDetails(
     val realCustomizationChange: ImmutableList<String>?,
     val customizationChange: ImmutableList<String>?,
     val cost: Int?,
+    val customizationUpgrades: ImmutableList<CustomizationUpgrade> = persistentListOf()
 ) : CardInvestigatorAccessFields
 
 data class CardPackInfo(

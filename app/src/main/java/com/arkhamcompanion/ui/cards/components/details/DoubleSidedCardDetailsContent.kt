@@ -137,10 +137,10 @@ fun LazyListScope.doubleSidedCardDetails(
                         )
                     }
                 ) {
-                    ParsedCardText(
-                        customizationText,
-                        styleResolver,
-                        isCustomizationText = true
+                    ParsedCustomizationText(
+                        text = customizationText,
+                        styleResolver = styleResolver,
+                        customizationUpgrades = cardDetails.customizationUpgrades
                     )
                 }
             }

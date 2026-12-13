@@ -7,8 +7,11 @@ import com.arkhamcompanion.domain.model.cards.CardListItem
 import com.arkhamcompanion.domain.model.cards.CustomizationChoice
 import com.arkhamcompanion.domain.model.cards.CustomizationTextChange
 import com.arkhamcompanion.domain.model.decks.Customization
+import com.arkhamcompanion.domain.model.decks.CustomizationChoiceValue
+import com.arkhamcompanion.domain.model.decks.CustomizationUpgrade
 import com.arkhamcompanion.domain.objects.CardSortOrder.sortBySlotOrder
 import com.arkhamcompanion.domain.objects.CardTextParser
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlin.math.roundToInt
 
@@ -179,6 +182,7 @@ private fun CardDetails.applyCustomizations(
     var realTraits = realTraits
     var isTraitsChanged = false
     var cost = cost
+    val customizationUpgrades = mutableListOf<CustomizationUpgrade>()
 
     val lines = (realText?.split("\n") ?: emptyList()).toMutableList()
     var displayLines = (parsedText?.text?.split("\n") ?: emptyList()).toMutableList()
@@ -195,8 +199,18 @@ private fun CardDetails.applyCustomizations(
         displayLines = lines
     }
 
-    customizations.forEach{ (index, xp, choiceValue) ->
-        val option = customizationOptions.getOrNull(index) ?: return@forEach
+    val customizationsByIndex = customizations.associateBy { it.index }
+
+    customizationOptions.forEachIndexed { index, option ->
+        val customization = customizationsByIndex[index]
+
+        if (customization == null) {
+            customizationUpgrades.add(CustomizationUpgrade(xp = 0, maxXp = option.xp))
+
+            return@forEachIndexed
+        }
+
+        val (index, xp, choiceValue) = customization
 
         xpValue += xp
 
@@ -226,53 +240,88 @@ private fun CardDetails.applyCustomizations(
                 cost = cost.orZero() + it
             }
 
-            var edit = realCustomizationChange.getOrNull(index) ?: return@forEach
-            var displayEdit = displayCustomizationChange.getOrNull(index) ?: return@forEach
+            var edit = realCustomizationChange.getOrNull(index) ?: return@forEachIndexed
+            var displayEdit = displayCustomizationChange.getOrNull(index) ?: return@forEachIndexed
 
-            option.choice?.let { choice ->
+            option.choice.let { choice ->
                 when (choice) {
+                    null -> customizationUpgrades.add(CustomizationUpgrade(xp = xp, maxXp = option.xp))
+
                     CustomizationChoice.RemoveSlot -> {
                         val slotIndexToRemove = choiceValue?.toIntOrNull()
 
                         slotIndexToRemove?.let { index ->
-                            realSlot = realSlot.orEmpty()
-                                .split(".")
-                                .filterIndexed { i, _ -> i != index }
+                            val slots = realSlot.orEmpty().split(".")
+                            val removedSlot = slots.getOrNull(index) ?: return@let
+
+                            realSlot = slots.filterIndexed { i, _ -> i != index }
                                 .joinToString(". ") { it.trim() }
+
+                            customizationUpgrades.add(
+                                CustomizationUpgrade(
+                                    xp = xp,
+                                    maxXp = option.xp,
+                                    choiceValue = CustomizationChoiceValue.RemovedSlot(
+                                        removedSlot.lowercase().trim()
+                                    ),
+                                )
+                            )
                         }
                     }
 
                     CustomizationChoice.ChooseCard -> {
-                        val cards = choiceValue
+                        val cardNames = choiceValue
                             ?.split("^")
                             ?.mapNotNull { code ->
                                 if (code.isEmpty()) return@mapNotNull null
 
-                                cardNamesByCode[code]?.let {
-                                    "<u>$it</u>"
-                                }
+                                cardNamesByCode[code]
                             }
-                            ?.joinToString(", ")
+
+                        val cards = cardNames
+                            ?.joinToString(", ") { "<u>$it</u>" }
                             .orEmpty()
 
                         edit = "$edit $cards"
                         displayEdit = "$displayEdit $cards"
+
+                        customizationUpgrades.add(
+                            CustomizationUpgrade(
+                                xp = xp,
+                                maxXp = option.xp,
+                                choiceValue = CustomizationChoiceValue.ChosenCards(
+                                    cardNames.orEmpty().toImmutableList()
+                                ),
+                                choiceQuantity = option.quantity
+                            )
+                        )
                     }
 
                     CustomizationChoice.ChooseTrait -> {
-                        val traits = choiceValue
+                        val traitCodes = choiceValue
                             ?.split("^")
                             ?.mapNotNull { trait ->
                                 if (trait.isEmpty()) return@mapNotNull null
 
                                 trait
-                            }
-                            ?.joinToString(separator = ", ", prefix = "[", postfix = "](/translation)")
-                            .orEmpty()
+                            }.orEmpty()
 
-                        if (traits.isNotEmpty()) {
+                        if (traitCodes.isNotEmpty()) {
+                            val traits = traitCodes.joinToString(separator = ", ", prefix = "[", postfix = "](/translation)")
+
                             edit = edit.replace("_____", traits)
                             displayEdit = displayEdit.replace("_____", traits)
+
+                            customizationUpgrades.add(
+                                CustomizationUpgrade(
+                                    xp = xp,
+                                    maxXp = option.xp,
+                                    choiceValue = CustomizationChoiceValue.ChosenTraits(
+                                        traitCodes.toImmutableList()
+                                    ),
+                                    choiceQuantity = option.quantity
+                                )
+                            )
                         }
                     }
 
@@ -283,6 +332,14 @@ private fun CardDetails.applyCustomizations(
                             val formatted = "[$skill]"
                             edit = edit.replace("_____", formatted)
                             displayEdit = displayEdit.replace("_____", formatted)
+
+                            customizationUpgrades.add(
+                                CustomizationUpgrade(
+                                    xp = xp,
+                                    maxXp = option.xp,
+                                    choiceValue = CustomizationChoiceValue.ChosenSkill(skill),
+                                )
+                            )
                         }
                     }
                 }
@@ -322,6 +379,8 @@ private fun CardDetails.applyCustomizations(
                     )
                 )
             }
+        } else {
+            customizationUpgrades.add(CustomizationUpgrade(xp = xp, maxXp = option.xp))
         }
     }
 
@@ -343,6 +402,13 @@ private fun CardDetails.applyCustomizations(
         displayLines.add(insertIndex, edit)
     }
 
+    val newCustomizationText = parsedCustomizationText?.text?.split("\n").orEmpty()
+        .mapIndexed { index, it ->
+            val upgrade = customizationUpgrades.getOrNull(index) ?: return@mapIndexed it
+
+            it.drop(upgrade.maxXp).trim()
+        }.joinToString("<p>")
+
     return copy(
         xp = (xpValue / 2.0).roundToInt().coerceIn(0..5),
         health = health,
@@ -354,6 +420,10 @@ private fun CardDetails.applyCustomizations(
         realText = lines.joinToString("\n"),
         realCost = cost.realCardCost(type.code, permanent),
         parsedText = displayLines.joinToString("\n").let { CardTextParser.parse(it) },
-        cost = cost
+        cost = cost,
+        customizationUpgrades = customizationUpgrades.toImmutableList(),
+        parsedCustomizationText = if (customizationUpgrades.isNotEmpty()) {
+            CardTextParser.parse(newCustomizationText)
+        } else parsedCustomizationText
     )
 }
