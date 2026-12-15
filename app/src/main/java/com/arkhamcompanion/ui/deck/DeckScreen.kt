@@ -291,6 +291,8 @@ fun DeckScreen(
                         valueLabelDescription = unspentXpString,
                         editable = false,
                     ) {  }
+
+                    HorizontalDivider(color = CustomTheme.colors.divider)
                 }
 
                 CardPoolSurfaceButton(
