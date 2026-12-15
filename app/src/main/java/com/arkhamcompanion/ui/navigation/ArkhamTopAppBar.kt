@@ -183,9 +183,6 @@ class TopAppBarState {
     var ignoreErrorState: Boolean by mutableStateOf(false)
         private set
 
-    var hideBottomBar: Boolean by mutableStateOf(false)
-        private set
-
     fun update(
         entryKey: NavKey,
         activeEntryKey: NavKey?,
@@ -195,8 +192,7 @@ class TopAppBarState {
         contentColor: Color? = this.contentColor,
         rightActions: (@Composable RowScope.(Color) -> Unit)? = this.rightActions,
         leftAction: (@Composable ((Color) -> Unit))? = this.leftAction,
-        ignoreErrorState: Boolean = false,
-        hideBottomBar: Boolean = false
+        ignoreErrorState: Boolean = false
     ) {
         if (entryKey != activeEntryKey) return
 
@@ -207,6 +203,5 @@ class TopAppBarState {
         this.rightActions = rightActions
         this.leftAction = leftAction
         this.ignoreErrorState = ignoreErrorState
-        this.hideBottomBar = hideBottomBar
     }
 }

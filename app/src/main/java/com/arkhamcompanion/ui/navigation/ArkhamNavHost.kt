@@ -113,7 +113,7 @@ fun ArkhamNavHost(viewModel: AppViewModel) {
             )
         },
         bottomBar = {
-           if (!topAppBarState.hideBottomBar) ArkhamNavigationBar(navigator = navigator)
+           if (!navigationState.hideBottomBar) ArkhamNavigationBar(navigator = navigator)
         },
         snackbarHost = {
             SnackbarHost(

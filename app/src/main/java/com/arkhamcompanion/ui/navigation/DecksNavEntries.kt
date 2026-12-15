@@ -333,8 +333,7 @@ fun EntryProviderScope<NavKey>.decksEntries(
                     onClick = navigator::goBack,
                     iconGlyph = AppIcon.ArrowBack,
                 )
-            },
-            hideBottomBar = true
+            }
         )
     }
 
@@ -400,8 +399,7 @@ fun EntryProviderScope<NavKey>.decksEntries(
                     onClick = navigator::goBack,
                     iconGlyph = AppIcon.ArrowBack,
                 )
-            },
-            hideBottomBar = true
+            }
         )
     }
 
@@ -479,8 +477,7 @@ fun EntryProviderScope<NavKey>.decksEntries(
                     onClick = navigator::goBack,
                     iconGlyph = AppIcon.ArrowBack,
                 )
-            },
-            hideBottomBar = true
+            }
         )
     }
 
@@ -600,8 +597,7 @@ fun EntryProviderScope<NavKey>.decksEntries(
                     iconGlyph = AppIcon.ArrowBack,
                 )
             },
-            rightActions = null,
-            hideBottomBar = true
+            rightActions = null
         )
     }
 }

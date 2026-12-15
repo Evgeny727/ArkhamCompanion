@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.serialization.NavKeySerializer
 import androidx.savedstate.compose.serialization.serializers.MutableStateSerializer
+import com.arkhamcompanion.ui.decks.DeckDestination
 
 /**
  * Create a navigation state that persists config changes and process death.
@@ -60,6 +61,11 @@ class NavigationState(
     var topLevelRoute: NavKey by topLevelRoute
 
     var navigationType: NavigationType by mutableStateOf(NavigationType.TopLevel)
+
+    val hideBottomBar: Boolean
+        get() = backStacks[TopLevelRoute.Decks]
+            ?.any { it is DeckDestination }
+            ?: false
 
     val stacksInUse: List<NavKey>
         get() = if (topLevelRoute == startRoute) {
