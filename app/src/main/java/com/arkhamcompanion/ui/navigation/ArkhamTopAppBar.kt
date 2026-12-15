@@ -33,6 +33,7 @@ import com.arkhamcompanion.R
 import com.arkhamcompanion.ui.components.ArkhamIconText
 import com.arkhamcompanion.ui.icons.IconGlyph
 import com.arkhamcompanion.ui.theme.CustomTheme
+import com.arkhamcompanion.ui.theme.Light30
 
 @Composable
 fun ArkhamTopAppBar(
@@ -97,7 +98,7 @@ fun ArkhamTopAppBar(
                     Text(
                         text = stringResource(R.string.reconnect_account),
                         style = CustomTheme.typography.small,
-                        color = CustomTheme.colors.l30,
+                        color = Light30,
                         modifier = Modifier.padding(8.dp),
                     )
                 }

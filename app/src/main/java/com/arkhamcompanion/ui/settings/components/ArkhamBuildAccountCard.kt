@@ -23,6 +23,7 @@ import com.arkhamcompanion.ui.components.ArkhamSurfaceButtonGroup
 import com.arkhamcompanion.ui.components.iconSize
 import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
+import com.arkhamcompanion.ui.theme.Light30
 
 @Composable
 fun ArkhamBuildAccountCard(
@@ -54,13 +55,13 @@ fun ArkhamBuildAccountCard(
                     Text(
                         text = stringResource(R.string.account_error),
                         style = CustomTheme.typography.small,
-                        color = CustomTheme.colors.l30,
+                        color = Light30,
                     )
 
                     Text(
                         text = stringResource(R.string.reconnect_account),
                         style = CustomTheme.typography.small,
-                        color = CustomTheme.colors.l30,
+                        color = CustomTheme.colors.warnText,
                     )
                 }
             }
