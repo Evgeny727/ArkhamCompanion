@@ -8,7 +8,6 @@ import com.arkhamcompanion.domain.enums.CardSubType
 import com.arkhamcompanion.domain.enums.CardType
 import com.arkhamcompanion.domain.enums.CardsSearchTarget
 import com.arkhamcompanion.domain.enums.Faction
-import com.arkhamcompanion.domain.model.cards.AssetFilter
 import com.arkhamcompanion.domain.model.cards.CardFilters
 import com.arkhamcompanion.domain.model.cards.CardInvestigatorAccessFields
 import com.arkhamcompanion.domain.model.cards.CardSearchConfig
@@ -16,12 +15,9 @@ import com.arkhamcompanion.domain.model.cards.CardSearchOptions
 import com.arkhamcompanion.domain.model.cards.CardSearchPreferences
 import com.arkhamcompanion.domain.model.cards.CardpoolFilter
 import com.arkhamcompanion.domain.model.cards.CardpoolTarget
-import com.arkhamcompanion.domain.model.cards.CostFilter
 import com.arkhamcompanion.domain.model.cards.DeckOption
 import com.arkhamcompanion.domain.model.cards.EnemyFilter
-import com.arkhamcompanion.domain.model.cards.HealthSanityFilter
 import com.arkhamcompanion.domain.model.cards.InvestigatorAccessConfig
-import com.arkhamcompanion.domain.model.cards.LevelFilter
 import com.arkhamcompanion.domain.model.cards.LocationFilter
 import com.arkhamcompanion.domain.model.cards.NullableIntRange
 import com.arkhamcompanion.domain.model.cards.Ownership
@@ -274,7 +270,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearCardpoolFilter() {
         updateCardFilters {
-            it.copy(cardpoolFilter = null)
+            it.copy(cardpoolFilter = defaultFilters.cardpoolFilter)
         }
     }
 
@@ -373,7 +369,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearLevelFilter() {
         updateCardFilters {
-            it.copy(levelFilter = LevelFilter())
+            it.copy(levelFilter = defaultFilters.levelFilter)
         }
     }
 
@@ -385,7 +381,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearTypesFilter() {
         updateCardFilters {
-            it.copy(types = persistentSetOf())
+            it.copy(types = defaultFilters.types)
         }
     }
 
@@ -397,7 +393,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearSubTypesFilter() {
         updateCardFilters {
-            it.copy(subTypes = persistentSetOf())
+            it.copy(subTypes = defaultFilters.subTypes)
         }
     }
 
@@ -411,7 +407,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearCostFilter() {
         updateCardFilters {
-            it.copy(costFilter = CostFilter())
+            it.copy(costFilter = defaultFilters.costFilter)
         }
     }
 
@@ -456,7 +452,7 @@ class CardsViewModel @AssistedInject constructor(
     fun clearSkillsFilter() {
         updateCardFilters {
             it.copy(
-                skillsFilter = SkillsFilter()
+                skillsFilter = defaultFilters.skillsFilter
             )
         }
     }
@@ -469,7 +465,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearActionsFilter() {
         updateCardFilters {
-            it.copy(actions = persistentSetOf())
+            it.copy(actions = defaultFilters.actions)
         }
     }
 
@@ -481,7 +477,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearTraitsFilter() {
         updateCardFilters {
-            it.copy(traits = persistentSetOf())
+            it.copy(traits = defaultFilters.traits)
         }
     }
 
@@ -495,7 +491,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearAssetsFilter() {
         updateCardFilters {
-            it.copy(assetFilter = AssetFilter())
+            it.copy(assetFilter = defaultFilters.assetFilter)
         }
     }
 
@@ -510,7 +506,7 @@ class CardsViewModel @AssistedInject constructor(
     fun clearSlotsFilter() {
         updateCardFilters {
             it.copy(assetFilter = it.assetFilter.copy(
-                slots = persistentSetOf()
+                slots = defaultFilters.assetFilter.slots
             ))
         }
     }
@@ -526,14 +522,14 @@ class CardsViewModel @AssistedInject constructor(
     fun clearUsesFilter() {
         updateCardFilters {
             it.copy(assetFilter = it.assetFilter.copy(
-                uses = persistentSetOf()
+                uses = defaultFilters.assetFilter.uses
             ))
         }
     }
 
     fun clearHealthSanityFilter() {
         updateCardFilters {
-            it.copy(healthSanityFilter = HealthSanityFilter())
+            it.copy(healthSanityFilter = defaultFilters.healthSanityFilter)
         }
     }
 
@@ -585,7 +581,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearEnemiesFilter() {
         updateCardFilters {
-            it.copy(enemyFilter = EnemyFilter())
+            it.copy(enemyFilter = defaultFilters.enemyFilter)
         }
     }
 
@@ -597,7 +593,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearLocationsFilter() {
         updateCardFilters {
-            it.copy(locationFilter = LocationFilter())
+            it.copy(locationFilter = defaultFilters.locationFilter)
         }
     }
 
@@ -609,7 +605,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearEncounterSetsFilter() {
         updateCardFilters {
-            it.copy(encounterSets = persistentSetOf())
+            it.copy(encounterSets = defaultFilters.encounterSets)
         }
     }
 
@@ -629,6 +625,22 @@ class CardsViewModel @AssistedInject constructor(
         }
     }
 
+    fun toggleRewardsFilter(value: Boolean) {
+        updateCardFilters {
+            it.copy(
+                rewardsFilter = if (it.rewardsFilter == value) null else value
+            )
+        }
+    }
+
+    fun clearRewardsFilter() {
+        updateCardFilters {
+            it.copy(
+                rewardsFilter = defaultFilters.rewardsFilter
+            )
+        }
+    }
+
     fun toggleOfficialFilter(value: Boolean) {
         updateCardFilters {
             it.copy(
@@ -640,7 +652,7 @@ class CardsViewModel @AssistedInject constructor(
     fun clearOfficialFilter() {
         updateCardFilters {
             it.copy(
-                officialFilter = null
+                officialFilter = defaultFilters.officialFilter
             )
         }
     }
@@ -648,7 +660,7 @@ class CardsViewModel @AssistedInject constructor(
     fun clearPropertiesFilter() {
         updateCardFilters {
             it.copy(
-                propertiesFilter = PropertiesFilter()
+                propertiesFilter = defaultFilters.propertiesFilter
             )
         }
     }
@@ -677,7 +689,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearPacksFilter() {
         updateCardFilters {
-            it.copy(packs = ArkhamCollection())
+            it.copy(packs = defaultFilters.packs)
         }
     }
 
@@ -697,7 +709,7 @@ class CardsViewModel @AssistedInject constructor(
 
     fun clearIllustratorsFilter() {
         updateCardFilters {
-            it.copy(illustrators = persistentSetOf())
+            it.copy(illustrators = defaultFilters.illustrators)
         }
     }
 

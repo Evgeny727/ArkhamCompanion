@@ -284,7 +284,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                     ?: DEFAULT_INVESTIGATOR_SORT_ORDER,
                 ignoreCollection = preferences[IGNORE_COLLECTION] ?: true,
                 collection = preferences[COLLECTION]?.let { json.decodeFromString<ArkhamCollection>(it) }
-                    ?: ArkhamCollection()
+                    ?: ArkhamCollection(),
+                unlockAllRewards = preferences[UNLOCK_ALL_REWARDS] ?: true,
+                unlockedRewards = preferences[REWARDS]?.split(",")?.filter { it.isNotBlank() }?.toSet()
+                    ?: emptySet()
             )
         }
 

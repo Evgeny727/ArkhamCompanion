@@ -127,6 +127,13 @@ internal fun buildSearchCardsQuery(searchConfig: CardSearchConfig): RoomRawQuery
         packs to reprints
     }
 
+    val rewardsQuery = if (
+        searchConfig.filters.rewardsFilter == null &&
+        !searchConfig.preferences.unlockAllRewards
+    ) {
+        searchConfig.preferences.unlockedRewards.joinToString(",") { "'$it'" }
+    } else ""
+
     val rankedQueryPart = CardsDao.RANKED_CARDS_QUERY.trimIndent()
 
     val spoilerQueryPart = if (searchConfig.spoiler) {
@@ -248,6 +255,12 @@ internal fun buildSearchCardsQuery(searchConfig: CardSearchConfig): RoomRawQuery
                             )""".trimIndent()
                         }
                     }
+                }
+                ${if (rewardsQuery.isNotEmpty()) 
+                    """ AND (
+                        NOT (c.encounter_code IS NOT NULL AND c.xp IS NOT NULL)
+                        OR c.code IN ($rewardsQuery)
+                    )""".trimIndent() else ""
                 }
                 ${if (filterClause.isNotBlank())
                     """ AND EXISTS (
@@ -801,6 +814,10 @@ internal fun CardFilters.buildFiltersQuery(alias: String): String {
                 })
                     """.trimIndent())
             }
+        }
+
+        rewardsFilter?.let { showAllRewards ->
+            if (!showAllRewards) add("NOT (c.encounter_code IS NOT NULL AND c.xp IS NOT NULL)")
         }
 
         officialFilter?.let { official ->

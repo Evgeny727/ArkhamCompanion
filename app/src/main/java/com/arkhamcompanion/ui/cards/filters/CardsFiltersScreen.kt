@@ -781,6 +781,46 @@ fun CardsFiltersScreen(
             HorizontalDivider(color = CustomTheme.colors.divider)
         }
 
+        if (CardsGraphFilter.RewardsFilter in availableFilters) {
+            item("rewards_section", "section") {
+                val allRewardsText = stringResource(R.string.all_rewards)
+                val noRewardsText = stringResource(R.string.none)
+                val label = stringResource(R.string.unlocked_rewards)
+                val defaultText = stringResource(R.string.default_text)
+                val colon = LocalLanguage.current.colon
+                val isCollapsed = filtersUiState.collapsedSections[FilterSection.Rewards] ?: true
+                val isDefaultValues = filters.rewardsFilter == defaultFilters.rewardsFilter
+
+                CollapsableFiltersSection(
+                    label = "$label$colon" + if (isDefaultValues) defaultText
+                    else if (filters.officialFilter == true) allRewardsText else noRewardsText,
+                    isNotCollapsed = !isCollapsed,
+                    onCollapseChange = {
+                        cardsFiltersViewModel.toggleSection(FilterSection.Rewards)
+                    },
+                    onSectionClear = cardsViewModel::clearRewardsFilter,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
+                        .animateContentSize()
+                ) {
+                    ArkhamSingleToggleButtonGroup(
+                        values = persistentListOf(true, false),
+                        selectedValue = filters.rewardsFilter,
+                        onValueToggle = cardsViewModel::toggleRewardsFilter,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { showAll ->
+                        Text(
+                            text = if (showAll) allRewardsText else noRewardsText,
+                            style = CustomTheme.typography.small
+                        )
+                    }
+                }
+
+                HorizontalDivider(color = CustomTheme.colors.divider)
+            }
+        }
+
         item("official_section", "section") {
             val officialOnlyText = stringResource(R.string.official_only)
             val fanmadeOnlyText = stringResource(R.string.fanmade_only)

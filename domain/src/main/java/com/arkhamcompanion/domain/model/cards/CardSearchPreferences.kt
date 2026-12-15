@@ -14,5 +14,7 @@ data class CardSearchPreferences(
     val mythosSortOrder: List<String> = DEFAULT_MYTHOS_SORT_ORDER,
     val investigatorSortOrder: String = DEFAULT_INVESTIGATOR_SORT_ORDER,
     val ignoreCollection: Boolean = true,
-    val collection: ArkhamCollection = ArkhamCollection()
+    val collection: ArkhamCollection = ArkhamCollection(),
+    val unlockAllRewards: Boolean = true,
+    val unlockedRewards: Set<String> = emptySet()
 )

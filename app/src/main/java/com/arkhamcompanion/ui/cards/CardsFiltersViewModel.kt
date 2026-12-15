@@ -31,7 +31,7 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 enum class FilterSection {
-    Level, Cost, Skills, HealthSanity, Properties, Official, Ownership,
+    Level, Cost, Skills, HealthSanity, Properties, Official, Rewards, Ownership,
     Fight, Evade, Damage, Horror, Shroud, Clues, InvestigatorSkills
 }
 

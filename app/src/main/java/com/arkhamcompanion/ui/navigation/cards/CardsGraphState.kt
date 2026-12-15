@@ -34,6 +34,7 @@ enum class CardsGraphFilter {
     EnemyFilter,
     LocationFilter,
     EncounterSetFilter,
+    RewardsFilter,
 }
 
 val MAIN_CARDS_GRAPH_FILTERS = CardsGraphFilter.entries
