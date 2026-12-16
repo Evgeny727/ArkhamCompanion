@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.intl.Locale
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.arkhamcompanion.domain.model.auth.ArkhamOAuthCallback
 import com.arkhamcompanion.domain.model.auth.ArkhamOAuthCallbackActions
 import com.arkhamcompanion.domain.model.auth.AuthorizationCodeGrant
@@ -41,7 +41,7 @@ val LocalThemeIsDark = compositionLocalOf { false }
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var viewModel: AppViewModel
+    private val viewModel: AppViewModel by viewModels()
     private var appUpdateManager: AppUpdateManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,7 +58,6 @@ class MainActivity : AppCompatActivity() {
         if (isPlayServicesAvailable == ConnectionResult.SUCCESS) maybeCheckForUpdate()
 
         setContent {
-            viewModel = hiltViewModel<AppViewModel>(this)
             val lang = Locale.current.toLanguageTag()
             val langTag = viewModel.resolveLanguageTag(lang)
             val scaleFactor by viewModel.scaleFactorState.collectAsState()

@@ -10,7 +10,6 @@ import com.arkhamcompanion.domain.model.cards.CardpoolFilter
 import com.arkhamcompanion.domain.model.cards.CardpoolTarget
 import com.arkhamcompanion.domain.model.cards.DeckOption
 import com.arkhamcompanion.domain.model.cards.InvestigatorAccessConfig
-import com.arkhamcompanion.domain.model.cards.LimitedAccessFilter
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.decks.Selections
 import com.arkhamcompanion.domain.utils.Filter
