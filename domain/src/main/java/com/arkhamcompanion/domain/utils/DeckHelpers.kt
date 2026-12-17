@@ -15,11 +15,27 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlin.math.roundToInt
 
-fun CardInvestigatorAccessFields.countsTowardDeckSize(): Boolean =
-    (encounterCode == null || xp != null) &&
+private fun CardInvestigatorAccessFields.countsTowardDeckSize(): Boolean =
+    (encounterCode == null || isRewardCard()) &&
             subType == null &&
             !permanent &&
             xp != null
+
+fun CardInvestigatorAccessFields.isRewardCard(): Boolean =
+    encounterCode != null && xp != null
+
+fun CardInvestigatorAccessFields.deckCount(quantity: Int, ignoreDeckLimitSlots: DeckSlots): Int {
+    val invertedQuantity = maxOf(
+        0,
+        minOf(quantity, ignoreDeckLimitSlots[code] ?: 0),
+    )
+
+    return if (countsTowardDeckSize()) {
+        maxOf(quantity - invertedQuantity, 0)
+    } else {
+        invertedQuantity
+    }
+}
 
 private data class Insert(
     val edit: String,

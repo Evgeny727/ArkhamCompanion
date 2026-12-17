@@ -34,7 +34,6 @@ import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.model.cards.AttachmentIcon
 import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
-import com.arkhamcompanion.domain.utils.EnvironmentClassifier
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.LOST_HOMUNCULUS
 import com.arkhamcompanion.domain.utils.orZero
 import com.arkhamcompanion.ui.cards.components.CardListItem
@@ -76,11 +75,12 @@ fun DeckScreen(
     val attachmentSlots by deckViewModel.groupedAttachments.collectAsState()
     val bondedSlots by deckViewModel.bondedSlots.collectAsState()
     val tabooSetsList by deckViewModel.tabooSetIds.collectAsState()
-    val deckbuildingPacks by deckViewModel.deckbuildingPacks.collectAsState()
     val collection by deckViewModel.collection.collectAsState()
     val deckOptions by deckViewModel.deckOptionsWithSelection.collectAsState()
     val cardsCount by deckViewModel.cardsCount.collectAsState()
     val totalCardsCount by deckViewModel.totalCardsCount.collectAsState()
+
+    val resolvedEnvironment by deckViewModel.resolvedEnvironment.collectAsState()
 
     val bondedCount = remember(bondedSlots) { bondedSlots.sumOf { it.quantity } }
 
@@ -89,13 +89,6 @@ fun DeckScreen(
         val unspentXp = availableXp - (resolvedDeck.deck.xpSpent ?: 0)
 
         pluralStringResource(R.plurals.unspent_xp, unspentXp, unspentXp)
-    }
-
-    val environmentClassifier = remember(deckbuildingPacks) {
-        EnvironmentClassifier(deckbuildingPacks)
-    }
-    val resolvedEnvironment = remember(resolvedDeck.deck.meta.cardPool, environmentClassifier) {
-        environmentClassifier.resolve(resolvedDeck.deck.meta.cardPool)
     }
 
     val styles = rememberCardTextStyles(flavorText = false)

@@ -107,7 +107,7 @@ private fun JsonObject.toDeckMeta(
     attachments = extractStringMap("attachments_").mapValues { (_, value) ->
         value.toDeckSlots()
     }.filterValues { it.isNotEmpty() }.toImmutableMap(),
-    fanmadeContent = get("fan_made_content")?.jsonObject?.toFanMadeContent().orEmpty()
+    fanmadeCards = get("fan_made_content")?.jsonObject?.toFanMadeContent().orEmpty()
 )
 
 private fun JsonObject.extractStringMap(prefix: String): Map<String, String> =

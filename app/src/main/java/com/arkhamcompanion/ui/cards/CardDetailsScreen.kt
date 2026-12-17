@@ -200,7 +200,7 @@ fun CardDetailsScreen(
                     )
                 ) {
                     val isInvestigator = cardDetailsWithRelations?.card?.details?.cardDetails?.run {
-                        type == CardType.Investigator && encounterCode == null && code != LOST_HOMUNCULUS
+                        type == CardType.Investigator && deckOptions.orEmpty().isNotEmpty()
                     } ?: false
 
                     val isParallel = cardDetailsWithRelations?.cardRelations?.parallel != null

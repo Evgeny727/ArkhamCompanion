@@ -27,7 +27,7 @@ class GetResolvedDeckByIdFlowUseCase(
             val investigator = resolveInvestigator(
                 investigatorCode = investigatorCode,
                 parallelCode = deck.meta.alternateFrontCode ?: deck.meta.alternateBackCode,
-                fanmadeContent = deck.meta.fanmadeContent,
+                fanmadeContent = deck.meta.fanmadeCards,
                 tabooId = deck.tabooId
             )
 
@@ -84,6 +84,6 @@ class GetResolvedDeckByIdFlowUseCase(
             addAll(deck.slots.keys)
             addAll(deck.meta.extraDeck.keys)
 
-            removeAll(deck.meta.fanmadeContent.keys)
+            removeAll(deck.meta.fanmadeCards.keys)
         }
 }

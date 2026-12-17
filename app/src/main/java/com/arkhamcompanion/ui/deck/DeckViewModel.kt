@@ -10,6 +10,7 @@ import com.arkhamcompanion.domain.model.decks.AttachmentInfo
 import com.arkhamcompanion.domain.model.decks.AttachmentSlots
 import com.arkhamcompanion.domain.model.decks.DeckCardItem
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
+import com.arkhamcompanion.domain.model.decks.ResolvedEnvironment
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.settings.ArkhamCollection
 import com.arkhamcompanion.domain.repository.CardsRepository
@@ -18,8 +19,9 @@ import com.arkhamcompanion.domain.repository.MetaRepository
 import com.arkhamcompanion.domain.repository.UserPreferencesRepository
 import com.arkhamcompanion.domain.usecase.GetDeckbuildingPacksFlowUseCase
 import com.arkhamcompanion.domain.usecase.GetResolvedDeckByIdFlowUseCase
+import com.arkhamcompanion.domain.utils.EnvironmentClassifier
 import com.arkhamcompanion.domain.utils.applyCustomizations
-import com.arkhamcompanion.domain.utils.countsTowardDeckSize
+import com.arkhamcompanion.domain.utils.deckCount
 import com.arkhamcompanion.domain.utils.getSelectedCardCodes
 import com.arkhamcompanion.domain.utils.orEmpty
 import com.arkhamcompanion.domain.utils.toCardListItem
@@ -40,6 +42,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -65,10 +68,28 @@ class DeckViewModel @AssistedInject constructor(
         initialValue = null
     )
 
-    val deckbuildingPacks = getDeckbuildingPacksFlowUseCase().stateIn(
+    private val _deckbuildingPacks = getDeckbuildingPacksFlowUseCase().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = persistentListOf()
+    )
+
+    private val _environmentClassifier = combine(
+        _deckbuildingPacks,
+        resolvedDeck
+    ) { packs, deck -> packs + deck?.deck?.meta?.fanMadePacks.orEmpty() }.mapLatest { packs ->
+        EnvironmentClassifier(packs)
+    }.distinctUntilChanged()
+
+    val resolvedEnvironment = combine(
+        _environmentClassifier,
+        resolvedDeck
+    ) { classifier, deck ->
+        classifier.resolve(deck?.deck?.meta?.cardPool.orEmpty())
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = ResolvedEnvironment()
     )
 
     val tabooSetIds = metaRepository.getTaboos().stateIn(
@@ -121,20 +142,11 @@ class DeckViewModel @AssistedInject constructor(
         val resolvedSlots = slots.mapNotNull { (code, quantity) ->
             totalCardsCount += quantity
 
-            val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+            val card = deck.deck.meta.fanmadeCards[code]?.toCardListItem()
                 ?: deck.cards[code]
                 ?: return@mapNotNull null
 
-            val invertedQuantity = maxOf(
-                0,
-                minOf(quantity, deck.deck.ignoreDeckLimitSlots[code] ?: 0),
-            )
-
-            cardsCount += if (card.countsTowardDeckSize()) {
-                maxOf(quantity - invertedQuantity, 0)
-            } else {
-                invertedQuantity
-            }
+            cardsCount += card.deckCount(quantity, deck.deck.ignoreDeckLimitSlots)
 
             val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
 
@@ -147,7 +159,7 @@ class DeckViewModel @AssistedInject constructor(
                 quantity = quantity,
                 attachments = deckAttachments[code]?.let { codes ->
                     codes.mapNotNull { (code, count) ->
-                        val attachmentCard = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+                        val attachmentCard = deck.deck.meta.fanmadeCards[code]?.toCardListItem()
                             ?: deck.cards[code]
                             ?: deck.investigator.card.details.cardDetails.takeIf { it.code == code }?.toListItem()
                             ?: return@mapNotNull null
@@ -171,7 +183,7 @@ class DeckViewModel @AssistedInject constructor(
         val slots = deck?.deck?.sideSlots ?: return@mapLatest persistentListOf()
 
         slots.mapNotNull { (code, quantity) ->
-            val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+            val card = deck.deck.meta.fanmadeCards[code]?.toCardListItem()
                 ?: deck.cards[code]
                 ?: return@mapNotNull null
 
@@ -192,7 +204,7 @@ class DeckViewModel @AssistedInject constructor(
         val slots = deck?.deck?.meta?.extraDeck ?: return@mapLatest persistentListOf()
 
         slots.mapNotNull { (code, quantity) ->
-            val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+            val card = deck.deck.meta.fanmadeCards[code]?.toCardListItem()
                 ?: deck.cards[code]
                 ?: return@mapNotNull null
 
@@ -303,7 +315,7 @@ class DeckViewModel @AssistedInject constructor(
         attachments.mapNotNull { (key, attachedCards) ->
             val code = key.removePrefix("attachments_")
 
-            val attachmentCard = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+            val attachmentCard = deck.deck.meta.fanmadeCards[code]?.toCardListItem()
                 ?: deck.cards[code]
                 ?: deck.investigator.card.details.cardDetails.takeIf { it.code == code }?.toListItem()
                 ?: return@mapNotNull null
@@ -323,7 +335,7 @@ class DeckViewModel @AssistedInject constructor(
                 totalCount = attachedCards.values.sum(),
                 icon = attachment.icon,
                 cards = attachedCards.mapNotNull { (code, quantity) ->
-                    val card = deck.deck.meta.fanmadeContent[code]?.toCardListItem()
+                    val card = deck.deck.meta.fanmadeCards[code]?.toCardListItem()
                         ?: deck.cards[code]
                         ?: return@mapNotNull null
 
@@ -450,9 +462,9 @@ class DeckViewModel @AssistedInject constructor(
 
             val customizations = deck.deck.meta.customizations["cus_$code"].orEmpty()
 
-            val cardFlow = deck.deck.meta.fanmadeContent[code]
+            val cardFlow = deck.deck.meta.fanmadeCards[code]
                 ?.toCardWithRelations(
-                    findCardByCode = deck.deck.meta.fanmadeContent::get
+                    findCardByCode = deck.deck.meta.fanmadeCards::get
                 )
                 ?.let(::flowOf)
                 ?: cardsRepository.getCardWithRelationsByCodeFlow(code, tabooId)
@@ -463,7 +475,7 @@ class DeckViewModel @AssistedInject constructor(
                 } else {
                     val selectedCodes = card.card.details.cardDetails.getSelectedCardCodes(customizations)
 
-                    getCardNamesByCodeFlow(selectedCodes, deck.deck.meta.fanmadeContent).map { cardNamesByCode ->
+                    getCardNamesByCodeFlow(selectedCodes, deck.deck.meta.fanmadeCards).map { cardNamesByCode ->
                         card.applyCustomizations(
                             customizations = customizations,
                             cardNamesByCode = cardNamesByCode

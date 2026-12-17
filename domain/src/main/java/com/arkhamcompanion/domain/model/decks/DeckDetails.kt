@@ -2,8 +2,10 @@ package com.arkhamcompanion.domain.model.decks
 
 import com.arkhamcompanion.domain.enums.DeckSource
 import com.arkhamcompanion.domain.model.cards.FullFanMadeCard
+import com.arkhamcompanion.domain.model.meta.Pack
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.toImmutableList
 
 data class DeckDetails(
     val id: String,
@@ -39,7 +41,8 @@ data class DeckMeta(
     val extraDeck: DeckSlots,
     val customizations: ImmutableMap<String, ImmutableList<Customization>>,
     val attachments: ImmutableMap<String, DeckSlots>,
-    val fanmadeContent: ImmutableMap<String, FullFanMadeCard>,
+    val fanmadeCards: ImmutableMap<String, FullFanMadeCard>,
+    val fanMadePacks: ImmutableList<Pack> = fanmadeCards.map { it.value.pack }.distinct().toImmutableList()
 )
 
 data class Customization(
