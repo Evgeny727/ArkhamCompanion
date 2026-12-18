@@ -221,7 +221,10 @@ private fun filterRestrictions(
     when {
         investigator.isNotEmpty() -> config.investigatorId in investigator
 
-        faction.isNotEmpty() -> config.investigatorFaction in faction
+        faction.isNotEmpty() -> {
+            config.investigatorId in GENERIC_CUSTOM_INVESTIGATORS ||
+                    config.investigatorFaction in faction
+        }
 
         trait.isNotEmpty() -> {
             config.investigatorId in GENERIC_CUSTOM_INVESTIGATORS
