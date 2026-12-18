@@ -509,12 +509,14 @@ fun EntryProviderScope<NavKey>.decksEntries(
         val extraSlots by deckViewModel.sortedExtraSlots.collectAsState()
         val attachmentSlots by deckViewModel.groupedAttachments.collectAsState()
         val bondedSlots by deckViewModel.bondedSlots.collectAsState()
+        val limitedSlots by deckViewModel.limitedSlots.collectAsState()
 
         val isInvestigator = backStackEntry.cardType is DeckCardType.Investigator
 
         val cards = remember(
             backStackEntry.cardType,
             attachmentSlots,
+            limitedSlots,
             bondedSlots,
             extraSlots,
             sideSlots,
@@ -526,6 +528,7 @@ fun EntryProviderScope<NavKey>.decksEntries(
                 DeckCardType.ExtraSlots -> extraSlots
                 DeckCardType.SideSlots -> sideSlots
                 DeckCardType.Slots -> slots
+                is DeckCardType.LimitedSlots -> limitedSlots.getOrNull(type.index)?.cards.orEmpty()
                 else -> persistentListOf()
             }
         }
@@ -586,6 +589,10 @@ fun EntryProviderScope<NavKey>.decksEntries(
                 DeckCardType.SideSlots -> stringResource(R.string.side_deck)
                 DeckCardType.Slots -> stringResource(R.string.deck_cards)
                 DeckCardType.Investigator -> stringResource(R.string.investigator)
+                is DeckCardType.LimitedSlots -> {
+                    limitedSlots.getOrNull(type.index)?.option?.name
+                        ?: stringResource(R.string.limited_slots)
+                }
             },
             subtitle = null,
             color = factionColor?.background,

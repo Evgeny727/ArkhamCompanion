@@ -9,10 +9,12 @@ import com.arkhamcompanion.domain.model.cards.uuidOrCode
 import com.arkhamcompanion.domain.model.decks.AttachmentInfo
 import com.arkhamcompanion.domain.model.decks.AttachmentSlots
 import com.arkhamcompanion.domain.model.decks.DeckCardItem
+import com.arkhamcompanion.domain.model.decks.LimitedSlotOccupation
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.model.decks.ResolvedEnvironment
 import com.arkhamcompanion.domain.model.decks.Selection
 import com.arkhamcompanion.domain.model.settings.ArkhamCollection
+import com.arkhamcompanion.domain.repository.AnalyticsRepository
 import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.DEFAULT_PLAYER_SORT_ORDER
 import com.arkhamcompanion.domain.repository.MetaRepository
@@ -23,6 +25,7 @@ import com.arkhamcompanion.domain.utils.EnvironmentClassifier
 import com.arkhamcompanion.domain.utils.applyCustomizations
 import com.arkhamcompanion.domain.utils.deckCount
 import com.arkhamcompanion.domain.utils.getSelectedCardCodes
+import com.arkhamcompanion.domain.utils.mapCardsToDeckOptions
 import com.arkhamcompanion.domain.utils.orEmpty
 import com.arkhamcompanion.domain.utils.toCardListItem
 import com.arkhamcompanion.domain.utils.toCardWithRelations
@@ -59,7 +62,8 @@ class DeckViewModel @AssistedInject constructor(
     getDeckbuildingPacksFlowUseCase: GetDeckbuildingPacksFlowUseCase,
     private val metaRepository: MetaRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
-    private val cardsRepository: CardsRepository
+    private val cardsRepository: CardsRepository,
+    private val analyticsRepository: AnalyticsRepository
 ) : ViewModel() {
 
     val resolvedDeck: StateFlow<ResolvedDeck?> = getResolvedDeckByIdFlowUseCase(deckId).stateIn(
@@ -221,7 +225,7 @@ class DeckViewModel @AssistedInject constructor(
         }.toPersistentList()
     }
 
-    val deckOptions = combine(
+    private val _deckOptionsAndAllocation = combine(
         resolvedDeck,
         _slots
     ) { deck, slots -> deck to slots }.mapLatest { (deck, slots) ->
@@ -231,7 +235,7 @@ class DeckViewModel @AssistedInject constructor(
             } else {
                 card.details.cardDetails.deckOptions.orEmpty()
             }
-        } ?: return@mapLatest persistentListOf()
+        } ?: persistentListOf()
 
         val cardsOptions = slots.flatMap { (card, _) ->
             card.deckOptions?.mapIndexed { index, option ->
@@ -246,14 +250,17 @@ class DeckViewModel @AssistedInject constructor(
             }.orEmpty()
         }
 
-        (investigatorOptions + cardsOptions).toImmutableList()
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = persistentListOf()
-    )
+        val allOptions = (investigatorOptions + cardsOptions).toImmutableList()
 
-    val deckOptionsWithSelection = deckOptions.mapLatest { options ->
+        allOptions to mapCardsToDeckOptions(
+            cards = slots,
+            deckOptions = allOptions,
+            selections = deck?.deck?.meta?.selections.orEmpty(),
+            logMessage = analyticsRepository::logMessage
+        )
+    }.distinctUntilChanged()
+
+    val deckOptionsWithSelection = _deckOptionsAndAllocation.mapLatest { (options, _) ->
         options.filter { option ->
             option.factionSelect.isNotEmpty() ||
             option.optionSelect.isNotEmpty()
@@ -307,6 +314,28 @@ class DeckViewModel @AssistedInject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = null
+    )
+
+    val limitedSlots = _deckOptionsAndAllocation.mapLatest { (options, allocation) ->
+        val limitedSlotIndexes = options.mapIndexed { index, option -> index to option }
+            .filter { (_, option) -> option.limit != null }
+
+        if (limitedSlotIndexes.isEmpty()) return@mapLatest persistentListOf()
+
+        limitedSlotIndexes.map { (index, option) ->
+            val cards = allocation.cardsByOption[index]?.toImmutableList().orEmpty()
+
+            LimitedSlotOccupation(
+                cards = cards,
+                totalCount = cards.sumOf { it.quantity },
+                index = index,
+                option = option,
+            )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
     )
 
     val groupedAttachments = resolvedDeck.mapLatest { deck ->

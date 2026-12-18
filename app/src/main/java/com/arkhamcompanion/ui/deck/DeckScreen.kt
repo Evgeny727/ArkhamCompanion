@@ -74,6 +74,7 @@ fun DeckScreen(
     val extraSlots by deckViewModel.groupedExtraSlots.collectAsState()
     val attachmentSlots by deckViewModel.groupedAttachments.collectAsState()
     val bondedSlots by deckViewModel.bondedSlots.collectAsState()
+    val limitedSlots by deckViewModel.limitedSlots.collectAsState()
     val tabooSetsList by deckViewModel.tabooSetIds.collectAsState()
     val collection by deckViewModel.collection.collectAsState()
     val deckOptions by deckViewModel.deckOptionsWithSelection.collectAsState()
@@ -121,13 +122,15 @@ fun DeckScreen(
                 collection = collection,
                 styleResolver = styleResolver,
                 flavorStyleResolver = flavorStyleResolver,
-                modifier = Modifier.padding(bottom = 8.dp).clickable {
-                    onCardClick(
-                        frontDetails.cardDetails.code,
-                        frontDetails.cardDetails.tabooSetId,
-                        DeckCardType.Investigator
-                    )
-                }
+                modifier = Modifier
+                    .padding(bottom = 8.dp)
+                    .clickable {
+                        onCardClick(
+                            frontDetails.cardDetails.code,
+                            frontDetails.cardDetails.tabooSetId,
+                            DeckCardType.Investigator
+                        )
+                    }
             )
 
             if (card.details.cardDetails.code != LOST_HOMUNCULUS) {
@@ -141,13 +144,15 @@ fun DeckScreen(
                     cardDetailsWithPackInfo = backDetails,
                     styleResolver = styleResolver,
                     flavorStyleResolver = flavorStyleResolver,
-                    modifier = Modifier.clickable {
-                        onCardClick(
-                            backDetails.cardDetails.code,
-                            backDetails.cardDetails.tabooSetId,
-                            DeckCardType.Investigator
-                        )
-                    }.padding(bottom = 8.dp)
+                    modifier = Modifier
+                        .clickable {
+                            onCardClick(
+                                backDetails.cardDetails.code,
+                                backDetails.cardDetails.tabooSetId,
+                                DeckCardType.Investigator
+                            )
+                        }
+                        .padding(bottom = 8.dp)
                 )
             }
         }
@@ -466,6 +471,40 @@ fun DeckScreen(
                 ) {
                     Text(
                         text = "×${card.quantity}",
+                        style = CustomTheme.typography.text
+                    )
+                }
+            }
+        }
+
+        limitedSlots.forEachIndexed { index, (entries, totalCount, _, option) ->
+            item("limited_option_slots_header_${option.name}_$index", "header") {
+                DeckSlotsHeader(
+                    title = (option.name ?: stringResource(R.string.limited_slots)) +
+                            " ($totalCount / ${option.limit.orZero()})",
+                    factionColor = factionColor,
+                )
+            }
+
+            items(
+                items = entries,
+                key = { "limited_slots_${option.name}_${index}_${it.card.id}" },
+                contentType = { "card" }
+            ) { (card, quantity, _) ->
+                CardListItem(
+                    cardListItem = card,
+                    rowHeight = cardRowHeight,
+                    isFavorite = false,
+                    onClick = {
+                        onCardClick(
+                            card.code,
+                            resolvedDeck.deck.tabooId,
+                            DeckCardType.LimitedSlots(index)
+                        )
+                    },
+                ) {
+                    Text(
+                        text = "×$quantity",
                         style = CustomTheme.typography.text
                     )
                 }

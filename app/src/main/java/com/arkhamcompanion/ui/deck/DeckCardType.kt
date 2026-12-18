@@ -17,6 +17,9 @@ sealed interface DeckCardType {
     object Bonded : DeckCardType
 
     @Serializable
+    data class LimitedSlots(val index: Int) : DeckCardType
+
+    @Serializable
     object SideSlots : DeckCardType
 
     @Serializable
