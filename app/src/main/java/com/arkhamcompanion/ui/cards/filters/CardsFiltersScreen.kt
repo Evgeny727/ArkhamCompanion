@@ -793,7 +793,7 @@ fun CardsFiltersScreen(
 
                 CollapsableFiltersSection(
                     label = "$label$colon" + if (isDefaultValues) defaultText
-                    else if (filters.officialFilter == true) allRewardsText else noRewardsText,
+                        else if (filters.rewardsFilter == true) allRewardsText else noRewardsText,
                     isNotCollapsed = !isCollapsed,
                     onCollapseChange = {
                         cardsFiltersViewModel.toggleSection(FilterSection.Rewards)
