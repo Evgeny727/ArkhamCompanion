@@ -7,7 +7,9 @@ import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.repository.AnalyticsRepository
 import com.arkhamcompanion.domain.repository.CardsRepository
 import com.arkhamcompanion.domain.repository.DecksRepository
+import com.arkhamcompanion.domain.utils.SpecialCardCodes.RANDOM_BASIC_WEAKNESS
 import com.arkhamcompanion.domain.utils.toCardWithRelations
+import com.arkhamcompanion.domain.utils.toListItem
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.firstOrNull
@@ -39,15 +41,32 @@ class GetResolvedDeckByIdFlowUseCase(
                 return@flow
             }
 
-            val cardCodes = collectCardCodes(deck)
+            val cardCodes = collectCardCodes(deck) + RANDOM_BASIC_WEAKNESS
 
             val cards = cardsRepository.getDeckCardsByCodes(cardCodes.toList(), deck.tabooId)
+            //Required cards to reference their names in error state when they're missing
+            val requiredCards = investigator.cardRelations.requiredCards.flatMap {
+                listOfNotNull(
+                    it.details.cardDetails.toListItem(),
+                    it.backDetails?.cardDetails?.toListItem()
+                )
+            } + investigator.cardRelations.sideDeckRequiredCards.flatMap {
+                listOfNotNull(
+                    it.details.cardDetails.toListItem(),
+                    it.backDetails?.cardDetails?.toListItem()
+                )
+            } + investigator.cardRelations.parallelCards.flatMap {
+                listOfNotNull(
+                    it.details.cardDetails.toListItem(),
+                    it.backDetails?.cardDetails?.toListItem()
+                )
+            }
 
             emit(
                 ResolvedDeck(
                     deck = deck,
                     investigator = investigator,
-                    cards = cards.associateBy { it.code }.toImmutableMap(),
+                    cards = (cards + requiredCards).distinctBy { it.code }.associateBy { it.code }.toImmutableMap(),
                 )
             )
         }
