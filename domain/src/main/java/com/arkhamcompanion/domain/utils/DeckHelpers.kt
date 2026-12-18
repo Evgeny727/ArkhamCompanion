@@ -9,6 +9,7 @@ import com.arkhamcompanion.domain.model.cards.CustomizationTextChange
 import com.arkhamcompanion.domain.model.decks.Customization
 import com.arkhamcompanion.domain.model.decks.CustomizationChoiceValue
 import com.arkhamcompanion.domain.model.decks.CustomizationUpgrade
+import com.arkhamcompanion.domain.model.decks.DeckSlots
 import com.arkhamcompanion.domain.objects.CardSortOrder.sortBySlotOrder
 import com.arkhamcompanion.domain.objects.CardTextParser
 import kotlinx.collections.immutable.toImmutableList

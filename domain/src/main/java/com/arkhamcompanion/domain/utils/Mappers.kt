@@ -9,6 +9,7 @@ import com.arkhamcompanion.domain.model.cards.FullFanMadeCard
 import com.arkhamcompanion.domain.model.cards.RelatedCard
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
 
 fun Int?.realCardCost(typeCode: String?, permanent: Boolean): String? {
     if (typeCode != "asset" && typeCode != "event") return null
@@ -23,7 +24,7 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
     uuid = uuid,
     thumbnailUrl = thumbnailUrl,
     realCost = realCost,
-    cost = null,
+    cost = cost,
     xp = xp,
     permanent = permanent,
     tabooXp = tabooXp,
@@ -59,9 +60,9 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
     parallel = parallel,
     isUnique = isUnique,
     stage = stage,
-    alternateOfCode = null,
-    duplicateOfCode = null,
-    realTraits = emptySet(),
+    alternateOfCode = alternateOfCode,
+    duplicateOfCode = duplicateOfCode,
+    realTraits = realTraits,
     customizationOptions = null,
     deckOptions = null,
     deckRequirements = null,
@@ -85,7 +86,12 @@ fun FullFanMadeCard.toCardWithRelations(
 ): CardDetailsWithRelations =
     CardDetailsWithRelations(
         card = toRelatedCard(findCardByCode),
-        cardRelations = CardRelations(parallel = parallelInvestigator?.toRelatedCard(findCardByCode))
+        cardRelations = CardRelations(
+            requiredCards = deckRequirements?.card?.firstOrNull().orEmpty().mapNotNull {
+                findCardByCode(it)?.toRelatedCard(findCardByCode)
+            }.toImmutableList(),
+            parallel = parallelInvestigator?.toRelatedCard(findCardByCode)
+        )
     )
 
 private fun FullFanMadeCard.toRelatedCard(
