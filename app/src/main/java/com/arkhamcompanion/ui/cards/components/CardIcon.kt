@@ -37,14 +37,37 @@ fun CardIcon(
     factionColor: FactionColors,
     cost: String?,
     encounterCode: String?,
+    invalid: Boolean,
     inverted: Boolean = false
 ) {
     val showCost = type == CardType.Asset || type == CardType.Event || type == CardType.Skill
     val iconScaleFactor = iconScaleFactor(CustomTheme.typography.scaleFactor)
 
     Box(contentAlignment = Alignment.Center) {
-        if (showCost) CardCostIcon(xp, type, subType, faction, faction2, factionColor, cost, inverted, iconScaleFactor)
-        else CardFactionIcon( subType, faction, faction2, factionColor, encounterCode, iconScaleFactor)
+        if (showCost) {
+            CardCostIcon(
+                xp,
+                type,
+                subType,
+                faction,
+                faction2,
+                factionColor,
+                cost,
+                inverted,
+                iconScaleFactor,
+                invalid
+            )
+        }
+        else {
+            CardFactionIcon(
+                subType,
+                faction,
+                faction2,
+                factionColor,
+                encounterCode,
+                iconScaleFactor
+            )
+        }
     }
 }
 
@@ -58,7 +81,8 @@ fun CardCostIcon(
     factionColor: FactionColors,
     cost: String?,
     inverted: Boolean,
-    iconScaleFactor: Float
+    iconScaleFactor: Float,
+    invalid: Boolean = false,
 ) {
     val levelText = xp?.toString() ?: "none"
     val icon = AppIcon.fromNameCode((if (inverted) "inverted_" else "") + "level_$levelText")
@@ -72,13 +96,15 @@ fun CardCostIcon(
             )
         }
     }
+
     icon?.let {
         ArkhamScalableIconText(
             iconGlyph = icon,
             size = 32.appSp(iconScaleFactor),
-            color = if (inverted) Color.White else factionColor.text,
+            color = if (inverted) Color.White else if (invalid) CustomTheme.colors.m else factionColor.text,
         )
     }
+
     if (type == CardType.Skill) {
         val factionIcon = factionIcon(faction, faction2, subType)
         ArkhamScalableIconText(

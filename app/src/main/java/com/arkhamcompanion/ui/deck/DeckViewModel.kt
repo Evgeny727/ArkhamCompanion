@@ -1,16 +1,17 @@
 package com.arkhamcompanion.ui.deck
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithRelations
+import com.arkhamcompanion.domain.model.cards.CardpoolTarget
 import com.arkhamcompanion.domain.model.cards.DeckOption
 import com.arkhamcompanion.domain.model.cards.FullFanMadeCard
 import com.arkhamcompanion.domain.model.cards.uuidOrCode
 import com.arkhamcompanion.domain.model.decks.AttachmentInfo
 import com.arkhamcompanion.domain.model.decks.AttachmentSlots
 import com.arkhamcompanion.domain.model.decks.DeckCardItem
+import com.arkhamcompanion.domain.model.decks.DeckValidationError
 import com.arkhamcompanion.domain.model.decks.LimitedSlotOccupation
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.model.decks.ResolvedEnvironment
@@ -39,7 +40,10 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -56,6 +60,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.collections.buildSet
 
 @HiltViewModel(assistedFactory = DeckViewModel.Factory::class)
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -336,8 +341,6 @@ class DeckViewModel @AssistedInject constructor(
     }.distinctUntilChanged().mapLatest { input ->
         input ?: return@mapLatest persistentListOf()
 
-        Log.e("start", "before validation")
-
         validateDeck(
             deck = input.deck,
             slots = input.slots,
@@ -345,17 +348,31 @@ class DeckViewModel @AssistedInject constructor(
             cardPoolPackCodes = input.packCodes,
             allDeckOptions = input.options,
             logMessage = analyticsRepository::logMessage
-        ).also {
-            Log.e("end", "after validation")
-
-            it.forEach { error ->
-                Log.e("test", error.toString())
-            }
-        }
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = persistentListOf()
+    )
+
+    val illegalCards = deckErrors.mapLatest { errors ->
+        buildMap {
+            errors.forEach { error ->
+                when (error) {
+                    is DeckValidationError.CardNotInLimitedPool -> {
+                        putAll(error.details.associate { it.code to CardpoolTarget.Slots })
+                    }
+                    is DeckValidationError.Forbidden -> {
+                        putAll(error.details.associate { it.code to it.target })
+                    }
+                    else -> return@forEach
+                }
+            }
+        }.toImmutableMap()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentMapOf()
     )
 
     val limitedSlots = _deckOptionsAndAllocation.mapLatest { (options, allocation) ->

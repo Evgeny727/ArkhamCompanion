@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.arkhamcompanion.R
 import com.arkhamcompanion.domain.model.cards.AttachmentIcon
 import com.arkhamcompanion.domain.model.cards.CardListItemUiModel
+import com.arkhamcompanion.domain.model.cards.CardpoolTarget
 import com.arkhamcompanion.domain.model.decks.ResolvedDeck
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.LOST_HOMUNCULUS
 import com.arkhamcompanion.domain.utils.orZero
@@ -82,6 +83,7 @@ fun DeckScreen(
     val totalCardsCount by deckViewModel.totalCardsCount.collectAsState()
 
     val deckErrors by deckViewModel.deckErrors.collectAsState()
+    val illegalCards by deckViewModel.illegalCards.collectAsState()
 
     val resolvedEnvironment by deckViewModel.resolvedEnvironment.collectAsState()
 
@@ -363,11 +365,14 @@ fun DeckScreen(
 
                 is CardListItemUiModel.CardItem -> {
                     val card = cardItem.item.card
+                    val illegalTarget = illegalCards[card.code]
+                    val isIllegal = illegalTarget == CardpoolTarget.Slots
 
                     CardListItem(
                         cardListItem = card,
                         rowHeight = cardRowHeight,
                         isFavorite = false,
+                        invalid = isIllegal,
                         isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
                         onClick = {
                             onCardClick(
@@ -422,11 +427,14 @@ fun DeckScreen(
 
                     is CardListItemUiModel.CardItem -> {
                         val card = cardItem.item.card
+                        val illegalTarget = illegalCards[card.code]
+                        val isIllegal = illegalTarget == CardpoolTarget.ExtraSlots
 
                         CardListItem(
                             cardListItem = card,
                             rowHeight = cardRowHeight,
                             isFavorite = false,
+                            invalid = isIllegal,
                             isInLimitedSlots = resolvedDeck.deck.ignoreDeckLimitSlots[card.code] != null,
                             onClick = {
                                 onCardClick(

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -94,6 +95,7 @@ fun CardListItem(
                         CardListItemThumbnail(
                             thumbnailUrl = thumbnail,
                             factionColor = factionColor,
+                            invalid = invalid
                         )
                     }
 
@@ -106,7 +108,8 @@ fun CardListItem(
                             faction2,
                             factionColor,
                             realCost,
-                            encounterCode
+                            encounterCode,
+                            invalid = invalid
                         )
                     }
 
@@ -145,6 +148,7 @@ fun CardListItem(
 fun CardListItemThumbnail(
     thumbnailUrl: String,
     factionColor: FactionColors,
+    invalid: Boolean,
     modifier: Modifier = Modifier,
 ) {
     AsyncImage(
@@ -155,9 +159,16 @@ fun CardListItemThumbnail(
             .fillMaxHeight(0.8f)
             .aspectRatio(1f)
             .clip(CustomTheme.shapes.small)
-            .border(1.dp, factionColor.text, CustomTheme.shapes.small),
+            .border(
+                width = 1.dp,
+                color = if (invalid) CustomTheme.colors.m else factionColor.text,
+                shape = CustomTheme.shapes.small
+            ),
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        colorFilter = if (invalid) {
+            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+        } else null
     )
 }
 
@@ -180,7 +191,7 @@ fun RowScope.CardListItemName(
             invalid = invalid,
             isInLimitedSlots = isInLimitedSlots
         )
-        CardListItemSubname(cardListItem)
+        CardListItemSubname(cardListItem, invalid)
     }
 }
 
@@ -204,8 +215,7 @@ fun CardListItemNameRow(
             ArkhamScalableIconText(
                 iconGlyph = AppIcon.Unique,
                 size = 12.appSp(CustomTheme.typography.scaleFactor),
-                color = factionColor.text,
-                textDecoration = if (invalid) TextDecoration.LineThrough else null
+                color = if (invalid) CustomTheme.colors.m else factionColor.text
             )
         }
 
@@ -265,7 +275,7 @@ fun CardListItemNameRow(
 }
 
 @Composable
-fun CardListItemSubname(cardListItem: CardListItem) {
+fun CardListItemSubname(cardListItem: CardListItem, invalid: Boolean) {
     val typeName = stringResource(getLocalizedType(cardListItem.type.code))
     val subname = cardListItem.subname ?:
         if (cardListItem.type == CardType.Act || cardListItem.type == CardType.Agenda
@@ -285,14 +295,14 @@ fun CardListItemSubname(cardListItem: CardListItem) {
                 ArkhamScalableIconText(
                     iconGlyph = factionIcon,
                     size = 16.appSp(CustomTheme.typography.scaleFactor),
-                    color = factionColor(cardListItem.faction).text
+                    color = if (invalid) CustomTheme.colors.m else factionColor(cardListItem.faction).text
                 )
                 cardListItem.faction2?.let { faction ->
                     val factionIcon = factionIcon(faction)
                     ArkhamScalableIconText(
                         iconGlyph = factionIcon,
                         size = 16.appSp(CustomTheme.typography.scaleFactor),
-                        color = factionColor(faction).text
+                        color = if (invalid) CustomTheme.colors.m else factionColor(faction).text
                     )
                 }
                 cardListItem.faction3?.let { faction ->
@@ -300,7 +310,7 @@ fun CardListItemSubname(cardListItem: CardListItem) {
                     ArkhamScalableIconText(
                         iconGlyph = factionIcon,
                         size = 16.appSp(CustomTheme.typography.scaleFactor),
-                        color = factionColor(faction).text
+                        color = if (invalid) CustomTheme.colors.m else factionColor(faction).text
                     )
                 }
         }
