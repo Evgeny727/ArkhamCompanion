@@ -7,17 +7,34 @@ import com.arkhamcompanion.domain.model.decks.Selections
 
 typealias OptionCardQuantities = Map<Int, Map<String, Int>>
 
-data class DeckOptionAllocation(
-    val cardsByOption: Map<Int, List<DeckCardItem>> = emptyMap(),
-    val overflowByOption: OptionCardQuantities = emptyMap(),
-)
-
 fun mapCardsToDeckOptions(
     cards: List<DeckCardItem>,
     deckOptions: List<DeckOption>,
     selections: Selections,
     logMessage: (String) -> Unit,
-): DeckOptionAllocation {
+): Map<Int, List<DeckCardItem>> {
+    val (cardsByOption, _) = mapCardsToDeckOptions(
+        cards = cards.map { it.card },
+        quantities = cards.associate { it.card.code to it.quantity },
+        deckOptions = deckOptions,
+        selections = selections,
+        logMessage = logMessage,
+    )
+
+    return cardsByOption.mapValues { (_, value) ->
+        value.mapNotNull { (key, value) ->
+            cards.firstOrNull { it.card.code == key }?.copy(quantity = value)
+        }
+    }
+}
+
+fun mapCardsToDeckOptions(
+    cards: List<CardListItem>,
+    quantities: Map<String, Int>,
+    deckOptions: List<DeckOption>,
+    selections: Selections,
+    logMessage: (String) -> Unit,
+): Pair<OptionCardQuantities, OptionCardQuantities> {
     val cardsByOption = mutableMapOf<Int, MutableMap<String, Int>>()
     val overflowByOption = mutableMapOf<Int, MutableMap<String, Int>>()
 
@@ -27,7 +44,12 @@ fun mapCardsToDeckOptions(
         if (option.virtual) {
             null
         } else {
-            optionFilter(option, selections, logMessage)
+            optionFilter(
+                option,
+                selections,
+                isActualCustomizations = true,
+                logMessage
+            )
         }
     }
 
@@ -47,7 +69,7 @@ fun mapCardsToDeckOptions(
         val orderedCards = if (limit != null) {
             cards.sortedBy { card ->
                 countLaterLimitedOptions(
-                    card = card.card,
+                    card = card,
                     currentOptionIndex = optionIndex,
                     deckOptions = deckOptions,
                     optionFilters = optionFilters,
@@ -57,10 +79,10 @@ fun mapCardsToDeckOptions(
             cards
         }
 
-        for ((card, quantity) in orderedCards) {
+        for (card in orderedCards) {
             if (card.code in exclusions) continue
 
-            val quantity = quantity
+            val quantity = quantities[card.code].orZero()
             val matchedQuantity = matchedByCard[card.code].orZero()
 
             if (quantity <= matchedQuantity || !filter(card)) continue
@@ -104,8 +126,8 @@ fun mapCardsToDeckOptions(
     }
 
     // Attribute unmatched copies to the last limited option that could actually accept them.
-    cards.forEach { (card, quantity) ->
-        val unmatchedCount = quantity - matchedByCard[card.code].orZero()
+    cards.forEach { card ->
+        val unmatchedCount = quantities[card.code].orZero() - matchedByCard[card.code].orZero()
 
         if (unmatchedCount <= 0) return@forEach
 
@@ -144,14 +166,7 @@ fun mapCardsToDeckOptions(
         )
     }
 
-    return DeckOptionAllocation(
-        cardsByOption = cardsByOption.mapValues { (_, value) ->
-            value.mapNotNull { (key, value) ->
-                cards.firstOrNull { it.card.code == key }?.copy(quantity = value)
-            }
-        },
-        overflowByOption = overflowByOption,
-    )
+    return cardsByOption to overflowByOption
 }
 
 private fun countLaterLimitedOptions(

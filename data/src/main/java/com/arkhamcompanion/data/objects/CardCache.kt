@@ -3,6 +3,8 @@ package com.arkhamcompanion.data.objects
 import com.arkhamcompanion.data.local.cards.CardCacheData
 import com.arkhamcompanion.data.local.cards.CardEntity
 import com.arkhamcompanion.domain.repository.AnalyticsRepository
+import com.arkhamcompanion.domain.utils.BONDED_REGEX
+import com.arkhamcompanion.domain.utils.USES_REGEX
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,8 +15,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 private val REGEX_SKILL_BOOST = Regex("""\+\d+?\s\[(.+?)]""")
-private val USES_REGEX = Regex("""Uses\s\(\d+?\s(\w+?)\)""")
-private val BONDED_REGEX = Regex("""Bonded\s\((.*?)\)(\.|\s)""")
 private val REGEX_SUCCEED_BY = Regex("""succe(ssful|ed(?:s?|ed?))(:? at a skill test)? by(?! 0)""")
 private val TAG_REGEX_FALLBACKS: Map<String, Regex> = mapOf(
     "fa" to Regex("""[Ff]irearm"""),

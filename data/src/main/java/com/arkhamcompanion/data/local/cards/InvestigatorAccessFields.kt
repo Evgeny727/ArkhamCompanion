@@ -33,5 +33,7 @@ data class InvestigatorAccessFields(
     override val permanent: Boolean,
     override val realText: String?,
     override val realBackText: String?,
-    override val realCustomizationText: ImmutableList<String>?
+    override val realCustomizationText: ImmutableList<String>?,
+    override val realSlot: String?,
+    override val tags: Set<String>
 ) : CardInvestigatorAccessFields

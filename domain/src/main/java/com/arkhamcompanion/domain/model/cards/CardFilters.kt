@@ -49,6 +49,8 @@ data class CardpoolFilter(
     val additionalDeckOptions: List<DeckOption> = emptyList(),
     val limitedAccessFilter: LimitedAccessFilter = emptyMap(),
     val target: CardpoolTarget,
+    val ignoreLimitedAccessFilter: Boolean = true,
+    val isActualCustomizations: Boolean = false,
     val showInvestigator: Boolean = target == CardpoolTarget.Both,
 )
 

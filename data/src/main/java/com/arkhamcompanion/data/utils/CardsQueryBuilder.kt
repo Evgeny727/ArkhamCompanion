@@ -83,6 +83,7 @@ internal fun buildCardsListItemsQuery(requested: String) =
             c.real_back_text,
             c.real_customization_text,
             
+            c.myriad,
             c.deck_limit,
             c.real_slot,
             c.tags,

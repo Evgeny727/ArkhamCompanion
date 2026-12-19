@@ -1,9 +1,11 @@
 package com.arkhamcompanion.ui.deck
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arkhamcompanion.domain.enums.Faction
 import com.arkhamcompanion.domain.model.cards.CardDetailsWithRelations
+import com.arkhamcompanion.domain.model.cards.DeckOption
 import com.arkhamcompanion.domain.model.cards.FullFanMadeCard
 import com.arkhamcompanion.domain.model.cards.uuidOrCode
 import com.arkhamcompanion.domain.model.decks.AttachmentInfo
@@ -30,6 +32,7 @@ import com.arkhamcompanion.domain.utils.orEmpty
 import com.arkhamcompanion.domain.utils.toCardListItem
 import com.arkhamcompanion.domain.utils.toCardWithRelations
 import com.arkhamcompanion.domain.utils.toListItem
+import com.arkhamcompanion.domain.utils.validateDeck
 import com.arkhamcompanion.domain.utils.withCategoryHeaders
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -316,6 +319,45 @@ class DeckViewModel @AssistedInject constructor(
         initialValue = null
     )
 
+    val deckErrors = combine(
+        resolvedDeck,
+        _slots,
+        _extraSlots,
+        _deckOptionsAndAllocation,
+        resolvedEnvironment
+    ) { deck, slots, extraSlots, (options, _), (_, packCodes) ->
+        ValidationInput(
+            deck = deck ?: return@combine null,
+            slots = slots,
+            extraSlots = extraSlots,
+            options = options,
+            packCodes = packCodes
+        )
+    }.distinctUntilChanged().mapLatest { input ->
+        input ?: return@mapLatest persistentListOf()
+
+        Log.e("start", "before validation")
+
+        validateDeck(
+            deck = input.deck,
+            slots = input.slots,
+            extraSlots = input.extraSlots,
+            cardPoolPackCodes = input.packCodes,
+            allDeckOptions = input.options,
+            logMessage = analyticsRepository::logMessage
+        ).also {
+            Log.e("end", "after validation")
+
+            it.forEach { error ->
+                Log.e("test", error.toString())
+            }
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
     val limitedSlots = _deckOptionsAndAllocation.mapLatest { (options, allocation) ->
         val limitedSlotIndexes = options.mapIndexed { index, option -> index to option }
             .filter { (_, option) -> option.limit != null }
@@ -323,7 +365,7 @@ class DeckViewModel @AssistedInject constructor(
         if (limitedSlotIndexes.isEmpty()) return@mapLatest persistentListOf()
 
         limitedSlotIndexes.map { (index, option) ->
-            val cards = allocation.cardsByOption[index]?.toImmutableList().orEmpty()
+            val cards = allocation[index]?.toImmutableList().orEmpty()
 
             LimitedSlotOccupation(
                 cards = cards,
@@ -529,6 +571,14 @@ class DeckViewModel @AssistedInject constructor(
             }.toMap()
         }
     }
+
+    private data class ValidationInput(
+        val deck: ResolvedDeck,
+        val slots: List<DeckCardItem>,
+        val extraSlots: List<DeckCardItem>,
+        val options: List<DeckOption>,
+        val packCodes: List<String>,
+    )
 
     @AssistedFactory
     interface Factory {

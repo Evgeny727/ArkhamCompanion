@@ -29,6 +29,8 @@ interface CardInvestigatorAccessFields {
     val realText: String?
     val realBackText: String?
     val realCustomizationText: ImmutableList<String>?
+    val realSlot: String?
+    val tags: Set<String>
 }
 
 fun CardInvestigatorAccessFields.uuidOrCode() = uuid ?: code

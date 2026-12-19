@@ -16,6 +16,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 internal fun CardDetailsEntity.toDomain(
     backCode: String? = null,
@@ -122,6 +123,8 @@ internal fun CardDetailsEntity.toDomain(
     realBackText = realBackText,
     realCustomizationText = realCustomizationText?.split("\n")
         ?.filter(String::isNotBlank)?.toImmutableList(),
+    tags = tags?.jsonArray?.map { it.jsonPrimitive.content }?.toSet().orEmpty(),
+    myriad = myriad,
     attachments = attachments?.jsonObject?.toAttachments(code, name),
     exceptional = exceptional,
     realCustomizationChange = realCustomizationChange?.split("\n")?.toImmutableList(),

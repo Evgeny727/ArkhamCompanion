@@ -8,8 +8,8 @@ import com.arkhamcompanion.domain.model.cards.CardRelations
 import com.arkhamcompanion.domain.model.cards.FullFanMadeCard
 import com.arkhamcompanion.domain.model.cards.RelatedCard
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
 
 fun Int?.realCardCost(typeCode: String?, permanent: Boolean): String? {
     if (typeCode != "asset" && typeCode != "event") return null
@@ -72,9 +72,10 @@ fun CardDetails.toListItem(): CardListItem = CardListItem(
     realText = null,
     realBackText = null,
     realCustomizationText = persistentListOf(),
-    deckLimit = null,
-    realSlot = null,
-    tags = persistentSetOf(),
+    myriad = myriad,
+    deckLimit = deckLimit,
+    realSlot = realSlot,
+    tags = tags.toImmutableSet(),
     realCustomizationChange = null,
     quantity = quantity,
     exceptional = exceptional
@@ -196,6 +197,8 @@ private fun FullFanMadeCard.toCardDetails(): CardDetails = CardDetails(
     realText = realText,
     realBackText = realBackText,
     realCustomizationText = realCustomizationText,
+    tags = tags,
+    myriad = myriad,
     attachments = attachments,
     exceptional = exceptional,
     realCustomizationChange = realCustomizationChange,
@@ -257,6 +260,7 @@ fun FullFanMadeCard.toCardListItem(): CardListItem = CardListItem(
     realText = realText,
     realBackText = realBackText,
     realCustomizationText = realCustomizationText,
+    myriad = myriad,
     deckLimit = deckLimit,
     realSlot = realSlot,
     tags = tags,

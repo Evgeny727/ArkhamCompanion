@@ -81,9 +81,10 @@ data class CardListItem(
     override val realCustomizationText: ImmutableList<String>?,
 
     //Additional fields for deck purposes
+    val myriad: Boolean,
     val deckLimit: Int?,
-    val realSlot: String?,
-    val tags: ImmutableSet<String>,
+    override val realSlot: String?,
+    override val tags: ImmutableSet<String>,
     val realCustomizationChange: ImmutableList<String>?,
     val quantity: Int,
     val exceptional: Boolean,

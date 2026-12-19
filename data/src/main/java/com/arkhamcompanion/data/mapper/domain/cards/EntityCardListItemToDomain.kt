@@ -75,6 +75,7 @@ fun CardListItemEntity.toDomain() = CardListItem(
     realBackText = realBackText,
     realCustomizationText = realCustomizationText?.split("\n")
         ?.filter(String::isNotBlank)?.toImmutableList(),
+    myriad = myriad,
     deckLimit = deckLimit,
     realSlot = realSlot,
     tags = tags?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty().toImmutableSet(),

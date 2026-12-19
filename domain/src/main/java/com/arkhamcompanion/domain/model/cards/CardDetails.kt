@@ -59,7 +59,7 @@ data class CardDetails(
     override val permanent: Boolean,
     val reprintPackCode: String?,
     val reprintPackName: String?,
-    val realSlot: String?,
+    override val realSlot: String?,
     override val realTraits: Set<String>,
     val sanity: Int?,
     val shroud: Int?,
@@ -111,7 +111,9 @@ data class CardDetails(
     override val realText: String?,
     override val realBackText: String?,
     override val realCustomizationText: ImmutableList<String>?,
+    override val tags: Set<String>,
 
+    val myriad: Boolean,
     val attachments: Attachments?,
     val exceptional: Boolean,
     val realCustomizationChange: ImmutableList<String>?,

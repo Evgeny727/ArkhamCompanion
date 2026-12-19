@@ -138,6 +138,7 @@ data class CardDetailsEntity(
     val quantity: Int,
     @ColumnInfo("type_code")
     val typeCode: String,
+    val tags: JsonElement?,
 
     //image fields
     val thumbnailurl: String?,
@@ -153,6 +154,7 @@ data class CardDetailsEntity(
     @ColumnInfo("taboo_placeholder")
     val tabooPlaceholder: Boolean,
 
+    val myriad: Boolean,
     val attachments: JsonElement?,
     val exceptional: Boolean,
     @ColumnInfo("real_customization_change")

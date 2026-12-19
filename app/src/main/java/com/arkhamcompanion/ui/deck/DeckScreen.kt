@@ -81,6 +81,8 @@ fun DeckScreen(
     val cardsCount by deckViewModel.cardsCount.collectAsState()
     val totalCardsCount by deckViewModel.totalCardsCount.collectAsState()
 
+    val deckErrors by deckViewModel.deckErrors.collectAsState()
+
     val resolvedEnvironment by deckViewModel.resolvedEnvironment.collectAsState()
 
     val bondedCount = remember(bondedSlots) { bondedSlots.sumOf { it.quantity } }

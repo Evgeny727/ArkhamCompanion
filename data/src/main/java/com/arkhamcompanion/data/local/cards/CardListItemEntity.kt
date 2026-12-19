@@ -103,6 +103,7 @@ data class CardListItemEntity(
     val realCustomizationText: String?,
 
     //Additional fields for deck purposes
+    val myriad: Boolean,
     @ColumnInfo(name = "deck_limit")
     val deckLimit: Int?,
     @ColumnInfo(name = "real_slot")

@@ -12,6 +12,7 @@ import com.arkhamcompanion.domain.enums.Faction
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 internal fun CardSearchQLFields.toAccessFields(): InvestigatorAccessFields = InvestigatorAccessFields(
     uuid = uuid,
@@ -37,5 +38,7 @@ internal fun CardSearchQLFields.toAccessFields(): InvestigatorAccessFields = Inv
     realText = realText,
     realBackText = realBackText,
     realCustomizationText = realCustomizationText?.split("\n")
-        ?.filter(String::isNotBlank)?.toImmutableList()
+        ?.filter(String::isNotBlank)?.toImmutableList(),
+    realSlot = realSlot,
+    tags = tags?.jsonArray?.map { it.jsonPrimitive.content }?.toSet().orEmpty()
 )
