@@ -54,7 +54,6 @@ import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.icons.PackIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.utils.CardTextStyleResolver
-import com.arkhamcompanion.ui.utils.applyNavigationBarInsets
 import com.arkhamcompanion.ui.utils.getCardRowHeight
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
@@ -492,7 +491,6 @@ fun DeckCreationScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(CustomTheme.colors.l10)
-                .applyNavigationBarInsets()
                 .padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
