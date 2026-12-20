@@ -186,7 +186,7 @@ object CardCache {
             }
 
             card.backLinkId?.let { backLinkId ->
-                localBacks[backLinkId] = card.code
+                if (card.tabooSetId == null) localBacks[backLinkId] = card.code
             }
 
             if (
