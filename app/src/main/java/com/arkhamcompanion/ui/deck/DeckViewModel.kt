@@ -336,7 +336,7 @@ class DeckViewModel @AssistedInject constructor(
         initialValue = null
     )
 
-    val deckErrors = combine(
+    private val _deckErrors = combine(
         resolvedDeck,
         _slots,
         _extraSlots,
@@ -361,13 +361,38 @@ class DeckViewModel @AssistedInject constructor(
             allDeckOptions = input.options,
             logMessage = analyticsRepository::logMessage
         )
+    }
+
+    val deckErrors = combine(
+        _deckErrors,
+        resolvedDeck
+    ) { errors, deck ->
+        if (deck == null) {
+            return@combine persistentListOf()
+        }
+
+        errors.map { error ->
+            if (error is DeckValidationError.DeckRequirementsNotMet) {
+                error.copy(
+                    details = error.details.mapNotNull { detail ->
+                        val cardName = deck.deck.meta.fanmadeCards[detail.code]?.name
+                            ?: deck.cards[detail.code]?.name
+                            ?: return@mapNotNull null
+
+                        detail.copy(name = cardName)
+                    }.toImmutableList()
+                )
+            } else {
+                error
+            }
+        }.toImmutableList()
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = persistentListOf()
     )
 
-    val illegalCards = deckErrors.mapLatest { errors ->
+    val illegalCards = _deckErrors.mapLatest { errors ->
         buildMap {
             errors.forEach { error ->
                 when (error) {

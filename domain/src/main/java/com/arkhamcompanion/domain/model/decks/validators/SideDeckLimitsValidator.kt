@@ -30,6 +30,7 @@ class SideDeckLimitsValidator(
                     add(
                         DeckLimitViolation(
                             code = card.code,
+                            name = card.name,
                             limit = 1,
                             quantity = quantity,
                         )

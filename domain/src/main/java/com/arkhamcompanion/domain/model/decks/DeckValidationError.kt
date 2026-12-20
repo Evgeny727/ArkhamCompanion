@@ -11,6 +11,7 @@ sealed interface DeckValidationError {
     ) : DeckValidationError {
         data class Detail(
             val code: String,
+            val name: String = "",
             val quantity: Int,
             val required: Int,
         )
@@ -76,6 +77,7 @@ data class DeckCompositionMinimum(
 
 data class DeckLimitViolation(
     val code: String,
+    val name: String,
     val limit: Int,
     val quantity: Int,
 )

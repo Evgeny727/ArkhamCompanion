@@ -25,10 +25,11 @@ import com.arkhamcompanion.ui.components.ArkhamScalableIconText
 import com.arkhamcompanion.ui.icons.AppIcon
 import com.arkhamcompanion.ui.theme.CustomTheme
 import com.arkhamcompanion.ui.theme.Light30
+import com.arkhamcompanion.ui.utils.getLocalizedDeckOptionError
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
-fun DeckErrors(
+fun DeckErrorsExpandableSurface(
     deckErrors: ImmutableList<DeckValidationError>,
     modifier: Modifier = Modifier
 ) {
@@ -87,7 +88,14 @@ fun DeckErrors(
                         }
 
                         is DeckValidationError.DeckRequirementsNotMet -> {
-                            ""
+                            val baseError = stringResource(R.string.error_deck_requirements_not_met)
+
+                            baseError + "\n" + error.details.mapIndexed { index, detail ->
+                                "${index + 1}. ${detail.name} (${detail.quantity}/${detail.required})"
+                            }.joinToString(
+                                separator = "\n\t",
+                                prefix = "\t"
+                            )
                         }
 
                         is DeckValidationError.Forbidden -> {
@@ -113,7 +121,10 @@ fun DeckErrors(
                         }
 
                         is DeckValidationError.InvalidDeckOption -> {
-                            ""
+                            val localizedError = getLocalizedDeckOptionError(error.error)?.let {
+                                stringResource(it)
+                            } ?: error.error
+                            "$localizedError ${error.count}"
                         }
 
                         DeckValidationError.InvalidInvestigator -> {

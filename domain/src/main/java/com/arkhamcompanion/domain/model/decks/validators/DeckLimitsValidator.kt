@@ -52,6 +52,7 @@ class DeckLimitsValidator(
         if (properties.quantity > properties.limit) {
             violations[name] = DeckLimitViolation(
                 code = card.code,
+                name = name,
                 limit = properties.limit,
                 quantity = properties.quantity,
             )

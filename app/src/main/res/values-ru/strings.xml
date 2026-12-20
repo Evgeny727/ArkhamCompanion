@@ -3,7 +3,7 @@
     <string name="latest_taboo_set">Актуальный</string>
     <string name="name_campaign_a">%s (Кампания А)</string>
     <string name="name_campaign_b">%s (Кампания Б)</string>
-    <string name="too_many_offclass_cards_for_versatile">«Разносторонний» не позволяет иметь так много внеклассовых карт</string>
+    <string name="too_many_offclass_cards_for_versatile">Слишком много внеклассовых карт для «Разностороннего».</string>
     <string name="hand">Рука</string>
     <string name="hand_arcane">Рука. Магический</string>
     <string name="hand_x2">Рука ×2</string>
@@ -2049,4 +2049,20 @@
     <string name="check_for_update_error">Неудалось проверить наличие обновления для карт</string>
     <string name="show_all_related_cards">Показать все связанные карты</string>
     <string name="extra_deck">Особая колода</string>
+    <string name="error_invalid_investigator">Сыщик недопустим. Отсутствует необходимая конфигурация или карта не является сыщиком.</string>
+    <string name="error_too_few_cards">%s — слишком мало карт. (%s/%s)</string>
+    <string name="error_too_many_cards">%s — слишком много карт. (%s/%s)</string>
+    <string name="error_invalid_card_count">Колода содержит неверное количество следующих карт:</string>
+    <string name="error_forbidden_cards">Колода содержит запрещённые карты (карты не доступные сыщику):</string>
+    <string name="error_cards_not_in_limited_pool">Следующие карты не входят в пул карт этой колоды:</string>
+    <string name="error_deck_requirements_not_met">Колода не удовлетворяет ограничениям сыщика:</string>
+    <string name="error_at_least_11_insights">В колоде должно быть не менее 11 карт с чертой Интуиция.</string>
+    <string name="no_permanents_except_story_and_signature_permanents">Только сюжетные и персональные постоянные карты</string>
+    <string name="too_many_off_class_cards_for_collector">Слишком много внеклассовых карт для «Коллекционера».</string>
+    <string name="error_more_than_5_mystic_cards">У вас не может быть больше 5 карт Мистика.</string>
+    <string name="error_more_than_5_survivor_cards">У вас не может быть больше 5 карт Выжившего.</string>
+    <string name="error_at_least_6_cards_from_each_faction">В колоде должно быть хотя бы 6 карт каждого класса.</string>
+    <string name="too_many_offclass_cards">Слишком много внеклассовых карт.</string>
+    <string name="ally_slot_asset_error">Вы не можете брать активы занимающие слот союзника.</string>
+    <string name="error_more_than_5_rogue_cards">У вас не может быть больше 5 карт Ловкача.</string>
 </resources>

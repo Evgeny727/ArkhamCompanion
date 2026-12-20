@@ -212,7 +212,7 @@ class DeckOptionsValidator(
             if (matches.size >= targetCount.orZero()) return@mapNotNull null
 
             DeckValidationError.InvalidDeckOption(
-                count = "($actual / $required)",
+                count = "($actual/$required)",
                 error = option.error ?: "Atleast constraint violated.",
                 minimum = DeckCompositionMinimum(
                     property = when {
@@ -252,7 +252,7 @@ class DeckOptionsValidator(
             if (matchCount <= limit) return@mapNotNull null
 
             DeckValidationError.InvalidDeckOption(
-                count = "($matchCount / $limit)",
+                count = "($matchCount/$limit)",
                 error = option.error.orEmpty()
             )
         }
@@ -275,7 +275,7 @@ class DeckOptionsValidator(
 
             DeckValidationError.InvalidDeckOption(
                 error = option.error ?: "Too many off-class cards.",
-                count = "(${limit + overflowCount} / $limit)",
+                count = "(${limit + overflowCount}/$limit)",
             )
         }
     }

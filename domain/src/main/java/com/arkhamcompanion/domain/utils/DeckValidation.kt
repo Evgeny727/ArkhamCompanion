@@ -19,7 +19,6 @@ import com.arkhamcompanion.domain.model.decks.validators.DeckRequiredCardsValida
 import com.arkhamcompanion.domain.model.decks.validators.DeckSlotValidator
 import com.arkhamcompanion.domain.model.decks.validators.SideDeckLimitsValidator
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.PARALLEL_JIM
-import com.arkhamcompanion.domain.utils.SpecialCardCodes.RANDOM_BASIC_WEAKNESS
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -211,7 +210,7 @@ private fun validateRewardCardLimit(slots: List<DeckCardItem>): List<DeckValidat
     return if (count > limit) {
         listOf(
             DeckValidationError.InvalidDeckOption(
-                count = "($count / $limit)",
+                count = "($count/$limit)",
                 error = "A deck cannot include more than one reward card with the permanent keyword.",
             )
         )

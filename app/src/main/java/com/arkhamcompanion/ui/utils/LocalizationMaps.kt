@@ -612,6 +612,39 @@ fun getLocalizedAttachmentName(value: String) =
         else -> null
     }
 
+fun getLocalizedDeckOptionError(error: String) =
+    when (error) {
+        "Deck must have at least 10 skill cards." -> R.string.ancestral_knowledge_at_least_10_skills
+        "Deck must have at least 11 Insights." -> R.string.error_at_least_11_insights
+        "No permanents except story and signature permanents" -> R.string.no_permanents_except_story_and_signature_permanents
+        "Too many off-class cards for Collector." -> R.string.too_many_off_class_cards_for_collector
+        "Too many off-class cards for Versatile." -> R.string.too_many_offclass_cards_for_versatile
+        "Too many off-class cards." -> R.string.too_many_offclass_cards
+        "You cannot have assets that take up an ally slot." -> R.string.ally_slot_asset_error
+        "You cannot have more than 15 level 0-1 Guardian and/or Survivor cards" -> R.string.error_more_than_15_level01_guardian_survivor_cards
+        "You cannot have more than 15 level 0-1 Seeker and/or Mystic cards" -> R.string.error_more_than_15_level01_seeker_mystic_cards
+        "You cannot have more than 5 Guardian and/or Mystic cards" -> R.string.error_more_than_5_guardian_mystic_cards
+        "You cannot have more than 5 Mystic cards." -> R.string.error_more_than_5_mystic_cards
+        "You cannot have more than 5 Rogue cards." -> R.string.error_more_than_5_rogue_cards
+        "You cannot have more than 5 Seeker and/or Survivor cards" -> R.string.error_more_than_5_seeker_survivor_cards
+        "You cannot have more than 5 Survivor cards." -> R.string.error_more_than_5_survivor_cards
+        "You cannot have more than 5 cards that are not Guardian or Neutral" -> R.string.error_more_than_5_cards_not_guardian_neutral
+        "You cannot have more than 5 cards that are not Mystic or Neutral" -> R.string.error_more_than_5_cards_not_mystic_neutral
+        "You cannot have more than 5 cards that are not Rogue or Neutral" -> R.string.error_more_than_5_cards_not_rogue_neutral
+        "You cannot have more than 5 cards that are not Seeker or Neutral" -> R.string.error_more_than_5_cards_not_seeker_neutral
+        "You cannot have more than 5 cards that are not Survivor or Neutral" -> R.string.error_more_than_5_cards_not_survivor_neutral
+        "You cannot have more than 5 level 0 Guardian cards" -> R.string.error_more_than_5_level0_guardian_cards
+        "You cannot have more than 5 level 0 Mystic cards" -> R.string.error_more_than_5_level0_mystic_cards
+        "You cannot have more than 5 level 0 Rogue cards" -> R.string.error_more_than_5_level0_rogue_cards
+        "You cannot have more than 5 level 0 Seeker cards" -> R.string.error_more_than_5_level0_seeker_cards
+        "You cannot have more than 5 level 0 Survivor cards" -> R.string.error_more_than_5_level0_survivor_cards
+        "You cannot have more than one Covenant in your deck." -> R.string.limit_1_covenant_per_deck
+        "You must have at least 6 cards from each faction." -> R.string.error_at_least_6_cards_from_each_faction
+        "You must have at least 7 cards from 3 different factions" -> R.string.error_at_least_7_cards_from_3_different_factions
+        "You must have at least 7 cards from each class" -> R.string.error_at_least_7_cards_from_each_class
+        else -> null
+    }
+
 @ReadOnlyComposable
 @Composable
 fun QueryError.localizedMessage(): String =

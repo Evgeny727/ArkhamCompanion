@@ -1,5 +1,6 @@
 package com.arkhamcompanion.ui.deck
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,7 @@ import com.arkhamcompanion.ui.components.CardPoolSurfaceButton
 import com.arkhamcompanion.ui.components.factionColor
 import com.arkhamcompanion.ui.deck.components.AttachmentButton
 import com.arkhamcompanion.ui.deck.components.AttachmentIcon
+import com.arkhamcompanion.ui.deck.components.DeckErrorsExpandableSurface
 import com.arkhamcompanion.ui.deck.components.DeckSlotsGroupHeader
 import com.arkhamcompanion.ui.deck.components.DeckSlotsHeader
 import com.arkhamcompanion.ui.decks.components.DeckOptionSelectionSurfaceButton
@@ -161,7 +163,14 @@ fun DeckScreen(
             }
         }
 
-        //TODO: row with deck's problems
+        if (deckErrors.isNotEmpty()) {
+            item("deck_errors", "errors") {
+                DeckErrorsExpandableSurface(
+                    deckErrors,
+                    modifier = Modifier.animateContentSize().animateItem()
+                )
+            }
+        }
 
         item("cards_count", "meta_line") {
             Row(
