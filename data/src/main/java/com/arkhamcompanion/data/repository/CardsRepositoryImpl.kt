@@ -683,11 +683,12 @@ class CardsRepositoryImpl @Inject constructor(
 
     override fun getRewardCardsFlow(
         ignoreCollection: Boolean,
-        collection: Set<String>
+        collection: Set<String>,
+        tabooSetId: Int
     ): Flow<ImmutableList<CardListItem>> {
         if (!ignoreCollection && collection.isEmpty()) return flowOf(persistentListOf())
 
-        return cardsDao.getRewardCardsFlow(ignoreCollection, collection).map {
+        return cardsDao.getRewardCardsFlow(ignoreCollection, collection, tabooSetId).map {
             it.map { card -> card.toDomain() }.toImmutableList()
         }
     }

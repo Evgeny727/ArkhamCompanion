@@ -43,6 +43,12 @@ query getPlayerCards($locale: String!, $version: Int!) {
     where: {
       version: { _lte: $version }
       encounter_code: { _is_null: true }
+      _or: [
+        { pack: { chapter: { _neq: 1 } } }
+        { pack: { chapter: { _is_null: true } } }
+        { taboo_set_id: { _lte: 10 } }
+        { taboo_set_id: { _is_null: true } }
+      ]
     }
   ) {
     ...SingleCard

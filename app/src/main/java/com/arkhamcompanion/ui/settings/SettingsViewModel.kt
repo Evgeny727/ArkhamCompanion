@@ -149,17 +149,6 @@ class SettingsViewModel @Inject constructor(
         initialValue = false
     )
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val rewardCards = combine(ignoreCollectionState, collectionState) { ignore, collection ->
-        ignore to collection
-    }.flatMapLatest { (ignoreCollection, collection) ->
-        cardsRepository.getRewardCardsFlow(ignoreCollection, collection.packs)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = persistentListOf()
-    )
-
     val tabooSetIdState: StateFlow<Int> = userPreferencesRepository.tabooSetId.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -167,6 +156,21 @@ class SettingsViewModel @Inject constructor(
     )
 
     val tabooSetsListState = metaRepository.getTaboos().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = persistentListOf()
+    )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val rewardCards = combine(
+        ignoreCollectionState,
+        collectionState,
+        tabooSetIdState
+    ) { ignore, collection, tabooSetId ->
+        Triple(ignore, collection, tabooSetId)
+    }.flatMapLatest { (ignoreCollection, collection, tabooSetId) ->
+        cardsRepository.getRewardCardsFlow(ignoreCollection, collection.packs, tabooSetId)
+    }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = persistentListOf()

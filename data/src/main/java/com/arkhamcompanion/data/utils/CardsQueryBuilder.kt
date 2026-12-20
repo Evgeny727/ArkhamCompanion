@@ -2,6 +2,7 @@ package com.arkhamcompanion.data.utils
 
 import androidx.room3.RoomRawQuery
 import com.arkhamcompanion.data.local.dao.CardsDao
+import com.arkhamcompanion.data.local.dao.CardsDao.Companion.TABOO_CLAUSE
 import com.arkhamcompanion.data.objects.CardCache
 import com.arkhamcompanion.data.objects.SortQueryBuilder.buildCardsSortClause
 import com.arkhamcompanion.domain.enums.CardsSearchTarget
@@ -272,30 +273,7 @@ internal fun buildSearchCardsQuery(searchConfig: CardSearchConfig): RoomRawQuery
                     )""".trimIndent() else ""
                 }
                 ${ if (searchConfig.spoiler || searchConfig.filters.tabooSetId != null) ""
-                else """ AND
-                     (
-                        -- No taboo selected -> originals only
-                        (taboo.id IS NULL AND c.taboo_set_id IS NULL)
-        
-                        OR
-                        
-                        (taboo.id IS NOT NULL AND 
-                            (
-                                -- Selected taboo version
-                                c.taboo_set_id = taboo.id
-                
-                                OR
-                
-                                -- Original version if no taboo override exists
-                                (c.taboo_set_id IS NULL
-                                    AND NOT EXISTS (
-                                        SELECT 1 FROM card t WHERE t.taboo_set_id = taboo.id AND t.code = c.code
-                                    )
-                                )
-                            )
-                        )
-                     )
-                    """.trimIndent()
+                else " AND $TABOO_CLAUSE"
                 }
                  AND c.hidden = 0
                 ${ if (!searchConfig.preferences.showFanMade 

@@ -66,28 +66,7 @@ interface CardsDao {
         LEFT JOIN encounter_set e ON c.encounter_code = e.code
         LEFT JOIN favorite_card fc ON c.code = fc.code
         CROSS JOIN selected_taboo taboo
-        WHERE (c.code IN (:codes) OR c.uuid IN (:codes)) AND (
-            -- No taboo selected -> originals only
-            (taboo.id IS NULL AND c.taboo_set_id IS NULL)
-    
-            OR
-            
-            (taboo.id IS NOT NULL AND 
-                (
-                    -- Selected taboo version
-                    c.taboo_set_id = taboo.id
-    
-                    OR
-    
-                    -- Original version if no taboo override exists
-                    (c.taboo_set_id IS NULL
-                        AND NOT EXISTS (
-                            SELECT 1 FROM card t WHERE t.taboo_set_id = taboo.id AND t.code = c.code
-                        )
-                    )
-                )
-            )
-        )
+        WHERE (c.code IN (:codes) OR c.uuid IN (:codes)) AND $TABOO_CLAUSE
     """)
     fun getCardsByCodeFlow(codes: Collection<String>, tabooSetId: Int?): Flow<List<CardDetailsEntity>>
 
@@ -180,15 +159,29 @@ interface CardsDao {
 
     @RewriteQueriesToDropUnusedColumns
     @Query("""
+        WITH selected_taboo AS (
+            SELECT CASE
+                WHEN :tabooSetId = 100 THEN (SELECT MAX(id) FROM taboo_set)
+                WHEN :tabooSetId = 0 THEN NULL
+                ELSE :tabooSetId
+            END AS id
+        )
+        
         $BASE_CARD_LIST_QUERY 
+        CROSS JOIN selected_taboo taboo
         WHERE c.encounter_code IS NOT NULL
             AND c.xp IS NOT NULL
             AND (
                 :ignoreCollection = 1
                 OR c.pack_code IN (:collection)
             )
+            AND $TABOO_CLAUSE
     """)
-    fun getRewardCardsFlow(ignoreCollection: Boolean, collection: Set<String>): Flow<List<CardListItemEntity>>
+    fun getRewardCardsFlow(
+        ignoreCollection: Boolean,
+        collection: Set<String>,
+        tabooSetId: Int
+    ): Flow<List<CardListItemEntity>>
 
     @RewriteQueriesToDropUnusedColumns
     @Query("""
@@ -237,6 +230,11 @@ interface CardsDao {
                 (
                     -- Selected taboo version
                     c.taboo_set_id = :tabooSetId
+                    
+                    OR
+                    
+                    -- Additional taboo version
+                    (:tabooSetId > 10 AND c.taboo_set_id = 10)
     
                     OR
     
@@ -265,6 +263,11 @@ interface CardsDao {
                 (
                     -- Selected taboo version
                     c.taboo_set_id = :tabooSetId
+                    
+                    OR
+                    
+                    -- Additional taboo version
+                    (:tabooSetId > 10 AND c.taboo_set_id = 10)
     
                     OR
     
@@ -307,6 +310,36 @@ interface CardsDao {
                     END,
                     code
             ) AS duplicate_rank FROM filtered_cards
+        """
+
+        const val TABOO_CLAUSE = """
+        (
+            -- No taboo selected -> originals only
+            (taboo.id IS NULL AND c.taboo_set_id IS NULL)
+    
+            OR
+            
+            (taboo.id IS NOT NULL AND 
+                (
+                    -- Selected taboo version
+                    c.taboo_set_id = taboo.id
+                    
+                    OR
+
+                    -- Additional taboo version
+                    (taboo.id > 10 AND c.taboo_set_id = 10)
+    
+                    OR
+    
+                    -- Original version if no taboo override exists
+                    (c.taboo_set_id IS NULL
+                        AND NOT EXISTS (
+                            SELECT 1 FROM card t WHERE t.taboo_set_id = taboo.id AND t.code = c.code
+                        )
+                    )
+                )
+            )
+        )
         """
     }
 }
