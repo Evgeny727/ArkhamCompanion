@@ -41,7 +41,6 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentList
@@ -60,7 +59,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.collections.buildSet
 
 @HiltViewModel(assistedFactory = DeckViewModel.Factory::class)
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -103,6 +101,20 @@ class DeckViewModel @AssistedInject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = ResolvedEnvironment()
     )
+
+    private val _resolvedPacks = combine(
+        _environmentClassifier,
+        resolvedDeck
+    ) { classifier, deck ->
+        classifier.resolveLimitedPoolToCollection(deck?.deck?.meta?.cardPool.orEmpty())
+    }.distinctUntilChanged().mapLatest { resolvedCollection ->
+        (resolvedCollection.packs + resolvedCollection.reprintPacks).toImmutableList()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = persistentListOf()
+    )
+
 
     val tabooSetIds = metaRepository.getTaboos().stateIn(
         scope = viewModelScope,
@@ -329,8 +341,8 @@ class DeckViewModel @AssistedInject constructor(
         _slots,
         _extraSlots,
         _deckOptionsAndAllocation,
-        resolvedEnvironment
-    ) { deck, slots, extraSlots, (options, _), (_, packCodes) ->
+        _resolvedPacks
+    ) { deck, slots, extraSlots, (options, _), packCodes ->
         ValidationInput(
             deck = deck ?: return@combine null,
             slots = slots,
