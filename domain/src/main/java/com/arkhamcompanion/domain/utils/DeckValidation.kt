@@ -19,6 +19,7 @@ import com.arkhamcompanion.domain.model.decks.validators.DeckRequiredCardsValida
 import com.arkhamcompanion.domain.model.decks.validators.DeckSlotValidator
 import com.arkhamcompanion.domain.model.decks.validators.SideDeckLimitsValidator
 import com.arkhamcompanion.domain.utils.SpecialCardCodes.PARALLEL_JIM
+import com.arkhamcompanion.domain.utils.SpecialCardCodes.RANDOM_BASIC_WEAKNESS
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -281,8 +282,12 @@ private fun filterCardPool(packCodes: Set<String>): Filter<CardListItem>? {
     if (packCodes.isEmpty()) return null
 
     return or(
+        //Rewards not limited by card pool
         { card -> card.isRewardCard() },
+        //Story cards not limited by card pool
         { card -> card.encounterCode != null && card.xp == null && card.faction != Faction.Mythos },
+        //Don't count signatures and weaknesses to card pool
+        { card -> card.subType != null || card.xp == null },
         { card -> card.packCode in packCodes || card.reprintPackCode in packCodes }
     )
 }
